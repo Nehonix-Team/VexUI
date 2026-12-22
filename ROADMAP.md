@@ -98,3 +98,10 @@ Areas we explicitly want to test and measure while building VexUI:
 | **Component state vs style caching** | How well does `derived` styling behave when props/state toggle variants rapidly over WebSocket? |
 
 As we build each phase, concrete findings will be logged here (with minimal repros) and linked to GoVex issues or PRs.
+
+### Early Findings (Phase 1 Cornerstone)
+
+1. **`_mod.gox` cannot reference parent directories (`E021`)**: Testing a local extension from a nested `examples/playground/_mod.gox` with `vexui -> "../../"` fails with `E021 path escapes project root`.
+2. **`@js(...)` as a custom component prop**: Passing `onClick={@js(...)}` to `<Button>` generates an empty argument in the emitted Go code. A custom component prop typed as `func()` should always expect a Go function — `vex` should reject `@js(...)` here with a clear diagnostic error (`E0xx`) rather than silently emitting invalid Go.
+3. **Arrow shorthand `() => ...` as a custom component prop**: Passing `onClick={() => clicks += 1}` to `<Button>` emits `() => clicks += 1` verbatim into Go instead of rewriting it to a Go closure. Workaround: pass a named closure variable (`inc := func() { ... }`).
+4. **Nested `Dark.Hover` is supported**: Confirmed in `GoX/pkg/styles/compile.go` (`emitStyle` recurses up to `depth <= 4`), so `Dark: &styles.Style{Hover: &styles.Style{...}}` compiles cleanly to `body.dark .gx-xxxx:hover`.

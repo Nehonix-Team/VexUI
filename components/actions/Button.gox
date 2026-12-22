@@ -1,0 +1,48 @@
+mod actions
+
+import (
+	"github.com/Nehonix-Team/VexUI/theme"
+	"govex/runtime"
+)
+
+/**
+ * Button renders a typed, accessible action button styled 100% with govex/styles.
+ *
+ * Props:
+ *   - variant: "primary" (default), "secondary", "accent", "outline", "ghost", "danger"
+ *   - size: "sm", "md" (default), "lg"
+ *   - btnType: HTML button type ("button", "submit", "reset"); defaults to "button"
+ *   - disabled: disables interaction and applies disabled styling
+ *   - loading: displays an inline spinner and disables interaction
+ *   - fullWidth: stretches button to 100% of its container width
+ *   - onClick: optional zero-argument click handler
+ *   - children: button label / content
+ */
+export component Button(
+	variant string = "primary",
+	size string = "md",
+	btnType string = "button",
+	disabled bool = false,
+	loading bool = false,
+	fullWidth bool = false,
+	onClick func() = nil,
+	children runtime.Children = nil,
+) {
+	derived btnStyle = theme.ButtonStyle(variant, size, fullWidth)
+	derived isDisabled = disabled || loading
+
+	return (
+		<button
+			type={btnType}
+			style={btnStyle}
+			disabled={isDisabled}
+			aria-busy={loading}
+			onClick={onClick}
+		>
+			@go(if loading {
+				<span style={theme.SpinnerStyle("14px")} aria-hidden="true"></span>
+			})
+			{children}
+		</button>
+	)
+}

@@ -1,0 +1,74 @@
+mod app
+
+from "actions" use { Button }
+import "govex/styles"
+
+var Page = styles.Style{
+	MinHeight:  "100vh",
+	Padding:    "32px",
+	Display:    "flex",
+	FlexDirection: "column",
+	Gap:        "24px",
+	Bg:         "#f8fafc",
+	Color:      "#0f172a",
+	FontFamily: "system-ui, -apple-system, sans-serif",
+	Dark: &styles.Style{
+		Bg:    "#0f172a",
+		Color: "#f8fafc",
+	},
+}
+
+var Row = styles.Row("12px").Merge(styles.Style{
+	AlignItems: "center",
+})
+
+export component App() {
+	state clicks = 0
+	state loading = false
+	derived loadingLabel = "Toggle Loading"
+
+	inc := func() { clicks += 1 }
+	toggleLoading := func() { loading = !loading }
+
+	return (
+		<main style={Page}>
+			<header style={Row}>
+				<h1>VexUI Playground</h1>
+				<button
+					type="button"
+					onClick={()=>{
+						ctx.ToggleDark(true)
+					}}
+				>
+					Toggle Dark Mode
+				</button>
+			</header>
+
+			<section>
+				<h2>Button variants</h2>
+				<div style={Row}>
+					<Button variant="primary" onClick={inc}>Primary</Button>
+					<Button variant="secondary" onClick={inc}>Secondary</Button>
+					<Button variant="accent" onClick={inc}>Accent</Button>
+					<Button variant="outline" onClick={inc}>Outline</Button>
+					<Button variant="ghost" onClick={inc}>Ghost</Button>
+					<Button variant="danger" onClick={inc}>Danger</Button>
+				</div>
+			</section>
+
+			<section>
+				<h2>Sizes &amp; states</h2>
+				<div style={Row}>
+					<Button size="sm">Small</Button>
+					<Button size="md">Medium</Button>
+					<Button size="lg">Large</Button>
+					<Button disabled={true}>Disabled</Button>
+					<Button loading={loading} onClick={toggleLoading}>
+						{loadingLabel}
+					</Button>
+				</div>
+				<p>Clicks: {clicks}</p>
+			</section>
+		</main>
+	)
+}

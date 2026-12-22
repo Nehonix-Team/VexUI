@@ -1,0 +1,9 @@
+# GoVex generated workspace / SDK cache
+.gox/
+go.work
+go.work.sum
+
+# Binaries / build outputs
+dist/
+*.exe
+*.out

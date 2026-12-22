@@ -43,22 +43,34 @@ When adding or updating a component:
 
 ## Development Workflow
 
+For background on how GoVex extensions are structured and tested, see the official guide: [Creating Community Extensions](https://govex-website.onrender.com/docs/creating-extensions).
+
 1. Fork and clone the repository.
 2. Create a feature branch (e.g. `feat/button-component`, `docs/theme-tokens`).
-3. Test your changes inside a local GoVex app by pointing an alias in `_mod.gox` to your VexUI checkout:
+3. **Preview your changes directly with GoVex** (from the `VexUI` root, no publishing required):
+   ```bash
+   govex dev --preview examples/playground/core/App.gox -p 8912
+   ```
+   Then open `http://localhost:8912` to test light/dark mode, interactions, and styling live.
+4. **Or test as a consumer app** by pointing an alias in a GoVex app's `_mod.gox` to your local checkout:
    ```text
    map {
        vexui -> "../VexUI/"
    }
    ```
-4. Verify before opening a pull request:
+   Then run with `--allow-local-ext`:
+   ```bash
+   govex check examples/playground --allow-local-ext
+   govex dev examples/playground --allow-local-ext
+   govex build examples/playground --allow-local-ext -o dist/playground
+   ```
+5. Verify before opening a pull request:
    ```bash
    govex fmt --check .
-   govex check
-   go vet ./...
+   govex check examples/playground --allow-local-ext
+   go vet ./theme/...
    go test ./...
    ```
-   *(Run `govex check` and `govex build` in the test app as well to verify both compile-checking and full Go compilation.)*
 
 ---
 

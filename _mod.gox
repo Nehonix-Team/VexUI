@@ -1,0 +1,8 @@
+pkg {
+    name  -> "vexui"
+    entry -> "./entry.gox"
+}
+
+map {
+    actions -> "./components/actions/"
+}
