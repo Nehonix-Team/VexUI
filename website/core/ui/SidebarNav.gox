@@ -1,0 +1,53 @@
+mod ui
+
+import "govex/router"
+import "website/core/theme"
+
+export component SidebarNav() {
+	return (
+		<nav aria-label="Documentation sidebar" style={theme.Site.SidebarNav}>
+			<div style={theme.Site.SidebarGroup}>
+				<h3 style={theme.Site.SidebarHeading}>Getting Started</h3>
+				<router.Link to="/" style={theme.Site.SidebarLink} activeStyle={theme.Site.SidebarLinkActive} exact>
+					Overview
+				</router.Link>
+				<router.Link to="/docs" style={theme.Site.SidebarLink} activeStyle={theme.Site.SidebarLinkActive}>
+					Installation
+				</router.Link>
+				<router.Link to="/components" style={theme.Site.SidebarLink} activeStyle={theme.Site.SidebarLinkActive} exact>
+					All Components
+				</router.Link>
+			</div>
+
+			<div style={theme.Site.SidebarGroup}>
+				<h3 style={theme.Site.SidebarHeading}>Actions</h3>
+				<router.Link to="/components/button" style={theme.Site.SidebarLink} activeStyle={theme.Site.SidebarLinkActive}>
+					Button
+				</router.Link>
+			</div>
+
+			<div style={theme.Site.SidebarGroup}>
+				<h3 style={theme.Site.SidebarHeading}>Data Display</h3>
+				<router.Link to="/components/badge" style={theme.Site.SidebarLink} activeStyle={theme.Site.SidebarLinkActive}>
+					Badge
+				</router.Link>
+				<router.Link to="/components/alert" style={theme.Site.SidebarLink} activeStyle={theme.Site.SidebarLinkActive}>
+					Alert
+				</router.Link>
+				<router.Link to="/components/card" style={theme.Site.SidebarLink} activeStyle={theme.Site.SidebarLinkActive}>
+					Card
+				</router.Link>
+			</div>
+
+			<div style={theme.Site.SidebarGroup}>
+				<h3 style={theme.Site.SidebarHeading}>Forms</h3>
+				<router.Link to="/components/input" style={theme.Site.SidebarLink} activeStyle={theme.Site.SidebarLinkActive}>
+					Input
+				</router.Link>
+				<router.Link to="/components/checkbox" style={theme.Site.SidebarLink} activeStyle={theme.Site.SidebarLinkActive}>
+					Checkbox
+				</router.Link>
+			</div>
+		</nav>
+	)
+}
