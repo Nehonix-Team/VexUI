@@ -1,132 +1,148 @@
-# VexUI
+<p align="center">
+  <img alt="VexUI Logo" src="docs/media/logo.jpg" width="96" />
+</p>
 
-> **A native, pure-Go UI component library for [GoVex](https://github.com/newoxanamerym/GoVex) — built 100% with `govex/styles`.**
+<h1 align="center">VexUI</h1>
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-0057FF)](LICENSE)
-[![GoVex](https://img.shields.io/badge/GoVex-v0.2.x-00ADD8)](https://github.com/newoxanamerym/GoVex)
-[![Styling: 100% govex/styles](https://img.shields.io/badge/styling-100%25%20govex%2Fstyles-blueviolet)](ROADMAP.md)
-[![Status: planning](https://img.shields.io/badge/status-planning-orange)](ROADMAP.md)
+<p align="center">
+  <strong>Native, pure-Go UI components for <a href="https://github.com/newoxanamerym/GoVex">GoVex</a> — inspired by <a href="https://daisyui.com">daisyUI</a>, built 100% with <code>govex/styles</code>.</strong>
+</p>
 
-**VexUI** brings the ergonomics of [daisyUI](https://daisyui.com) to **GoVex** — semantic, accessible, themeable components — **without CSS frameworks, without Tailwind, without Node.js, and without hand-written CSS files**.
+<p align="center">
+  <a href="#quick-start">Quick Start</a> ·
+  <a href="#components">Components</a> ·
+  <a href="website">Website</a> ·
+  <a href="ROADMAP.md">Roadmap</a> ·
+  <a href="CONTRIBUTING.md">Contributing</a>
+</p>
 
-Every single component style, state, responsive rule, keyframe animation, and theme token is expressed as typed Go values using **`govex/styles`**.
+<p align="center">
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-2563eb" /></a>
+  <img alt="GoVex" src="https://img.shields.io/badge/GoVex-v0.3.x-7c3aed" />
+  <img alt="Styling: 100% govex/styles" src="https://img.shields.io/badge/styling-100%25%20govex%2Fstyles-0d9488" />
+  <img alt="Zero Node.js" src="https://img.shields.io/badge/Node.js-zero-16a34a" />
+  <a href="https://github.com/Nehonix-Team/VexUI/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/Nehonix-Team/VexUI?style=social" /></a>
+</p>
 
----
+<p align="center">
+  <img alt="VexUI — Floating UI cards showcasing buttons, badges, semantic color tokens, and alerts built 100% with govex/styles" src="docs/media/hero.jpg" width="100%" />
+</p>
 
-## Why 100% `govex/styles`?
-
-VexUI has two deliberate goals:
-
-1. **Developer experience**: Give GoVex apps ready-to-use, accessible, composable UI components installed in one command (`govex add`) and tree-shaken at import level.
-2. **Dogfooding & pushing the engine**: Stress-test `govex/styles` on a real-world, full-featured component library to uncover its practical limits, ergonomics gaps, and performance bottlenecks — and feed those findings directly back into optimizing GoVex itself.
-
-See [ROADMAP.md](ROADMAP.md) for the full vision, phase plan, and the specific `govex/styles` limits we are tracking.
-
----
-
-## Key Principles
-
-- **100% `govex/styles`** — No external CSS stylesheets, no Tailwind, no `@style(...)` shortcuts. Typed Go `styles.Style` structs only (with `Extra` documented whenever a typed field is missing in `govex/styles`).
-- **Zero JavaScript runtime** — Pure GoVex server-rendered components, WebSocket patches, and opt-in `@js(...)` only for instant browser-only interactions (such as toggling dark mode).
-- **Accessible by default** — Zero warnings from `govex check` (`W034` alt, `W035` button `type`, `W037` input labels, `W038` no clickable `<div>`), plus proper ARIA roles/attributes.
-- **Import-level tree-shaking** — Consumers import only the components they need via `entry.gox`; unused components are not compiled into the app.
-- **Themeable** — Structured Go theme tokens with first-class `Dark` (`body.dark`) support, composable via `Merge`.
-- **Single-binary friendly** — No build step, no Node, no bundler. Works identically with `govex dev`, `govex build`, and `govex export`.
+> [!NOTE]
+> VexUI is in active early development (MVP `v0.1`). Looking for a fun Go + UI open-source project to contribute to? Check the [open component list](#components) and [CONTRIBUTING.md](CONTRIBUTING.md)!
 
 ---
 
-## Planned Installation
+## Why VexUI?
 
-Once `v0.1.0` is tagged:
+| Principle | What it means for you |
+| --- | --- |
+| **100% `govex/styles`** | Every component, state, animation, and theme token is typed Go — no CSS files, no Tailwind, no `@style(...)` shortcuts. |
+| **Zero JS runtime** | Pure server-rendered GoVex components with deterministic hashed classes and native `ctx.Dark()` / `ctx.ToggleDark()` support. |
+| **Tree-shakable** | Import only what you use via `entry.gox` — unused components are never compiled into your binary. |
+| **Accessible by default** | Built to pass `govex check` with zero warnings (`type`, `alt`, labels, ARIA roles, `FocusVisible`, `ReducedMotion`). |
+| **Dogfooding GoVex** | Real-world stress test for `govex/styles` — every gap or friction we hit feeds directly back into GoVex optimizations. |
+
+---
+
+## Quick Start
+
+### Install via `govex add` *(once `v0.1.0` is tagged)*
 
 ```bash
 govex add github.com/Nehonix-Team/VexUI
 ```
 
-Or pin a specific version:
-
-```bash
-govex add github.com/Nehonix-Team/VexUI@v0.1.0
-```
-
-For local development before tagging, add a path alias in your app's `_mod.gox`:
-
-```text
-map {
-    vexui -> "../VexUI/"
-}
-```
-
----
-
-## Planned Usage
+### Use in a `.gox` page
 
 ```go
 mod pages
 
-from "vexui" use { Button, Card, Badge, Alert, Input }
+from "vexui" use { Button, Badge, Alert, Card }
 
 export component Home() {
-    state name = ""
+    toggleTheme := func() { ctx.ToggleDark(true) }
 
     return (
-        <Card title="Welcome to VexUI">
-            <Alert kind="info">Built 100% with govex/styles.</Alert>
-            <Input label="Your name" bind:live={name} placeholder="Jane Doe" />
-            <Badge variant="primary">v0.1</Badge>
-            <Button variant="primary" onClick={() => {}}>
-                Save
+        <Card title="Welcome to VexUI" subtitle="100% govex/styles">
+            <Badge variant="primary" size="sm">v0.1</Badge>
+            <Alert kind="info" title="Zero CSS files">
+                Built purely with typed Go styles and GoVex context theming.
+            </Alert>
+            <Button variant="primary" onClick={toggleTheme}>
+                Toggle Dark Mode
             </Button>
         </Card>
     )
 }
 ```
 
+### Run the local website & docs
+
+```bash
+git clone https://github.com/Nehonix-Team/VexUI.git
+cd VexUI
+govex dev website --allow-local-ext -p 8912
+```
+
+Then open `http://localhost:8912` to explore the live showcase, light/dark toggle, and component documentation.
+
 ---
 
-## Planned Package Layout
+## Components
+
+| Category | Component | Status | Notes |
+| --- | --- | --- | --- |
+| **Actions** | [`Button`](components/actions/Button.gox) | ✅ Ready | 6 variants, 3 sizes, `disabled`, `loading` spinner, `fullWidth` |
+| **Data** | [`Badge`](components/data/Badge.gox) | ✅ Ready | 9 semantic variants, 3 sizes |
+| **Data** | [`Alert`](components/data/Alert.gox) | ✅ Ready | `info`, `success`, `warning`, `error`, optional title, ARIA roles |
+| **Data** | [`Card`](components/data/Card.gox) | ✅ Ready | `title`, `subtitle`, `bordered`, `compact`, `shadow` levels |
+| **Forms** | `Input`, `Checkbox`, `Select`, `Textarea`, `Toggle` | 🟡 Next up | Great first PRs! |
+| **Actions** | `IconButton`, `Dropdown`, `Modal` | ⚪ Planned | See [ROADMAP.md](ROADMAP.md) |
+| **Feedback** | `Spinner`, `Progress`, `Skeleton`, `Toast` | ⚪ Planned | See [ROADMAP.md](ROADMAP.md) |
+| **Layout** | `Navbar`, `Tabs`, `Breadcrumbs`, `Drawer`, `Divider` | ⚪ Planned | See [ROADMAP.md](ROADMAP.md) |
+
+---
+
+## Package Layout
 
 ```text
 VexUI/
 ├── _mod.gox              # Extension metadata (pkg { name, entry }) & internal aliases
 ├── entry.gox             # Public re-exports (import-level tree-shaking)
-├── theme/                # Typed Go design tokens, color palettes, Light/Dark themes
-│   ├── tokens.go         # Spacing, radius, typography, elevation tokens
-│   ├── theme.go          # Theme struct, defaults, customization helpers
-│   └── styles.go         # Shared base styles & keyframes
+├── theme/                # Typed Go tokens (Light/Dark palettes, spacing, radius, shadows)
+│   ├── tokens.go
+│   ├── theme.go
+│   ├── styles.go         # Shared keyframes, spinner & Button styles
+│   └── data.go           # Badge, Alert & Card styles
 ├── components/
-│   ├── actions/          # Button, IconButton, ButtonGroup, Modal, Dropdown
-│   ├── data/             # Card, Badge, Alert, Avatar, Stat, Table, Tag
-│   ├── feedback/         # Spinner, Progress, Skeleton, Toast, EmptyState
-│   ├── forms/            # Input, Textarea, Select, Checkbox, Toggle, Radio, Field
-│   └── layout/           # Navbar, Container, Stack, Grid, Divider, Tabs, Breadcrumbs
-├── README.md
-├── ROADMAP.md
-├── CONTRIBUTING.md
-└── LICENSE
+│   ├── actions/          # Button, ...
+│   └── data/             # Badge, Alert, Card, ...
+├── examples/playground/  # Minimal local extension test app
+├── website/              # Public docs & live showcase (built with VexUI itself)
+└── docs/media/           # Branding assets (logo & hero banner)
 ```
 
 ---
 
-## Relationship with GoVex
+## Contribute in 3 Steps
 
-VexUI is designed to follow GoVex's extension specification (`docs/creating-extensions.md`) and styling engine (`docs/styling-and-responsive.md`):
+We'd love your help building the native UI kit for GoVex — whether it's a new component, a theme preset, docs, accessibility review, or reporting a `govex/styles` limitation!
 
-- **Typed styles**: `govex/styles` (`Style`, `Merge`, `CompileClass`, `DefineKeyframes`, `ReducedMotionNone`, `Sm`/`Md`/`Lg`/`Xl`, `Hover`/`Focus`/`FocusVisible`/`Active`/`Disabled`, `Dark`, `Rules`, `Container`).
-- **Pending state & connection state**: Leverage GoVex's native `data-gox-pending` and `data-gox-state` attributes where possible (tracking any selector gaps in `govex/styles`).
-- **Editor support**: `/** ... */` JSDoc comments on every exported component for GoVex LSP hover documentation.
+1. **Fork & clone** the repo, then pick an open component from [ROADMAP.md](ROADMAP.md).
+2. **Build it 100% with `govex/styles`** following [CONTRIBUTING.md](CONTRIBUTING.md) (JSDoc comment, Light + Dark support, re-export in `entry.gox`).
+3. **Preview & verify** locally before opening a PR:
+   ```bash
+   govex dev website --allow-local-ext -p 8912
+   govex check examples/playground --allow-local-ext
+   govex check website --allow-local-ext
+   go vet ./theme/...
+   ```
 
----
-
-## Status
-
-VexUI is currently in the **planning & documentation phase**. No components have been implemented yet.
-
-- Check [ROADMAP.md](ROADMAP.md) for the vision, milestones, and component checklist.
-- Check [CONTRIBUTING.md](CONTRIBUTING.md) if you want to help shape the architecture or report `govex/styles` limits.
+> **Tip:** To test VexUI inside another local GoVex app, add `vexui -> local "../VexUI/"` in that app's `_mod.gox` and run with `--allow-local-ext`. See GoVex's [Creating Extensions](https://govex-website.onrender.com/docs/creating-extensions) guide.
 
 ---
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT — see [LICENSE](LICENSE). Built by **Nehonix-Team** & contributors.
