@@ -1,0 +1,303 @@
+package forms
+
+import (
+	"fmt"
+
+	"github.com/Nehonix-Team/VexUI/theme"
+	"github.com/newoxanamerym/GoVex/pkg/styles"
+)
+
+const fxGrad = "linear-gradient(110deg,#3b82f6,#8b5cf6,#ec4899,#14b8a6,#3b82f6)"
+
+// FxFlowKeyframes animates the horizontal gradient flow on aurora borders and chips.
+var FxFlowKeyframes = styles.DefineKeyframes("vexui-flow", map[string]styles.Style{
+	"0%":   {BackgroundPosition: "0% 50%"},
+	"100%": {BackgroundPosition: "300% 50%"},
+})
+
+// FxPopKeyframes pops in OTP digits and tag chips with a spring scale.
+var FxPopKeyframes = styles.DefineKeyframes("vexui-fx-pop", map[string]styles.Style{
+	"0%":   {Transform: "scale(0.6)", Opacity: "0"},
+	"70%":  {Transform: "scale(1.1)", Opacity: "1"},
+	"100%": {Transform: "scale(1)"},
+})
+
+// FxCol is the shared vertical flex stack for compound Fx inputs.
+var FxCol = styles.Style{
+	Display:       "flex",
+	FlexDirection: "column",
+	Gap:           "8px",
+	Width:         "100%",
+	FontFamily:    theme.Active.Typography.FontSans,
+	BoxSizing:     "border-box",
+}
+
+// FxRow is the shared horizontal wrapping flex row for Fx controls.
+var FxRow = styles.Style{
+	Display:    "flex",
+	Gap:        "8px",
+	FlexWrap:   "wrap",
+	AlignItems: "center",
+}
+
+// FxBare is the unstyled inner input/textarea inside an FxShell.
+var FxBare = styles.Style{
+	Flex:       "1",
+	MinWidth:   "80px",
+	Width:      "100%",
+	Bg:         "transparent",
+	Border:     "none",
+	Outline:    "none",
+	Color:      "inherit",
+	FontFamily: theme.Active.Typography.FontSans,
+	FontSize:   "0.95rem",
+	Padding:    "8px 0",
+}
+
+// FxShell is the shared elevated field surface that lifts and glows on focus.
+func FxShell(radius string) styles.Style {
+	t := theme.Active
+	return styles.Style{
+		Position:   "relative",
+		Display:    "flex",
+		AlignItems: "center",
+		Gap:        "10px",
+		Width:      "100%",
+		Padding:    "4px 14px",
+		MinHeight:  "46px",
+		BoxSizing:  "border-box",
+		Radius:     radius,
+		Bg:         t.Light.Base100,
+		Color:      t.Light.BaseContent,
+		Border:     "1px solid " + t.Light.Border,
+		Transition: "box-shadow .25s ease, transform .25s ease, border-color .2s ease",
+		ThemeDefs:  theme.AllThemeDefs,
+		Rules: map[string]*styles.Style{
+			":focus-within": {
+				BorderColor: styles.Var("vx-primary", t.Light.Primary),
+				Shadow:      "0 0 0 3px rgba(99,102,241,.30), 0 10px 28px -12px #6366f1",
+				Transform:   "translateY(-1px)",
+			},
+		},
+		Dark: &styles.Style{
+			Bg:     t.Dark.Base100,
+			Color:  t.Dark.BaseContent,
+			Border: "1px solid " + t.Dark.Border,
+		},
+	}
+}
+
+// FxAurora wraps a field in a 2px animated rainbow gradient border.
+func FxAurora() styles.Style {
+	return styles.Style{
+		Width:          "100%",
+		Padding:        "2px",
+		Radius:         "14px",
+		Bg:             fxGrad,
+		BackgroundSize: "300% 100%",
+		BoxSizing:      "border-box",
+		Animation:      "vexui-flow 5s linear infinite",
+		Keyframe:       &FxFlowKeyframes,
+		ReducedMotion:  styles.ReducedMotionNone(),
+	}
+}
+
+// FxButton styles compact action buttons inside Fx fields (show/hide, clear, +/-).
+func FxButton() styles.Style {
+	return styles.Style{
+		Border:     "none",
+		Bg:         "transparent",
+		Color:      styles.Var("vx-primary", "#6366f1"),
+		Cursor:     "pointer",
+		FontWeight: "700",
+		FontSize:   "0.85rem",
+		Padding:    "6px 8px",
+		Radius:     "8px",
+		Transition: "transform .12s ease, background .2s ease",
+		Hover:      &styles.Style{Bg: "rgba(99,102,241,.14)"},
+		Active:     &styles.Style{Transform: "scale(0.88)"},
+	}
+}
+
+// FxMeter styles one segment of the password strength bar (bounds-safe).
+func FxMeter(on bool, score int) styles.Style {
+	colors := []string{"#ef4444", "#ef4444", "#f59e0b", "#84cc16", "#22c55e"}
+	if score < 0 {
+		score = 0
+	}
+	if score >= len(colors) {
+		score = len(colors) - 1
+	}
+	bg := "rgba(148,163,184,.25)"
+	if on {
+		bg = colors[score]
+	}
+	return styles.Style{
+		Flex:       "1",
+		Height:     "5px",
+		Radius:     "9px",
+		Bg:         bg,
+		Transition: "background .35s ease",
+	}
+}
+
+// FxOTPWrap wraps the OTP digit boxes and hidden interactive input overlay.
+func FxOTPWrap() styles.Style {
+	return styles.Style{
+		Position: "relative",
+		Display:  "flex",
+		Gap:      "8px",
+		Width:    "fit-content",
+		Cursor:   "text",
+	}
+}
+
+// FxOTPHiddenInput covers the OTP digit cells transparently for native keyboard & paste input.
+func FxOTPHiddenInput() styles.Style {
+	return styles.Style{
+		Position: "absolute",
+		Inset:    "0",
+		Width:    "100%",
+		Height:   "100%",
+		Opacity:  "0",
+		Cursor:   "text",
+	}
+}
+
+// FxCell styles one OTP digit box.
+func FxCell(filled, next bool) styles.Style {
+	t := theme.Active
+	s := styles.Style{
+		Width:          "44px",
+		Height:         "54px",
+		Display:        "flex",
+		AlignItems:     "center",
+		JustifyContent: "center",
+		Radius:         "12px",
+		Bg:             t.Light.Base100,
+		Color:          t.Light.BaseContent,
+		Border:         "2px solid rgba(148,163,184,.35)",
+		FontSize:       "1.35rem",
+		FontWeight:     "700",
+		Transition:     "border-color .2s ease, box-shadow .2s ease",
+		Dark: &styles.Style{
+			Bg:    t.Dark.Base100,
+			Color: t.Dark.BaseContent,
+		},
+	}
+	if filled {
+		s.Border = "2px solid " + styles.Var("vx-secondary", "#8b5cf6")
+		s.Animation = "vexui-fx-pop .25s ease"
+		s.Keyframe = &FxPopKeyframes
+		s.ReducedMotion = styles.ReducedMotionNone()
+	}
+	if next {
+		s.Shadow = "0 0 0 4px rgba(139,92,246,.25)"
+	}
+	return s
+}
+
+// FxChip styles an animated tag chip inside TagInput.
+func FxChip() styles.Style {
+	return styles.Style{
+		Display:        "inline-flex",
+		AlignItems:     "center",
+		Gap:            "4px",
+		Padding:        "2px 6px 2px 12px",
+		Radius:         "99px",
+		Bg:             fxGrad,
+		BackgroundSize: "300% 100%",
+		Color:          "#ffffff",
+		FontSize:       "0.8rem",
+		FontWeight:     "600",
+		Animation:      "vexui-fx-pop .25s ease",
+		Keyframe:       &FxPopKeyframes,
+		ReducedMotion:  styles.ReducedMotionNone(),
+	}
+}
+
+// FxChipClose styles the remove button inside a tag chip.
+func FxChipClose() styles.Style {
+	return styles.Style{
+		Bg:      "transparent",
+		Border:  "none",
+		Color:   "#ffffff",
+		Cursor:  "pointer",
+		Padding: "2px 4px",
+		Radius:  "99px",
+	}
+}
+
+// FxStepperValue styles the centered numeric output in StepperInput.
+func FxStepperValue() styles.Style {
+	return styles.Style{
+		Flex:       "1",
+		TextAlign:  "center",
+		FontSize:   "1.25rem",
+		FontWeight: "700",
+	}
+}
+
+// FxCounterTrack styles the background track of CounterTextarea's progress bar.
+func FxCounterTrack() styles.Style {
+	return styles.Style{
+		Width:    "100%",
+		Height:   "4px",
+		Radius:   "9px",
+		Bg:       "rgba(148,163,184,.22)",
+		Overflow: "hidden",
+	}
+}
+
+// FxCounterBar styles the live fill bar of CounterTextarea.
+func FxCounterBar(count, maxLen int) styles.Style {
+	if maxLen <= 0 {
+		maxLen = 160
+	}
+	pct := count * 100 / maxLen
+	if pct > 100 {
+		pct = 100
+	}
+	if pct < 0 {
+		pct = 0
+	}
+	color := styles.Var("vx-primary", "#6366f1")
+	if pct >= 100 {
+		color = theme.Active.Light.Error
+	} else if pct >= 85 {
+		color = theme.Active.Light.Warning
+	}
+	return styles.Style{
+		Height:     "100%",
+		Radius:     "9px",
+		Bg:         color,
+		Width:      fmt.Sprintf("%d%%", pct),
+		Transition: "width .25s ease, background .25s ease",
+	}
+}
+
+// FxSliderValue styles the numeric readout above GlowSlider.
+func FxSliderValue() styles.Style {
+	return styles.Style{
+		FontSize:   "1.75rem",
+		FontWeight: "700",
+		Color:      styles.Var("vx-secondary", "#8b5cf6"),
+	}
+}
+
+// FxSliderInput styles the range input with a dynamic glow filter proportional to level.
+func FxSliderInput(level int) styles.Style {
+	glow := level / 10
+	if glow < 0 {
+		glow = 0
+	}
+	if glow > 16 {
+		glow = 16
+	}
+	return styles.Style{
+		Width:       "100%",
+		AccentColor: styles.Var("vx-secondary", "#8b5cf6"),
+		Cursor:      "pointer",
+		Filter:      fmt.Sprintf("drop-shadow(0 0 %dpx #8b5cf6)", glow),
+	}
+}

@@ -1,0 +1,64 @@
+mod input
+
+import (
+	"strconv"
+	formstyles "github.com/Nehonix-Team/VexUI/theme/forms"
+)
+
+/**
+ * OTPInput renders a multi-digit one-time verification code input with spring-animated
+ * digit boxes and a transparent native input overlay.
+ *
+ * Props:
+ *   - length: number of digit cells (defaults to 6)
+ *   - ariaLabel: accessible label for the hidden numeric input
+ *   - onChange: optional callback invoked with the entered code string
+ */
+export component OTPInput(
+	length int = 6,
+	ariaLabel string = "Verification code",
+	onChange func(string) = nil,
+) {
+	state code = ""
+	derived safeLen = func() int {
+		if length <= 0 {
+			return 6
+		}
+		return length
+	}()
+	derived digits = []rune(code)
+	derived maxAttr = strconv.Itoa(safeLen)
+
+	handleInput := func(v string) {
+		r := []rune(v)
+		if len(r) > safeLen {
+			v = string(r[:safeLen])
+		}
+		code = v
+		if onChange != nil {
+			onChange(v)
+		}
+	}
+
+	return (
+		<label style={formstyles.FxOTPWrap()}>
+			@go(for i := 0; i < safeLen; i++ {
+				<span style={formstyles.FxCell(i < len(digits), i == len(digits))}>
+					@go(if i < len(digits) {
+						<b>{string(digits[i])}</b>
+					})
+				</span>
+			})
+			<input
+				type="text"
+				value={code}
+				style={formstyles.FxOTPHiddenInput()}
+				inputmode="numeric"
+				autocomplete="one-time-code"
+				maxlength={maxAttr}
+				onInput={(v) => handleInput(v)}
+				aria-label={ariaLabel}
+			/>
+		</label>
+	)
+}

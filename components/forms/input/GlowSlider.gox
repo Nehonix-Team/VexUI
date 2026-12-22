@@ -1,0 +1,52 @@
+mod input
+
+import (
+	"strconv"
+	formstyles "github.com/Nehonix-Team/VexUI/theme/forms"
+)
+
+/**
+ * GlowSlider renders a range slider whose numeric readout and glow intensity
+ * respond live as the value changes.
+ *
+ * Props:
+ *   - initial: starting value (defaults to 40)
+ *   - minVal: minimum value (defaults to 0)
+ *   - maxVal: maximum value (defaults to 100)
+ *   - unit: suffix shown next to the numeric value (defaults to "%")
+ *   - ariaLabel: accessible label (defaults to "Level")
+ */
+export component GlowSlider(
+	initial int = 40,
+	minVal int = 0,
+	maxVal int = 100,
+	unit string = "%",
+	ariaLabel string = "Level",
+) {
+	state level int = initial
+	derived sliderStyle = formstyles.FxSliderInput(level)
+	derived minAttr = strconv.Itoa(minVal)
+	derived maxAttr = strconv.Itoa(maxVal)
+	derived valAttr = strconv.Itoa(level)
+
+	handleSlide := func(v string) {
+		if n, err := strconv.Atoi(v); err == nil {
+			level = n
+		}
+	}
+
+	return (
+		<label style={formstyles.FxCol}>
+			<strong style={formstyles.FxSliderValue()}>{level} {unit}</strong>
+			<input
+				type="range"
+				min={minAttr}
+				max={maxAttr}
+				value={valAttr}
+				onInput={(v) => handleSlide(v)}
+				aria-label={ariaLabel}
+				style={sliderStyle}
+			/>
+		</label>
+	)
+}

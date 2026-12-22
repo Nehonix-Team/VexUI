@@ -1,0 +1,63 @@
+mod input
+
+import (
+	"strings"
+	formstyles "github.com/Nehonix-Team/VexUI/theme/forms"
+)
+
+/**
+ * TagInput renders an interactive chip/tag editor where pressing Enter appends a
+ * new animated tag pill and clicking ✕ removes it safely.
+ *
+ * Props:
+ *   - placeholder: input placeholder (defaults to "Add tag and press Enter")
+ *   - ariaLabel: accessible label for the tag input
+ */
+export component TagInput(
+	placeholder string = "Add tag and press Enter",
+	ariaLabel string = "New tag",
+) {
+	state tags = []string{"go", "govex"}
+	state draft = ""
+
+	addTag := func() {
+		t := strings.TrimSpace(draft)
+		if t != "" {
+			tags = append(tags, t)
+			draft = ""
+		}
+	}
+
+	removeTag := func(idx int) {
+		if idx >= 0 && idx < len(tags) {
+			tags = append(tags[:idx:idx], tags[idx+1:]...)
+		}
+	}
+
+	return (
+		<form style={formstyles.FxShell("12px")} onSubmit={addTag}>
+			<div style={formstyles.FxRow}>
+				@go(for i, tag := range tags {
+					<span key={tag} style={formstyles.FxChip()}>
+						{tag}
+						<button
+							type="button"
+							style={formstyles.FxChipClose()}
+							aria-label={"Remove " + tag}
+							onClick={() => removeTag(i)}
+						>
+							✕
+						</button>
+					</span>
+				})
+				<input
+					type="text"
+					style={formstyles.FxBare}
+					bind={draft}
+					placeholder={placeholder}
+					aria-label={ariaLabel}
+				/>
+			</div>
+		</form>
+	)
+}

@@ -1,0 +1,42 @@
+mod input
+
+import formstyles "github.com/Nehonix-Team/VexUI/theme/forms"
+
+/**
+ * AuroraInput wraps a text field inside an animated rainbow gradient border.
+ *
+ * Props:
+ *   - placeholder: placeholder text (defaults to "Ask anything...")
+ *   - ariaLabel: accessible label (defaults to "Prompt")
+ *   - onInput: optional handler called with the input value
+ */
+export component AuroraInput(
+	placeholder string = "Ask anything...",
+	ariaLabel string = "Prompt",
+	onInput func(string) = nil,
+) {
+	state prompt = ""
+
+	handleInput := func(v string) {
+		prompt = v
+		if onInput != nil {
+			onInput(v)
+		}
+	}
+
+	return (
+		<div style={formstyles.FxAurora()}>
+			<label style={formstyles.FxShell("12px")}>
+				<span aria-hidden="true">✨</span>
+				<input
+					type="text"
+					value={prompt}
+					style={formstyles.FxBare}
+					onInput={(v) => handleInput(v)}
+					placeholder={placeholder}
+					aria-label={ariaLabel}
+				/>
+			</label>
+		</div>
+	)
+}

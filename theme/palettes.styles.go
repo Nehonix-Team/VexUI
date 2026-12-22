@@ -20,9 +20,9 @@ var ShimmerKeyframes = styles.DefineKeyframes("vexui-shimmer", map[string]styles
 
 // GradientFlowKeyframes smoothly flows a 200% gradient background horizontally.
 var GradientFlowKeyframes = styles.DefineKeyframes("vexui-gradient-flow", map[string]styles.Style{
-	"0%":   {Extra: map[string]string{"background-position": "0% 50%"}},
-	"50%":  {Extra: map[string]string{"background-position": "100% 50%"}},
-	"100%": {Extra: map[string]string{"background-position": "0% 50%"}},
+	"0%":   {BackgroundPosition: "0% 50%"},
+	"50%":  {BackgroundPosition: "100% 50%"},
+	"100%": {BackgroundPosition: "0% 50%"},
 })
 
 // AllThemeDefs provides the built-in :root and [data-theme="..."] CSS custom-property palettes

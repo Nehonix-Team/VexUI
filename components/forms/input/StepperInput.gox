@@ -1,0 +1,50 @@
+mod input
+
+import formstyles "github.com/Nehonix-Team/VexUI/theme/forms"
+
+/**
+ * StepperInput renders a tactile numeric counter with minus/plus buttons clamped
+ * between minVal and maxVal.
+ *
+ * Props:
+ *   - initial: starting value (defaults to 1)
+ *   - minVal: minimum allowed value (defaults to 0)
+ *   - maxVal: maximum allowed value (defaults to 99)
+ *   - ariaLabel: accessible label for the output value
+ *   - onChange: optional callback invoked when the value changes
+ */
+export component StepperInput(
+	initial int = 1,
+	minVal int = 0,
+	maxVal int = 99,
+	ariaLabel string = "Quantity",
+	onChange func(int) = nil,
+) {
+	state qty = initial
+
+	dec := func() {
+		if qty > minVal {
+			qty--
+			if onChange != nil {
+				onChange(qty)
+			}
+		}
+	}
+
+	inc := func() {
+		if qty < maxVal {
+			qty++
+			if onChange != nil {
+				onChange(qty)
+			}
+		}
+	}
+
+	return (
+		<div style={formstyles.FxShell("12px")}>
+			<button type="button" style={formstyles.FxButton()} aria-label="Decrease" onClick={dec}>−</button>
+			<output style={formstyles.FxStepperValue()} aria-label={ariaLabel}>{qty}</output>
+			<button type="button" style={formstyles.FxButton()} aria-label="Increase" onClick={inc}>+</button>
+		</div>
+	)
+}

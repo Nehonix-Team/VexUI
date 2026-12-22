@@ -1,6 +1,6 @@
-mod forms
+mod input
 
-import "github.com/Nehonix-Team/VexUI/theme"
+import formstyles "github.com/Nehonix-Team/VexUI/theme/forms"
 
 /**
  * Input renders an accessible, customizable text input styled 100% with govex/styles.
@@ -55,8 +55,8 @@ export component Input(
 		return status
 	}()
 	derived isFloating = variant == "floating"
-	derived shellStyle = theme.InputShellStyle(variant, size, effectiveStatus, disabled)
-	derived ctrlStyle = theme.InputControlStyle(variant, size)
+	derived shellStyle = formstyles.InputShellStyle(variant, size, effectiveStatus, disabled)
+	derived ctrlStyle = formstyles.InputControlStyle(variant, size)
 	derived effectivePlaceholder = func() string {
 		if isFloating {
 			return " "
@@ -74,13 +74,13 @@ export component Input(
 	}()
 
 	return (
-		<label style={theme.InputFieldWrapperStyle()}>
+		<label style={formstyles.FieldWrapperStyle()}>
 			@go(if !isFloating && label != "" {
-				<span style={theme.InputLabelStyle()}>{label}</span>
+				<span style={formstyles.LabelStyle()}>{label}</span>
 			})
 			<div style={shellStyle}>
 				@go(if !isFloating && prefix != "" {
-					<span style={theme.InputAddonStyle(size)}>{prefix}</span>
+					<span style={formstyles.InputAddonStyle(size)}>{prefix}</span>
 				})
 				<input
 					type={inputType}
@@ -96,18 +96,18 @@ export component Input(
 					onChange={onChange}
 				/>
 				@go(if isFloating && label != "" {
-					<span data-vx-float="1" style={theme.InputFloatingLabelStyle(size)}>{label}</span>
+					<span data-vx-float="1" style={formstyles.InputFloatingLabelStyle(size)}>{label}</span>
 				})
 				@go(if !isFloating && suffix != "" {
-					<span style={theme.InputAddonStyle(size)}>{suffix}</span>
+					<span style={formstyles.InputAddonStyle(size)}>{suffix}</span>
 				})
 			</div>
 			@go(if errorText != "" {
-				<span role="alert" style={theme.InputErrorStyle()}>{errorText}</span>
+				<span role="alert" style={formstyles.ErrorStyle()}>{errorText}</span>
 			} else if successText != "" {
-				<span role="status" style={theme.InputSuccessStyle()}>{successText}</span>
+				<span role="status" style={formstyles.SuccessStyle()}>{successText}</span>
 			} else if hint != "" {
-				<span style={theme.InputHintStyle()}>{hint}</span>
+				<span style={formstyles.HintStyle()}>{hint}</span>
 			})
 		</label>
 	)

@@ -1,0 +1,55 @@
+mod input
+
+import (
+	"strconv"
+	"unicode/utf8"
+	formstyles "github.com/Nehonix-Team/VexUI/theme/forms"
+)
+
+/**
+ * CounterTextarea renders a multi-line textarea with an animated progress bar
+ * and live character counter.
+ *
+ * Props:
+ *   - placeholder: textarea placeholder text
+ *   - maxLength: maximum allowed runes (defaults to 160)
+ *   - rows: visible row count (defaults to 3)
+ *   - ariaLabel: accessible label (defaults to "Bio")
+ */
+export component CounterTextarea(
+	placeholder string = "Write your bio...",
+	maxLength int = 160,
+	rows int = 3,
+	ariaLabel string = "Bio",
+) {
+	state bio = ""
+	derived safeMax = func() int {
+		if maxLength <= 0 {
+			return 160
+		}
+		return maxLength
+	}()
+	derived count = utf8.RuneCountInString(bio)
+	derived barStyle = formstyles.FxCounterBar(count, safeMax)
+	derived maxAttr = strconv.Itoa(safeMax)
+	derived rowsAttr = strconv.Itoa(rows)
+
+	return (
+		<div style={formstyles.FxCol}>
+			<label style={formstyles.FxShell("12px")}>
+				<textarea
+					style={formstyles.FxBare}
+					rows={rowsAttr}
+					maxlength={maxAttr}
+					bind:live={bio}
+					placeholder={placeholder}
+					aria-label={ariaLabel}
+				></textarea>
+			</label>
+			<div style={formstyles.FxCounterTrack()}>
+				<div style={barStyle}></div>
+			</div>
+			<small style={formstyles.HintStyle()}>{count} / {safeMax}</small>
+		</div>
+	)
+}

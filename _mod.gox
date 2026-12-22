@@ -4,7 +4,8 @@ pkg {
 }
 
 map {
-    actions -> "./components/actions/"
-    data    -> "./components/data/"
-    forms   -> "./components/forms/"
+    actions  -> "./components/actions/"
+    data     -> "./components/data/"
+    input    -> "./components/forms/input/"
+    checkbox -> "./components/forms/checkbox/"
 }

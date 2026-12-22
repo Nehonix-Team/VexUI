@@ -1,6 +1,6 @@
-mod forms
+mod checkbox
 
-import "github.com/Nehonix-Team/VexUI/theme"
+import formstyles "github.com/Nehonix-Team/VexUI/theme/forms"
 
 /**
  * Checkbox renders a custom animated checkbox, outline, circle, ring, well-rounded box,
@@ -43,8 +43,8 @@ export component Checkbox(
 	}()
 	derived isSwitch = kind == "switch" || kind == "switch-labeled"
 	derived isCard = kind == "card"
-	derived boxStyle = theme.CheckboxInputStyle(inputKind, variant, size)
-	derived wrapStyle = theme.CheckboxWrapperStyle(kind, variant, disabled)
+	derived boxStyle = formstyles.CheckboxInputStyle(inputKind, variant, size)
+	derived wrapStyle = formstyles.CheckboxWrapperStyle(kind, variant, disabled)
 	derived effectiveAria = func() string {
 		if ariaLabel != "" {
 			return ariaLabel
@@ -77,19 +77,19 @@ export component Checkbox(
 				/>
 			})
 			@go(if label != "" || hint != "" || badge != "" {
-				<span style={theme.CheckboxTextGroupStyle()}>
+				<span style={formstyles.CheckboxTextGroupStyle()}>
 					@go(if isCard && (label != "" || badge != "") {
-						<span style={theme.CheckboxCardHeaderStyle()}>
+						<span style={formstyles.CheckboxCardHeaderStyle()}>
 							<span>{label}</span>
 							@go(if badge != "" {
-								<span style={theme.CheckboxCardBadgeStyle(variant)}>{badge}</span>
+								<span style={formstyles.CheckboxCardBadgeStyle(variant)}>{badge}</span>
 							})
 						</span>
 					} else if label != "" {
 						<span>{label}</span>
 					})
 					@go(if hint != "" {
-						<span style={theme.InputHintStyle()}>{hint}</span>
+						<span style={formstyles.HintStyle()}>{hint}</span>
 					})
 				</span>
 			})

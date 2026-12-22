@@ -1,6 +1,6 @@
 mod pages
 
-from "vexui" use { Input }
+from "vexui" use { Input, PasswordInput, OTPInput, AuroraInput, ClearableSearch, StepperInput, TagInput, CounterTextarea, GlowSlider }
 from "ui" use { ComponentExample }
 import (
 	"govex/router"
@@ -217,6 +217,66 @@ onEmail := func(v string) { email = v }
 					<Input label="Medium" size="md" placeholder="Medium input (default)" />
 					<Input label="Large" size="lg" placeholder="Large input" />
 					<Input label="Disabled" value="Read only value" disabled={true} />
+				</ComponentExample>
+
+				<ComponentExample
+					title="Password strength"
+					desc="Built-in show/hide toggle and live 4-segment password strength meter."
+					column={true}
+					code={`from "vexui" use { PasswordInput }
+
+<PasswordInput label="Create password" placeholder="8+ chars, upper, digit, symbol" />`}
+				>
+					<PasswordInput label="Create password" placeholder="8+ chars, upper, digit, symbol" />
+				</ComponentExample>
+
+				<ComponentExample
+					title="OTP code"
+					desc="Pop-animated digit cells backed by a transparent native one-time-code input."
+					code={`from "vexui" use { OTPInput }
+
+<OTPInput length={6} />`}
+				>
+					<OTPInput length={6} />
+				</ComponentExample>
+
+				<ComponentExample
+					title="Aurora & clearable search"
+					desc="Animated rainbow gradient border (AuroraInput) and pill search with live clear button."
+					column={true}
+					code={`from "vexui" use { AuroraInput, ClearableSearch }
+
+<AuroraInput placeholder="Ask anything..." />
+<ClearableSearch placeholder="Search components..." />`}
+				>
+					<AuroraInput placeholder="Ask anything..." />
+					<ClearableSearch placeholder="Search components..." />
+				</ComponentExample>
+
+				<ComponentExample
+					title="Stepper & tag input"
+					desc="Tactile numeric counter and Enter-to-add animated chip editor."
+					column={true}
+					code={`from "vexui" use { StepperInput, TagInput }
+
+<StepperInput initial={1} minVal={0} maxVal={10} />
+<TagInput placeholder="Add tag and press Enter" />`}
+				>
+					<StepperInput initial={1} minVal={0} maxVal={10} />
+					<TagInput placeholder="Add tag and press Enter" />
+				</ComponentExample>
+
+				<ComponentExample
+					title="Counter textarea & glow slider"
+					desc="Live character progress bar and range slider with dynamic glow intensity."
+					column={true}
+					code={`from "vexui" use { CounterTextarea, GlowSlider }
+
+<CounterTextarea placeholder="Write your bio..." maxLength={160} />
+<GlowSlider initial={40} minVal={0} maxVal={100} unit="%" />`}
+				>
+					<CounterTextarea placeholder="Write your bio..." maxLength={160} />
+					<GlowSlider initial={40} minVal={0} maxVal={100} unit="%" />
 				</ComponentExample>
 			</div>
 		</div>

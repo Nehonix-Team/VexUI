@@ -3,4 +3,5 @@ mod entry
 // Public API of VexUI (import-level tree-shaking).
 from "actions" export { Button }
 from "data" export { Badge, Alert, Card }
-from "forms" export { Input, Checkbox }
+from "checkbox" export { Checkbox }
+from "input" export { Input, PasswordInput, OTPInput, AuroraInput, ClearableSearch, StepperInput, TagInput, CounterTextarea, GlowSlider }
