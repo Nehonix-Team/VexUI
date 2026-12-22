@@ -1,18 +1,28 @@
 mod pages
 
+from "vexui" use { Card }
 import (
-    "govex/router"
-    "website/core/theme"
+	"govex/router"
+	"website/core/theme"
 )
 
 export component NotFound(nav *router.Nav) {
-    nav.SetTitle("Page not found")
+	nav.SetTitle("Not found")
 
-    return (
-        <section style={theme.CenterCard}>
-            <h1>404 - Page Not Found</h1>
-            <p>No route matched <code>{nav.Path()}</code>.</p>
-            <router.Link to="/">Back home</router.Link>
-        </section>
-    )
+	return (
+		<div style={theme.Site.Container}>
+			<div style={theme.Site.DocLayout}>
+				<Card title="404 — Page not found" subtitle="The page you requested does not exist.">
+					<div style={theme.Site.Row}>
+						<router.Link to="/" style={theme.Site.CTAPrimary}>
+							Back home
+						</router.Link>
+						<router.Link to="/components" style={theme.Site.CTASecondary}>
+							Browse components
+						</router.Link>
+					</div>
+				</Card>
+			</div>
+		</div>
+	)
 }

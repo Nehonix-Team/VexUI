@@ -1,27 +1,25 @@
 mod __app__
 
 from "layouts" use { Main }
-from "pages"   use { Home, About, NotFound }
+from "pages" use { Home, Docs, Components, ButtonDoc, BadgeDoc, AlertDoc, CardDoc, NotFound }
 
 app {
-    lang          = "en"
-    title         = "Website"
-    titleTemplate = "%s | Website"
-    src           = "./core"
-    static        = "./public"
-    // "none" (default), "fade", or "slide"
-    transitions   = "none"
-
-    head (
-        <link rel="icon" href="/favicon.svg" />
-        <meta name="description" content="Built with GoVex: 100% pure Go fullstack UI." />
-    )
+    lang = "en"
+    title = "VexUI — Pure-Go UI components for GoVex"
+    titleTemplate = "%s | VexUI"
+    src = "./core"
+    static = "./public"
+    transitions = "fade"
 }
 
 routes {
     layout Main
-
-    "/"      -> Home
-    "/about" -> About
-    _        -> NotFound
+    "/"                   -> Home
+    "/docs"               -> Docs
+    "/components"         -> Components
+    "/components/button"  -> ButtonDoc
+    "/components/badge"   -> BadgeDoc
+    "/components/alert"   -> AlertDoc
+    "/components/card"    -> CardDoc
+    _                     -> NotFound
 }

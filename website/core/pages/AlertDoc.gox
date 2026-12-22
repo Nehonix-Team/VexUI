@@ -1,0 +1,77 @@
+mod pages
+
+from "vexui" use { Alert, Card }
+import (
+	"govex/router"
+	"website/core/theme"
+)
+
+export component AlertDoc(nav *router.Nav) {
+	nav.SetTitle("Alert")
+
+	return (
+		<div style={theme.Site.Container}>
+			<div style={theme.Site.DocLayout}>
+				<div style={theme.Site.Breadcrumb}>
+					<router.Link to="/components" style={theme.Site.CrumbLink}>Components</router.Link>
+					<span>/</span>
+					<span>Alert</span>
+				</div>
+
+				<header style={theme.Site.DocHeader}>
+					<h1 style={theme.Site.DocTitle}>Alert</h1>
+					<p style={theme.Site.DocLead}>
+						Accessible feedback banner that automatically switches ARIA role between
+						status (info/success) and alert (warning/error).
+					</p>
+				</header>
+
+				<Card title="Kinds">
+					<div style={theme.Site.Col}>
+						<Alert kind="info" title="Info">Built entirely with typed Go styles.</Alert>
+						<Alert kind="success" title="Success">Zero warnings from govex check.</Alert>
+						<Alert kind="warning" title="Warning">Toggle dark mode to preview adaptation.</Alert>
+						<Alert kind="error" title="Error">Something went wrong — please try again.</Alert>
+					</div>
+				</Card>
+
+				<Card title="Usage">
+					<pre style={theme.Site.CodeBlock}><code>{`from "vexui" use { Alert }
+
+<Alert kind="warning" title="Heads up">
+    Your session expires in 5 minutes.
+</Alert>`}</code></pre>
+				</Card>
+
+				<Card title="Props">
+					<div style={theme.Site.TableWrap}>
+						<table style={theme.Site.Table}>
+							<thead>
+								<tr>
+									<th style={theme.Site.Th}>Prop</th>
+									<th style={theme.Site.Th}>Type</th>
+									<th style={theme.Site.Th}>Default</th>
+									<th style={theme.Site.Th}>Description</th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr>
+									<td style={theme.Site.Td}><code style={theme.Site.PropCode}>kind</code></td>
+									<td style={theme.Site.Td}>string</td>
+									<td style={theme.Site.Td}>&quot;info&quot;</td>
+									<td style={theme.Site.Td}>info, success, warning, error</td>
+								</tr>
+								<tr>
+									<td style={theme.Site.Td}><code style={theme.Site.PropCode}>title</code></td>
+									<td style={theme.Site.Td}>string</td>
+									<td style={theme.Site.Td}>&quot;&quot;</td>
+									<td style={theme.Site.Td}>Optional bold heading rendered above the body</td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+				</Card>
+			</div>
+		</div>
+	)
+}

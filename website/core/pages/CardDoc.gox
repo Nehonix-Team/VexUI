@@ -1,0 +1,104 @@
+mod pages
+
+from "vexui" use { Badge, Button, Card }
+import (
+	"govex/router"
+	"website/core/theme"
+)
+
+export component CardDoc(nav *router.Nav) {
+	nav.SetTitle("Card")
+
+	return (
+		<div style={theme.Site.Container}>
+			<div style={theme.Site.DocLayout}>
+				<div style={theme.Site.Breadcrumb}>
+					<router.Link to="/components" style={theme.Site.CrumbLink}>Components</router.Link>
+					<span>/</span>
+					<span>Card</span>
+				</div>
+
+				<header style={theme.Site.DocHeader}>
+					<h1 style={theme.Site.DocTitle}>Card</h1>
+					<p style={theme.Site.DocLead}>
+						Flexible surface container for grouping related content, forms, and actions.
+					</p>
+				</header>
+
+				<Card title="Examples">
+					<div style={theme.Site.ComponentGrid}>
+						<Card title="Default card" subtitle="Bordered with sm shadow">
+							<p style={theme.Site.CardLinkDesc}>Standard container for dashboards and forms.</p>
+							<div style={theme.Site.Row}>
+								<Button variant="primary" size="sm">Action</Button>
+							</div>
+						</Card>
+
+						<Card title="Compact &amp; elevated" subtitle="compact=true, shadow=lg" compact={true} shadow="lg">
+							<div style={theme.Site.Row}>
+								<Badge variant="accent">compact</Badge>
+								<Badge variant="outline">shadow-lg</Badge>
+							</div>
+						</Card>
+					</div>
+				</Card>
+
+				<Card title="Usage">
+					<pre style={theme.Site.CodeBlock}><code>{`from "vexui" use { Card, Button }
+
+<Card title="Profile" subtitle="Account settings" bordered={true} shadow="md">
+    <p>Update your preferences below.</p>
+    <Button variant="primary">Save</Button>
+</Card>`}</code></pre>
+				</Card>
+
+				<Card title="Props">
+					<div style={theme.Site.TableWrap}>
+						<table style={theme.Site.Table}>
+							<thead>
+								<tr>
+									<th style={theme.Site.Th}>Prop</th>
+									<th style={theme.Site.Th}>Type</th>
+									<th style={theme.Site.Th}>Default</th>
+									<th style={theme.Site.Th}>Description</th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr>
+									<td style={theme.Site.Td}><code style={theme.Site.PropCode}>title</code></td>
+									<td style={theme.Site.Td}>string</td>
+									<td style={theme.Site.Td}>&quot;&quot;</td>
+									<td style={theme.Site.Td}>Optional card heading</td>
+								</tr>
+								<tr>
+									<td style={theme.Site.Td}><code style={theme.Site.PropCode}>subtitle</code></td>
+									<td style={theme.Site.Td}>string</td>
+									<td style={theme.Site.Td}>&quot;&quot;</td>
+									<td style={theme.Site.Td}>Optional muted subheading</td>
+								</tr>
+								<tr>
+									<td style={theme.Site.Td}><code style={theme.Site.PropCode}>bordered</code></td>
+									<td style={theme.Site.Td}>bool</td>
+									<td style={theme.Site.Td}>true</td>
+									<td style={theme.Site.Td}>Adds a 1px border adapted to Light/Dark mode</td>
+								</tr>
+								<tr>
+									<td style={theme.Site.Td}><code style={theme.Site.PropCode}>compact</code></td>
+									<td style={theme.Site.Td}>bool</td>
+									<td style={theme.Site.Td}>false</td>
+									<td style={theme.Site.Td}>Reduces internal padding</td>
+								</tr>
+								<tr>
+									<td style={theme.Site.Td}><code style={theme.Site.PropCode}>shadow</code></td>
+									<td style={theme.Site.Td}>string</td>
+									<td style={theme.Site.Td}>&quot;sm&quot;</td>
+									<td style={theme.Site.Td}>none, sm, md, lg</td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+				</Card>
+			</div>
+		</div>
+	)
+}

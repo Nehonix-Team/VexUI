@@ -1,0 +1,71 @@
+mod pages
+
+from "vexui" use { Button, Badge, Alert, Card }
+import (
+	"govex/router"
+	"website/core/theme"
+)
+
+export component Components(nav *router.Nav) {
+	nav.SetTitle("Components")
+
+	return (
+		<div style={theme.Site.Container}>
+			<div style={theme.Site.DocLayout}>
+				<header style={theme.Site.DocHeader}>
+					<h1 style={theme.Site.DocTitle}>All VexUI Components</h1>
+					<p style={theme.Site.DocLead}>
+						4 MVP components with live previews that automatically adapt to Light and Dark mode.
+					</p>
+				</header>
+
+				<div style={theme.Site.ComponentGrid}>
+					<router.Link to="/components/button" style={theme.Site.CardLink}>
+						<div style={theme.Site.PreviewBox}>
+							<Button variant="primary" size="sm">Primary</Button>
+							<Button variant="outline" size="sm">Outline</Button>
+						</div>
+						<h2 style={theme.Site.CardLinkTitle}>Button</h2>
+						<p style={theme.Site.CardLinkDesc}>
+							Action button with 6 variants, 3 sizes, disabled and loading spinner states.
+						</p>
+					</router.Link>
+
+					<router.Link to="/components/badge" style={theme.Site.CardLink}>
+						<div style={theme.Site.PreviewBox}>
+							<Badge variant="primary">Primary</Badge>
+							<Badge variant="success">Success</Badge>
+							<Badge variant="outline">Outline</Badge>
+						</div>
+						<h2 style={theme.Site.CardLinkTitle}>Badge</h2>
+						<p style={theme.Site.CardLinkDesc}>
+							Compact status and category pills in 9 semantic variants and 3 sizes.
+						</p>
+					</router.Link>
+
+					<router.Link to="/components/alert" style={theme.Site.CardLink}>
+						<div style={theme.Site.PreviewBox}>
+							<Alert kind="info" title="Heads up">Status banner with ARIA roles.</Alert>
+						</div>
+						<h2 style={theme.Site.CardLinkTitle}>Alert</h2>
+						<p style={theme.Site.CardLinkDesc}>
+							Accessible info, success, warning, and error banners with optional titles.
+						</p>
+					</router.Link>
+
+					<router.Link to="/components/card" style={theme.Site.CardLink}>
+						<div style={theme.Site.PreviewBox}>
+							<Card title="Surface" subtitle="Card container" compact={true} shadow="md">
+								<Badge variant="accent" size="sm">bordered</Badge>
+							</Card>
+						</div>
+						<h2 style={theme.Site.CardLinkTitle}>Card</h2>
+						<p style={theme.Site.CardLinkDesc}>
+							Flexible surface container with optional header, border, padding, and shadow levels.
+						</p>
+					</router.Link>
+				</div>
+			</div>
+		</div>
+	)
+}

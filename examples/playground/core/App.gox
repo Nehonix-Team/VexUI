@@ -31,18 +31,16 @@ export component App() {
 
 	inc := func() { clicks += 1 }
 	toggleLoading := func() { loading = !loading }
+	toggleTheme := func() { ctx.ToggleDark(true) }
 
 	return (
 		<main style={Page}>
 			<header style={Row}>
 				<h1>VexUI Playground</h1>
 				<Badge variant="primary" size="sm">100% govex/styles</Badge>
-				<button
-					type="button"
-					onClick={@js(document.body.classList.toggle("dark"))}
-				>
+				<Button variant="outline" size="sm" onClick={toggleTheme}>
 					Toggle Dark Mode
-				</button>
+				</Button>
 			</header>
 
 			<Card title="Buttons" subtitle="Variants, sizes, and states">

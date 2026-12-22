@@ -1,0 +1,128 @@
+mod pages
+
+from "vexui" use { Button, Card }
+import (
+	"govex/router"
+	"website/core/theme"
+)
+
+export component ButtonDoc(nav *router.Nav) {
+	nav.SetTitle("Button")
+
+	state clicks = 0
+	state loading = false
+
+	inc := func() { clicks += 1 }
+	toggleLoading := func() { loading = !loading }
+
+	return (
+		<div style={theme.Site.Container}>
+			<div style={theme.Site.DocLayout}>
+				<div style={theme.Site.Breadcrumb}>
+					<router.Link to="/components" style={theme.Site.CrumbLink}>Components</router.Link>
+					<span>/</span>
+					<span>Button</span>
+				</div>
+
+				<header style={theme.Site.DocHeader}>
+					<h1 style={theme.Site.DocTitle}>Button</h1>
+					<p style={theme.Site.DocLead}>
+						Typed, accessible action button styled 100% with govex/styles. Includes focus-visible ring,
+						disabled state, dark-mode hover states, and an inline reduced-motion spinner.
+					</p>
+				</header>
+
+				<Card title="Variants">
+					<div style={theme.Site.DemoStage}>
+						<Button variant="primary" onClick={inc}>Primary</Button>
+						<Button variant="secondary" onClick={inc}>Secondary</Button>
+						<Button variant="accent" onClick={inc}>Accent</Button>
+						<Button variant="outline" onClick={inc}>Outline</Button>
+						<Button variant="ghost" onClick={inc}>Ghost</Button>
+						<Button variant="danger" onClick={inc}>Danger</Button>
+					</div>
+					<span style={theme.Site.HeroMeta}>Interactive clicks: {clicks}</span>
+				</Card>
+
+				<Card title="Sizes &amp; states">
+					<div style={theme.Site.DemoStage}>
+						<Button size="sm">Small</Button>
+						<Button size="md">Medium</Button>
+						<Button size="lg">Large</Button>
+						<Button disabled={true}>Disabled</Button>
+						<Button loading={loading} onClick={toggleLoading}>Toggle Loading</Button>
+					</div>
+				</Card>
+
+				<Card title="Usage">
+					<pre style={theme.Site.CodeBlock}><code>{`from "vexui" use { Button }
+
+save := func() { /* ... */ }
+
+<Button variant="primary" size="md" onClick={save}>
+    Save changes
+</Button>`}</code></pre>
+				</Card>
+
+				<Card title="Props">
+					<div style={theme.Site.TableWrap}>
+						<table style={theme.Site.Table}>
+							<thead>
+								<tr>
+									<th style={theme.Site.Th}>Prop</th>
+									<th style={theme.Site.Th}>Type</th>
+									<th style={theme.Site.Th}>Default</th>
+									<th style={theme.Site.Th}>Description</th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr>
+									<td style={theme.Site.Td}><code style={theme.Site.PropCode}>variant</code></td>
+									<td style={theme.Site.Td}>string</td>
+									<td style={theme.Site.Td}>&quot;primary&quot;</td>
+									<td style={theme.Site.Td}>primary, secondary, accent, outline, ghost, danger</td>
+								</tr>
+								<tr>
+									<td style={theme.Site.Td}><code style={theme.Site.PropCode}>size</code></td>
+									<td style={theme.Site.Td}>string</td>
+									<td style={theme.Site.Td}>&quot;md&quot;</td>
+									<td style={theme.Site.Td}>sm, md, lg</td>
+								</tr>
+								<tr>
+									<td style={theme.Site.Td}><code style={theme.Site.PropCode}>btnType</code></td>
+									<td style={theme.Site.Td}>string</td>
+									<td style={theme.Site.Td}>&quot;button&quot;</td>
+									<td style={theme.Site.Td}>HTML button type (button, submit, reset)</td>
+								</tr>
+								<tr>
+									<td style={theme.Site.Td}><code style={theme.Site.PropCode}>disabled</code></td>
+									<td style={theme.Site.Td}>bool</td>
+									<td style={theme.Site.Td}>false</td>
+									<td style={theme.Site.Td}>Disables interaction and applies disabled styling</td>
+								</tr>
+								<tr>
+									<td style={theme.Site.Td}><code style={theme.Site.PropCode}>loading</code></td>
+									<td style={theme.Site.Td}>bool</td>
+									<td style={theme.Site.Td}>false</td>
+									<td style={theme.Site.Td}>Shows inline spinner, sets aria-busy, disables click</td>
+								</tr>
+								<tr>
+									<td style={theme.Site.Td}><code style={theme.Site.PropCode}>fullWidth</code></td>
+									<td style={theme.Site.Td}>bool</td>
+									<td style={theme.Site.Td}>false</td>
+									<td style={theme.Site.Td}>Stretches button to 100% container width</td>
+								</tr>
+								<tr>
+									<td style={theme.Site.Td}><code style={theme.Site.PropCode}>onClick</code></td>
+									<td style={theme.Site.Td}>func()</td>
+									<td style={theme.Site.Td}>nil</td>
+									<td style={theme.Site.Td}>Optional Go click handler</td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+				</Card>
+			</div>
+		</div>
+	)
+}

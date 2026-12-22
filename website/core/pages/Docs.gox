@@ -1,0 +1,72 @@
+mod pages
+
+from "vexui" use { Alert, Card }
+import (
+	"govex/router"
+	"website/core/theme"
+)
+
+export component Docs(nav *router.Nav) {
+	nav.SetTitle("Docs")
+
+	return (
+		<div style={theme.Site.Container}>
+			<div style={theme.Site.DocLayout}>
+				<header style={theme.Site.DocHeader}>
+					<h1 style={theme.Site.DocTitle}>Getting Started</h1>
+					<p style={theme.Site.DocLead}>
+						Install VexUI as a native GoVex extension, import only the components you need,
+						and ship a single binary with zero Node.js tooling.
+					</p>
+				</header>
+
+				<Card title="1. Install via govex add">
+					<p style={theme.Site.CardLinkDesc}>
+						Install the latest tagged release directly into your GoVex project:
+					</p>
+					<pre style={theme.Site.CodeBlock}><code>govex add github.com/Nehonix-Team/VexUI</code></pre>
+					<Alert kind="info" title="Local development">
+						While contributing or testing a local checkout, use a local alias in your app&apos;s _mod.gox and run with --allow-local-ext.
+					</Alert>
+					<pre style={theme.Site.CodeBlock}><code>{`map {
+    vexui -> local "../VexUI/"
+}`}</code></pre>
+				</Card>
+
+				<Card title="2. Import components">
+					<p style={theme.Site.CardLinkDesc}>
+						VexUI uses GoVex import-level tree-shaking through entry.gox.
+					</p>
+					<pre style={theme.Site.CodeBlock}><code>{`mod pages
+
+from "vexui" use { Button, Badge, Alert, Card }
+
+export component Home() {
+    return (
+        <Card title="Hello VexUI" subtitle="100% govex/styles">
+            <Badge variant="primary">v0.1</Badge>
+            <Alert kind="success">Ready to ship.</Alert>
+            <Button variant="primary">Get started</Button>
+        </Card>
+    )
+}`}</code></pre>
+				</Card>
+
+				<Card title="3. Dark mode &amp; theming">
+					<p style={theme.Site.CardLinkDesc}>
+						All VexUI components pair Light and Dark palettes via govex/styles (body.dark).
+						Use GoVex&apos;s built-in context helpers (ctx.Dark, ctx.SetDark, ctx.ToggleDark) —
+						which also work directly with VexUI&apos;s Button:
+					</p>
+					<pre style={theme.Site.CodeBlock}><code>{`from "vexui" use { Button }
+
+toggleTheme := func() { ctx.ToggleDark(true) }
+
+<Button variant="outline" size="sm" onClick={toggleTheme}>
+    Toggle Theme
+</Button>`}</code></pre>
+				</Card>
+			</div>
+		</div>
+	)
+}
