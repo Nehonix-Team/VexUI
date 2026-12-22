@@ -111,11 +111,13 @@ VexUI/
 ├── theme/                # Typed Go tokens (Light/Dark palettes, spacing, radius, shadows)
 │   ├── tokens.go
 │   ├── theme.go
-│   ├── styles.go         # Shared keyframes, spinner & Button styles
-│   └── data.go           # Badge, Alert & Card styles
+│   ├── actions.styles.go # Shared keyframes, spinner & Button styles
+│   ├── data.styles.go    # Badge, Alert & Card styles
+│   └── forms.styles.go   # Input & Checkbox styles
 ├── components/
 │   ├── actions/          # Button, ...
-│   └── data/             # Badge, Alert, Card, ...
+│   ├── data/             # Badge, Alert, Card, ...
+│   └── forms/            # Input, Checkbox, ...
 ├── examples/playground/  # Minimal local extension test app
 ├── website/              # Public docs & live showcase (built with VexUI itself)
 └── docs/media/           # Branding assets (logo & hero banner)

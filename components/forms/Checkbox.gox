@@ -3,12 +3,15 @@ mod forms
 import "github.com/Nehonix-Team/VexUI/theme"
 
 /**
- * Checkbox renders an accessible checkbox control styled 100% with govex/styles.
+ * Checkbox renders a custom animated checkbox, outline, circle, ring, well-rounded box,
+ * toggle switch, ON/OFF labeled switch, selectable row, or selectable card — 100% govex/styles.
  *
  * Props:
- *   - label: visible label text next to the checkbox
+ *   - label: visible label text next to the control
  *   - hint: optional helper text shown below the label
  *   - name: optional HTML name attribute
+ *   - kind: "box" (default), "outline", "circle", "ring", "rounded", "switch", "switch-labeled", "row", "card"
+ *   - badge: optional pill badge shown in the header of kind="card"
  *   - checked: whether the checkbox is checked
  *   - disabled: disables interaction
  *   - variant: "primary" (default), "secondary", "accent", "success", "warning", "error"
@@ -20,6 +23,8 @@ export component Checkbox(
 	label string = "",
 	hint string = "",
 	name string = "",
+	kind string = "box",
+	badge string = "",
 	checked bool = false,
 	disabled bool = false,
 	variant string = "primary",
@@ -27,8 +32,19 @@ export component Checkbox(
 	ariaLabel string = "",
 	onChange func(string) = nil,
 ) {
-	derived boxStyle = theme.CheckboxInputStyle(variant, size)
-	derived wrapStyle = theme.CheckboxWrapperStyle(disabled)
+	derived inputKind = func() string {
+		if kind == "card" {
+			return "box"
+		}
+		if kind == "row" {
+			return "circle"
+		}
+		return kind
+	}()
+	derived isSwitch = kind == "switch" || kind == "switch-labeled"
+	derived isCard = kind == "card"
+	derived boxStyle = theme.CheckboxInputStyle(inputKind, variant, size)
+	derived wrapStyle = theme.CheckboxWrapperStyle(kind, variant, disabled)
 	derived effectiveAria = func() string {
 		if ariaLabel != "" {
 			return ariaLabel
@@ -38,18 +54,38 @@ export component Checkbox(
 
 	return (
 		<label style={wrapStyle}>
-			<input
-				type="checkbox"
-				name={name}
-				checked={checked}
-				disabled={disabled}
-				aria-label={effectiveAria}
-				style={boxStyle}
-				onChange={onChange}
-			/>
-			@go(if label != "" || hint != "" {
+			@go(if isSwitch {
+				<input
+					type="checkbox"
+					role="switch"
+					name={name}
+					checked={checked}
+					disabled={disabled}
+					aria-label={effectiveAria}
+					style={boxStyle}
+					onChange={onChange}
+				/>
+			} else {
+				<input
+					type="checkbox"
+					name={name}
+					checked={checked}
+					disabled={disabled}
+					aria-label={effectiveAria}
+					style={boxStyle}
+					onChange={onChange}
+				/>
+			})
+			@go(if label != "" || hint != "" || badge != "" {
 				<span style={theme.CheckboxTextGroupStyle()}>
-					@go(if label != "" {
+					@go(if isCard && (label != "" || badge != "") {
+						<span style={theme.CheckboxCardHeaderStyle()}>
+							<span>{label}</span>
+							@go(if badge != "" {
+								<span style={theme.CheckboxCardBadgeStyle(variant)}>{badge}</span>
+							})
+						</span>
+					} else if label != "" {
 						<span>{label}</span>
 					})
 					@go(if hint != "" {

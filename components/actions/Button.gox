@@ -9,7 +9,7 @@ import (
  * Button renders a typed, accessible action button styled 100% with govex/styles.
  *
  * Props:
- *   - variant: "primary" (default), "secondary", "accent", "outline", "ghost", "danger"
+ *   - variant: "primary" (default), "secondary", "accent", "outline", "ghost", "danger", "gradient", "shimmer", "glow"
  *   - size: "sm", "md" (default), "lg"
  *   - btnType: HTML button type ("button", "submit", "reset"); defaults to "button"
  *   - disabled: disables interaction and applies disabled styling

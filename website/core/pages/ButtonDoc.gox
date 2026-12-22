@@ -47,7 +47,7 @@ export component ButtonDoc(nav *router.Nav) {
 								<td style={theme.Site.Td}><code style={theme.Site.PropCode}>variant</code></td>
 								<td style={theme.Site.Td}>string</td>
 								<td style={theme.Site.Td}>&quot;primary&quot;</td>
-								<td style={theme.Site.Td}>primary, secondary, accent, outline, ghost, danger</td>
+								<td style={theme.Site.Td}>primary, secondary, accent, outline, ghost, danger, gradient, shimmer, glow</td>
 							</tr>
 							<tr>
 								<td style={theme.Site.Td}><code style={theme.Site.PropCode}>size</code></td>
@@ -110,6 +110,20 @@ export component ButtonDoc(nav *router.Nav) {
 				</ComponentExample>
 
 				<span style={theme.Site.HeroMeta}>Interactive clicks from preview above: {clicks}</span>
+
+				<ComponentExample
+					title="Animated variants (@property & keyframes)"
+					desc="Flowing gradient, diagonal shimmer sweep, and CSS Houdini @property --vx-angle rotating conic border — 100% govex/styles. Try switching the color theme in the top bar!"
+					code={`from "vexui" use { Button }
+
+<Button variant="gradient">Flowing Gradient</Button>
+<Button variant="shimmer">Shimmer Sweep</Button>
+<Button variant="glow">Conic Glow Border</Button>`}
+				>
+					<Button variant="gradient" onClick={inc}>Flowing Gradient</Button>
+					<Button variant="shimmer" onClick={inc}>Shimmer Sweep</Button>
+					<Button variant="glow" onClick={inc}>Conic Glow Border</Button>
+				</ComponentExample>
 
 				<ComponentExample
 					title="Button sizes"

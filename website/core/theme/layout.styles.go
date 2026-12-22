@@ -16,6 +16,7 @@ type LayoutStyles struct {
 	NavLink       styles.Style
 	NavLinkActive styles.Style
 	NavActions    styles.Style
+	ThemeSelect   styles.Style
 	IconBtn       styles.Style
 	Main          styles.Style
 	Container     styles.Style
@@ -156,6 +157,22 @@ var defaultLayoutStyles = LayoutStyles{
 		Display:    "flex",
 		AlignItems: "center",
 		Gap:        "8px",
+	},
+	ThemeSelect: styles.Style{
+		Padding:    "6px 10px",
+		Radius:     "8px",
+		Border:     "1px solid #e2e8f0",
+		Bg:         "#ffffff",
+		Color:      "#0f172a",
+		FontSize:   "0.82rem",
+		FontWeight: "500",
+		Cursor:     "pointer",
+		Outline:    "none",
+		Dark: &styles.Style{
+			Bg:     "#1e293b",
+			Border: "1px solid #334155",
+			Color:  "#f8fafc",
+		},
 	},
 	IconBtn: styles.Style{
 		Display:        "inline-flex",

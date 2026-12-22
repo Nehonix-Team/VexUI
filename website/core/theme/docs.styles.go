@@ -307,9 +307,10 @@ var defaultDocsStyles = DocsStyles{
 		OverflowX:  "auto",
 	},
 	ExampleSection: styles.Style{
-		Display:       "flex",
-		FlexDirection: "column",
-		Gap:           "12px",
+		Display:         "flex",
+		FlexDirection:   "column",
+		Gap:             "12px",
+		ScrollMarginTop: "80px",
 	},
 	ExampleHead: styles.Style{
 		Display:    "flex",
@@ -325,9 +326,19 @@ var defaultDocsStyles = DocsStyles{
 		JustifyContent: "center",
 		Bg:             "#f1f5f9",
 		Color:          "#64748b",
+		TextDecoration: "none",
+		Transition:     "background 0.15s ease, color 0.15s ease",
+		Hover: &styles.Style{
+			Bg:    "#eff6ff",
+			Color: "#2563eb",
+		},
 		Dark: &styles.Style{
 			Bg:    "#1e293b",
 			Color: "#94a3b8",
+			Hover: &styles.Style{
+				Bg:    "#334155",
+				Color: "#60a5fa",
+			},
 		},
 	},
 	ExampleTitle: styles.Style{

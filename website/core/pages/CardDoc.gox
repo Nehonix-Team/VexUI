@@ -50,6 +50,12 @@ export component CardDoc(nav *router.Nav) {
 								<td style={theme.Site.Td}>Optional muted subheading</td>
 							</tr>
 							<tr>
+								<td style={theme.Site.Td}><code style={theme.Site.PropCode}>variant</code></td>
+								<td style={theme.Site.Td}>string</td>
+								<td style={theme.Site.Td}>&quot;default&quot;</td>
+								<td style={theme.Site.Td}>default, glow (@property conic border), glass, interactive</td>
+							</tr>
+							<tr>
 								<td style={theme.Site.Td}><code style={theme.Site.PropCode}>bordered</code></td>
 								<td style={theme.Site.Td}>bool</td>
 								<td style={theme.Site.Td}>true</td>
@@ -101,6 +107,40 @@ export component CardDoc(nav *router.Nav) {
 						<div style={theme.Site.Row}>
 							<Badge variant="accent">compact</Badge>
 							<Badge variant="outline">shadow-lg</Badge>
+						</div>
+					</Card>
+				</ComponentExample>
+
+				<ComponentExample
+					title="Modern variants: glow, glass & interactive"
+					desc="Rotating @property --vx-angle conic border, frosted glassmorphism, and hover lift — plus @starting-style entrance animations."
+					code={`from "vexui" use { Card, Badge, Button }
+
+<Card variant="glow" title="Conic Glow Card" subtitle="Powered by CSS @property --vx-angle">
+    <Badge variant="primary">Houdini @property</Badge>
+    <Button variant="shimmer" size="sm">Explore</Button>
+</Card>
+<Card variant="glass" title="Glassmorphism" subtitle="Backdrop blur + translucent surface">
+    <Badge variant="accent">blur(14px)</Badge>
+</Card>
+<Card variant="interactive" title="Interactive Card" subtitle="Hover to lift & highlight">
+    <Badge variant="secondary">hover lift</Badge>
+</Card>`}
+				>
+					<Card variant="glow" title="Conic Glow Card" subtitle="Powered by CSS @property --vx-angle" compact={true}>
+						<div style={theme.Site.Row}>
+							<Badge variant="primary" size="sm">Houdini @property</Badge>
+							<Button variant="shimmer" size="sm">Explore</Button>
+						</div>
+					</Card>
+					<Card variant="glass" title="Glassmorphism" subtitle="Backdrop blur + translucent surface" compact={true}>
+						<div style={theme.Site.Row}>
+							<Badge variant="accent" size="sm">blur(14px)</Badge>
+						</div>
+					</Card>
+					<Card variant="interactive" title="Interactive Card" subtitle="Hover to lift & highlight" compact={true}>
+						<div style={theme.Site.Row}>
+							<Badge variant="secondary" size="sm">hover lift</Badge>
 						</div>
 					</Card>
 				</ComponentExample>

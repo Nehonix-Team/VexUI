@@ -11,6 +11,7 @@ import (
  * Props:
  *   - title: optional heading rendered inside the card header
  *   - subtitle: optional muted subheading below the title
+ *   - variant: "default", "glow" (animated @property conic border), "glass", "interactive"
  *   - bordered: adds a subtle border (defaults to true)
  *   - compact: reduces internal padding (defaults to false)
  *   - shadow: "none", "sm" (default), "md", "lg"
@@ -19,12 +20,13 @@ import (
 export component Card(
 	title string = "",
 	subtitle string = "",
+	variant string = "default",
 	bordered bool = true,
 	compact bool = false,
 	shadow string = "sm",
 	children runtime.Children = nil,
 ) {
-	derived cardStyle = theme.CardStyle(bordered, compact, shadow)
+	derived cardStyle = theme.CardStyle(variant, bordered, compact, shadow)
 
 	return (
 		<article style={cardStyle}>

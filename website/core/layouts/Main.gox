@@ -8,6 +8,8 @@ import (
 )
 
 export component Main() {
+	state palette = "default"
+
 	derived isDark = ctx.Dark()
 	derived themeLabel = func() string {
 		if isDark {
@@ -18,6 +20,11 @@ export component Main() {
 
 	toggleTheme := func() {
 		ctx.ToggleDark(true)
+	}
+
+	onPaletteChange := func(v string) {
+		palette = v
+		ctx.ExecJS(`if ($t === "default" || !$t) { document.documentElement.removeAttribute("data-theme"); } else { document.documentElement.setAttribute("data-theme", $t); }`, map[string]any{"t": v})
 	}
 
 	return (
@@ -43,6 +50,17 @@ export component Main() {
 					</nav>
 
 					<div style={theme.Site.NavActions}>
+						<select
+							aria-label="Color theme"
+							style={theme.Site.ThemeSelect}
+							onChange={(v) => onPaletteChange(v)}
+						>
+							<option value="default" selected={palette == "default"}>Default</option>
+							<option value="ocean" selected={palette == "ocean"}>Ocean</option>
+							<option value="sunset" selected={palette == "sunset"}>Sunset</option>
+							<option value="emerald" selected={palette == "emerald"}>Emerald</option>
+							<option value="cyberpunk" selected={palette == "cyberpunk"}>Cyberpunk</option>
+						</select>
 						<Button
 							variant="outline"
 							size="sm"
@@ -74,8 +92,8 @@ export component Main() {
 
 			<footer style={theme.Site.Footer}>
 				<div style={theme.Site.FooterInner}>
-					<span>VexUI - 100% govex/styles UI components for GoVex.</span>
-					<span>MIT License</span>
+					<span>VexUI — 100% govex/styles UI components for GoVex.</span>
+					<span>MIT License · Nehonix-Team</span>
 				</div>
 			</footer>
 		</div>

@@ -3,17 +3,22 @@ mod forms
 import "github.com/Nehonix-Team/VexUI/theme"
 
 /**
- * Input renders an accessible labeled text input styled 100% with govex/styles.
+ * Input renders an accessible, customizable text input styled 100% with govex/styles.
  *
  * Props:
- *   - label: visible label wrapping the control
+ *   - label: visible label (rendered above the field, or animated inside for variant="floating")
  *   - value: controlled input value
  *   - placeholder: placeholder hint text
  *   - inputType: HTML input type ("text", "email", "password", "search", "url", "number"); defaults to "text"
  *   - name: optional HTML name attribute
+ *   - variant: "bordered" (default), "filled", "underlined", "ghost", "pill", "floating"
  *   - size: "sm", "md" (default), "lg"
+ *   - status: "", "success", "warning", "error"
+ *   - prefix: optional inline leading addon text (e.g. "https://", "@")
+ *   - suffix: optional inline trailing addon text (e.g. ".com", "USD")
  *   - hint: optional helper text shown below the input
- *   - errorText: optional error message (turns border red and sets aria-invalid)
+ *   - successText: optional success feedback message (sets status="success" when no error)
+ *   - errorText: optional error message (forces status="error", shakes subtly, sets aria-invalid)
  *   - disabled: disables interaction
  *   - required: marks the field as required
  *   - ariaLabel: fallback accessible label when no visible label is provided
@@ -26,8 +31,13 @@ export component Input(
 	placeholder string = "",
 	inputType string = "text",
 	name string = "",
+	variant string = "bordered",
 	size string = "md",
+	status string = "",
+	prefix string = "",
+	suffix string = "",
 	hint string = "",
+	successText string = "",
 	errorText string = "",
 	disabled bool = false,
 	required bool = false,
@@ -35,8 +45,24 @@ export component Input(
 	onInput func(string) = nil,
 	onChange func(string) = nil,
 ) {
-	derived hasError = errorText != ""
-	derived ctrlStyle = theme.InputStyle(size, hasError)
+	derived effectiveStatus = func() string {
+		if errorText != "" {
+			return "error"
+		}
+		if status == "" && successText != "" {
+			return "success"
+		}
+		return status
+	}()
+	derived isFloating = variant == "floating"
+	derived shellStyle = theme.InputShellStyle(variant, size, effectiveStatus, disabled)
+	derived ctrlStyle = theme.InputControlStyle(variant, size)
+	derived effectivePlaceholder = func() string {
+		if isFloating {
+			return " "
+		}
+		return placeholder
+	}()
 	derived effectiveAria = func() string {
 		if ariaLabel != "" {
 			return ariaLabel
@@ -49,24 +75,37 @@ export component Input(
 
 	return (
 		<label style={theme.InputFieldWrapperStyle()}>
-			@go(if label != "" {
+			@go(if !isFloating && label != "" {
 				<span style={theme.InputLabelStyle()}>{label}</span>
 			})
-			<input
-				type={inputType}
-				name={name}
-				value={value}
-				placeholder={placeholder}
-				disabled={disabled}
-				required={required}
-				aria-label={effectiveAria}
-				aria-invalid={hasError}
-				style={ctrlStyle}
-				onInput={onInput}
-				onChange={onChange}
-			/>
-			@go(if hasError {
+			<div style={shellStyle}>
+				@go(if !isFloating && prefix != "" {
+					<span style={theme.InputAddonStyle(size)}>{prefix}</span>
+				})
+				<input
+					type={inputType}
+					name={name}
+					value={value}
+					placeholder={effectivePlaceholder}
+					disabled={disabled}
+					required={required}
+					aria-label={effectiveAria}
+					aria-invalid={effectiveStatus == "error"}
+					style={ctrlStyle}
+					onInput={onInput}
+					onChange={onChange}
+				/>
+				@go(if isFloating && label != "" {
+					<span data-vx-float="1" style={theme.InputFloatingLabelStyle(size)}>{label}</span>
+				})
+				@go(if !isFloating && suffix != "" {
+					<span style={theme.InputAddonStyle(size)}>{suffix}</span>
+				})
+			</div>
+			@go(if errorText != "" {
 				<span role="alert" style={theme.InputErrorStyle()}>{errorText}</span>
+			} else if successText != "" {
+				<span role="status" style={theme.InputSuccessStyle()}>{successText}</span>
 			} else if hint != "" {
 				<span style={theme.InputHintStyle()}>{hint}</span>
 			})

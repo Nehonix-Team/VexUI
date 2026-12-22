@@ -25,7 +25,8 @@ export component InputDoc(nav *router.Nav) {
 				<header style={theme.Site.DocHeader}>
 					<h1 style={theme.Site.DocTitle}>Input</h1>
 					<p style={theme.Site.DocLead}>
-						Input is a simple labeled text field with validation and Dark mode support.
+						Modern accessible text inputs with 6 visual variants, animated floating labels,
+						prefix/suffix addons, validation states, and full Light/Dark mode support.
 					</p>
 				</header>
 
@@ -44,7 +45,25 @@ export component InputDoc(nav *router.Nav) {
 								<td style={theme.Site.Td}><code style={theme.Site.PropCode}>label</code></td>
 								<td style={theme.Site.Td}>string</td>
 								<td style={theme.Site.Td}>&quot;&quot;</td>
-								<td style={theme.Site.Td}>Visible label wrapping the control</td>
+								<td style={theme.Site.Td}>Visible label (floats inside for variant=&quot;floating&quot;)</td>
+							</tr>
+							<tr>
+								<td style={theme.Site.Td}><code style={theme.Site.PropCode}>variant</code></td>
+								<td style={theme.Site.Td}>string</td>
+								<td style={theme.Site.Td}>&quot;bordered&quot;</td>
+								<td style={theme.Site.Td}>bordered, filled, underlined, ghost, pill, floating</td>
+							</tr>
+							<tr>
+								<td style={theme.Site.Td}><code style={theme.Site.PropCode}>status</code></td>
+								<td style={theme.Site.Td}>string</td>
+								<td style={theme.Site.Td}>&quot;&quot;</td>
+								<td style={theme.Site.Td}>success, warning, error (adds subtle shake on error)</td>
+							</tr>
+							<tr>
+								<td style={theme.Site.Td}><code style={theme.Site.PropCode}>prefix</code> / <code style={theme.Site.PropCode}>suffix</code></td>
+								<td style={theme.Site.Td}>string</td>
+								<td style={theme.Site.Td}>&quot;&quot;</td>
+								<td style={theme.Site.Td}>Inline leading / trailing addon text</td>
 							</tr>
 							<tr>
 								<td style={theme.Site.Td}><code style={theme.Site.PropCode}>value</code></td>
@@ -71,16 +90,10 @@ export component InputDoc(nav *router.Nav) {
 								<td style={theme.Site.Td}>sm, md, lg</td>
 							</tr>
 							<tr>
-								<td style={theme.Site.Td}><code style={theme.Site.PropCode}>hint</code></td>
+								<td style={theme.Site.Td}><code style={theme.Site.PropCode}>hint</code> / <code style={theme.Site.PropCode}>successText</code> / <code style={theme.Site.PropCode}>errorText</code></td>
 								<td style={theme.Site.Td}>string</td>
 								<td style={theme.Site.Td}>&quot;&quot;</td>
-								<td style={theme.Site.Td}>Helper text below the input</td>
-							</tr>
-							<tr>
-								<td style={theme.Site.Td}><code style={theme.Site.PropCode}>errorText</code></td>
-								<td style={theme.Site.Td}>string</td>
-								<td style={theme.Site.Td}>&quot;&quot;</td>
-								<td style={theme.Site.Td}>Error text (sets aria-invalid and red border)</td>
+								<td style={theme.Site.Td}>Feedback text rendered below the input</td>
 							</tr>
 							<tr>
 								<td style={theme.Site.Td}><code style={theme.Site.PropCode}>disabled</code></td>
@@ -89,16 +102,10 @@ export component InputDoc(nav *router.Nav) {
 								<td style={theme.Site.Td}>Disables interaction</td>
 							</tr>
 							<tr>
-								<td style={theme.Site.Td}><code style={theme.Site.PropCode}>onInput</code></td>
+								<td style={theme.Site.Td}><code style={theme.Site.PropCode}>onInput</code> / <code style={theme.Site.PropCode}>onChange</code></td>
 								<td style={theme.Site.Td}>func(string)</td>
 								<td style={theme.Site.Td}>nil</td>
-								<td style={theme.Site.Td}>Optional debounced input handler</td>
-							</tr>
-							<tr>
-								<td style={theme.Site.Td}><code style={theme.Site.PropCode}>onChange</code></td>
-								<td style={theme.Site.Td}>func(string)</td>
-								<td style={theme.Site.Td}>nil</td>
-								<td style={theme.Site.Td}>Optional change handler</td>
+								<td style={theme.Site.Td}>Optional event handlers</td>
 							</tr>
 						</tbody>
 					</table>
@@ -133,20 +140,82 @@ onEmail := func(v string) { email = v }
 				</ComponentExample>
 
 				<ComponentExample
-					title="Sizes & states"
+					title="Variants"
+					desc="Choose between bordered, filled, underlined, ghost, and pill shells."
+					column={true}
+					code={`from "vexui" use { Input }
+
+<Input label="Bordered (default)" variant="bordered" placeholder="Classic crisp border" />
+<Input label="Filled" variant="filled" placeholder="Soft surface that brightens on focus" />
+<Input label="Underlined" variant="underlined" placeholder="Minimal bottom bar" />
+<Input label="Ghost" variant="ghost" placeholder="Blends in until focused" />
+<Input label="Pill" variant="pill" placeholder="Search components..." inputType="search" />`}
+				>
+					<Input label="Bordered (default)" variant="bordered" placeholder="Classic crisp border" />
+					<Input label="Filled" variant="filled" placeholder="Soft surface that brightens on focus" />
+					<Input label="Underlined" variant="underlined" placeholder="Minimal bottom bar" />
+					<Input label="Ghost" variant="ghost" placeholder="Blends in until focused" />
+					<Input label="Pill" variant="pill" placeholder="Search components..." inputType="search" />
+				</ComponentExample>
+
+				<ComponentExample
+					title="Floating label"
+					desc="Click inside or type to animate the label upward with pure CSS :has() + govex/styles."
+					column={true}
+					code={`from "vexui" use { Input }
+
+<Input label="Full name" variant="floating" />
+<Input label="Work email" variant="floating" inputType="email" />
+<Input label="Password" variant="floating" inputType="password" size="lg" />`}
+				>
+					<Input label="Full name" variant="floating" />
+					<Input label="Work email" variant="floating" inputType="email" />
+					<Input label="Password" variant="floating" inputType="password" size="lg" />
+				</ComponentExample>
+
+				<ComponentExample
+					title="Prefix & suffix addons"
+					desc="Inline leading and trailing context labels share the focus ring seamlessly."
+					column={true}
+					code={`from "vexui" use { Input }
+
+<Input label="Website" prefix="https://" placeholder="vexui.dev" />
+<Input label="Username" prefix="@" suffix=".govex" placeholder="idevo" />
+<Input label="Budget" prefix="$" suffix="USD" inputType="number" placeholder="250" />`}
+				>
+					<Input label="Website" prefix="https://" placeholder="vexui.dev" />
+					<Input label="Username" prefix="@" suffix=".govex" placeholder="idevo" />
+					<Input label="Budget" prefix="$" suffix="USD" inputType="number" placeholder="250" />
+				</ComponentExample>
+
+				<ComponentExample
+					title="Validation states"
+					desc="Semantic focus glows with an animated shake on error (respects prefers-reduced-motion)."
+					column={true}
+					code={`from "vexui" use { Input }
+
+<Input label="Username" value="idevo" successText="This handle is available." />
+<Input label="API endpoint" value="http://legacy.local" status="warning" hint="Consider switching to HTTPS." />
+<Input label="Email" value="bad-email" errorText="Please enter a valid email address." />`}
+				>
+					<Input label="Username" value="idevo" successText="This handle is available." />
+					<Input label="API endpoint" value="http://legacy.local" status="warning" hint="Consider switching to HTTPS." />
+					<Input label="Email" value="bad-email" errorText="Please enter a valid email address." />
+				</ComponentExample>
+
+				<ComponentExample
+					title="Sizes & disabled"
 					column={true}
 					code={`from "vexui" use { Input }
 
 <Input label="Small" size="sm" placeholder="Small input" />
 <Input label="Medium" size="md" placeholder="Medium input (default)" />
 <Input label="Large" size="lg" placeholder="Large input" />
-<Input label="With error" value="bad-email" errorText="Please enter a valid email." />
 <Input label="Disabled" value="Read only value" disabled={true} />`}
 				>
 					<Input label="Small" size="sm" placeholder="Small input" />
 					<Input label="Medium" size="md" placeholder="Medium input (default)" />
 					<Input label="Large" size="lg" placeholder="Large input" />
-					<Input label="With error" value="bad-email" errorText="Please enter a valid email address." />
 					<Input label="Disabled" value="Read only value" disabled={true} />
 				</ComponentExample>
 			</div>

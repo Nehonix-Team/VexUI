@@ -8,8 +8,8 @@ import (
 )
 
 /**
- * ComponentExample renders a daisyUI-style documentation section with a heading,
- * optional description, and interactive Preview / Code tabs.
+ * ComponentExample renders a daisyUI-style documentation section with a shareable
+ * anchor heading, optional description, and interactive Preview / Code tabs.
  */
 export component ComponentExample(
 	title string,
@@ -17,10 +17,17 @@ export component ComponentExample(
 	desc string = "",
 	lang string = "gox",
 	column bool = false,
+	id string = "",
 	children runtime.Children = nil,
 ) {
 	state activeTab = "preview"
 
+	derived anchorID = func() string {
+		if id != "" {
+			return id
+		}
+		return theme.Slugify(title)
+	}()
 	derived isPreview = activeTab == "preview"
 	derived previewTabStyle = func() styles.Style {
 		if isPreview {
@@ -45,11 +52,16 @@ export component ComponentExample(
 	showCode := func() { activeTab = "code" }
 
 	return (
-		<section style={theme.Site.ExampleSection}>
+		<section id={anchorID} style={theme.Site.ExampleSection}>
 			<div style={theme.Site.ExampleHead}>
-				<span style={theme.Site.ExampleHash} aria-hidden="true">
+				<a
+					href={"#" + anchorID}
+					style={theme.Site.ExampleHash}
+					aria-label={"Link to " + title}
+					title={"#" + anchorID}
+				>
 					<Hash size={13} />
-				</span>
+				</a>
 				<h2 style={theme.Site.ExampleTitle}>{title}</h2>
 			</div>
 

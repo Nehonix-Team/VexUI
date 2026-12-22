@@ -1,6 +1,6 @@
 package theme
 
-import "govex/styles"
+import "github.com/newoxanamerym/GoVex/pkg/styles"
 
 // BadgeStyle builds a typed govex/styles.Style for a VexUI Badge.
 //
@@ -47,21 +47,21 @@ func BadgeStyle(variant, size string) styles.Style {
 	switch variant {
 	case "primary":
 		variantStyle = styles.Style{
-			Bg:    t.Light.Primary,
-			Color: t.Light.PrimaryContent,
-			Dark:  &styles.Style{Bg: t.Dark.Primary, Color: t.Dark.PrimaryContent},
+			Bg:        styles.Var("vx-primary", t.Light.Primary),
+			Color:     t.Light.PrimaryContent,
+			ThemeDefs: AllThemeDefs,
 		}
 	case "secondary":
 		variantStyle = styles.Style{
-			Bg:    t.Light.Secondary,
-			Color: t.Light.SecondaryContent,
-			Dark:  &styles.Style{Bg: t.Dark.Secondary, Color: t.Dark.SecondaryContent},
+			Bg:        styles.Var("vx-secondary", t.Light.Secondary),
+			Color:     t.Light.SecondaryContent,
+			ThemeDefs: AllThemeDefs,
 		}
 	case "accent":
 		variantStyle = styles.Style{
-			Bg:    t.Light.Accent,
-			Color: t.Light.AccentContent,
-			Dark:  &styles.Style{Bg: t.Dark.Accent, Color: t.Dark.AccentContent},
+			Bg:        styles.Var("vx-accent", t.Light.Accent),
+			Color:     t.Light.AccentContent,
+			ThemeDefs: AllThemeDefs,
 		}
 	case "info":
 		variantStyle = styles.Style{
@@ -201,9 +201,13 @@ func AlertTitleStyle() styles.Style {
 
 // CardStyle builds a typed govex/styles.Style for a VexUI Card container.
 //
+// Supported variants: "default", "glow" (CSS @property conic border), "glass", "interactive".
 // Supported shadow levels: "none", "sm" (default), "md", "lg".
-func CardStyle(bordered, compact bool, shadow string) styles.Style {
+func CardStyle(variant string, bordered, compact bool, shadow string) styles.Style {
 	t := Active
+	primary := styles.Var("vx-primary", t.Light.Primary)
+	secondary := styles.Var("vx-secondary", t.Light.Secondary)
+	accent := styles.Var("vx-accent", t.Light.Accent)
 
 	pad := t.Spacing.XL
 	if compact {
@@ -227,7 +231,7 @@ func CardStyle(bordered, compact bool, shadow string) styles.Style {
 		darkBorder = "1px solid " + t.Dark.Base300
 	}
 
-	return styles.Style{
+	base := styles.Style{
 		Display:       "flex",
 		FlexDirection: "column",
 		Gap:           t.Spacing.MD,
@@ -239,11 +243,65 @@ func CardStyle(bordered, compact bool, shadow string) styles.Style {
 		Shadow:        sh,
 		FontFamily:    t.Typography.FontSans,
 		BoxSizing:     "border-box",
+		Transition:    "transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, opacity 0.25s ease",
+		Starting: &styles.Style{
+			Opacity:   "0",
+			Transform: "translateY(6px)",
+		},
+		ThemeDefs:     AllThemeDefs,
+		ReducedMotion: styles.ReducedMotionNone(),
 		Dark: &styles.Style{
 			Bg:     t.Dark.Base200,
 			Color:  t.Dark.BaseContent,
 			Border: darkBorder,
 		},
+	}
+
+	switch variant {
+	case "glow":
+		return base.Merge(styles.Style{
+			Bg:        "linear-gradient(" + t.Light.Base100 + ", " + t.Light.Base100 + ") padding-box, conic-gradient(from var(--vx-angle), " + primary + ", " + secondary + ", " + accent + ", " + primary + ") border-box",
+			Border:    "2px solid transparent",
+			Shadow:    "0 10px 30px rgba(37, 99, 235, 0.14)",
+			Animation: "vexui-angle-spin 4.5s linear infinite",
+			Property:  &AngleProperty,
+			Keyframe:  &AngleSpinKeyframes,
+			Dark: &styles.Style{
+				Bg:     "linear-gradient(" + t.Dark.Base200 + ", " + t.Dark.Base200 + ") padding-box, conic-gradient(from var(--vx-angle), " + primary + ", " + secondary + ", " + accent + ", " + primary + ") border-box",
+				Border: "2px solid transparent",
+				Shadow: "0 10px 32px rgba(0, 0, 0, 0.35)",
+			},
+		})
+	case "glass":
+		return base.Merge(styles.Style{
+			Bg:             "rgba(255, 255, 255, 0.68)",
+			BackdropFilter: "blur(14px)",
+			Border:         "1px solid rgba(255, 255, 255, 0.55)",
+			Shadow:         "0 8px 32px rgba(15, 23, 42, 0.08)",
+			Dark: &styles.Style{
+				Bg:     "rgba(30, 41, 59, 0.65)",
+				Border: "1px solid rgba(148, 163, 184, 0.22)",
+				Shadow: "0 8px 32px rgba(0, 0, 0, 0.35)",
+			},
+		})
+	case "interactive":
+		return base.Merge(styles.Style{
+			Cursor: "pointer",
+			Hover: &styles.Style{
+				Transform:   "translateY(-4px)",
+				BorderColor: primary,
+				Shadow:      "0 14px 32px rgba(37, 99, 235, 0.14)",
+			},
+			Dark: &styles.Style{
+				Hover: &styles.Style{
+					Transform:   "translateY(-4px)",
+					BorderColor: primary,
+					Shadow:      "0 14px 32px rgba(0, 0, 0, 0.40)",
+				},
+			},
+		})
+	default:
+		return base
 	}
 }
 

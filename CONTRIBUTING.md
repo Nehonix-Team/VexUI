@@ -35,6 +35,7 @@ VexUI is an experimental, native UI component library for [GoVex](https://github
 When adding or updating a component:
 
 - Place Go theme/style definitions in `theme/` (or a component-local Go package) rather than duplicating inline style literals inside `.gox` files.
+- Name style definition files `*.styles.go` (e.g. `actions.styles.go`, `data.styles.go`, `forms.styles.go`) to distinguish them clearly from tokens/config/logic files (`tokens.go`, `theme.go`, `highlight.go`, `slug.go`).
 - Keep prop names consistent across components (`variant`, `size`, `disabled`, `class`, `children`).
 - Prefer composition with `styles.Style.Merge(...)` over copy-pasting style structs.
 - Avoid top-level name collisions inside the same `mod` package (remember that `func`/`type`/`var` names must be unique across all `.gox` files sharing a `mod`).
