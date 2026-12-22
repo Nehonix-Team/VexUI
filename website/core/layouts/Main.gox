@@ -24,8 +24,7 @@ export component Main() {
 				<div style={theme.Site.NavInner}>
 					<div style={theme.Site.NavLinks}>
 						<router.Link to="/" style={theme.Site.Brand} exact>
-							<span style={theme.Site.BrandMark} aria-hidden="true">V</span>
-							<span style={theme.Site.BrandName}>VexUI</span>
+							<img src="/logo.png" alt="VexUI" style={theme.Site.BrandLogo} />
 						</router.Link>
 						<span style={theme.Site.VersionPill}>v0.1</span>
 					</div>

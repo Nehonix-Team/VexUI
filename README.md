@@ -1,8 +1,6 @@
 <p align="center">
-  <img alt="VexUI Logo" src="docs/media/logo.jpg" width="96" />
+  <img alt="VexUI" src="docs/media/logo.png" width="300" />
 </p>
-
-<h1 align="center">VexUI</h1>
 
 <p align="center">
   <strong>Native, pure-Go UI components for <a href="https://github.com/newoxanamerym/GoVex">GoVex</a> — inspired by <a href="https://daisyui.com">daisyUI</a>, built 100% with <code>govex/styles</code>.</strong>

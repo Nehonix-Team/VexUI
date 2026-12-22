@@ -8,6 +8,7 @@ var Site = struct {
 	NavOuter      styles.Style
 	NavInner      styles.Style
 	Brand         styles.Style
+	BrandLogo     styles.Style
 	BrandMark     styles.Style
 	BrandName     styles.Style
 	VersionPill   styles.Style
@@ -111,6 +112,16 @@ var Site = struct {
 		Color:          "#0f172a",
 		Dark: &styles.Style{
 			Color: "#f8fafc",
+		},
+	},
+	BrandLogo: styles.Style{
+		Height:  "34px",
+		Width:   "auto",
+		Display: "block",
+		Radius:  "6px",
+		Dark: &styles.Style{
+			Bg:      "#ffffff",
+			Padding: "2px 8px",
 		},
 	},
 	BrandMark: styles.Style{
