@@ -1,5 +1,5 @@
 <p align="center">
-  <img alt="VexUI" src="docs/media/logo.png" width="300" />
+  <img alt="VexUI" src="docs/media/logo-light.png" width="300" />
 </p>
 
 <p align="center">
