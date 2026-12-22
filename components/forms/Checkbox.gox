@@ -1,0 +1,62 @@
+mod forms
+
+import "github.com/Nehonix-Team/VexUI/theme"
+
+/**
+ * Checkbox renders an accessible checkbox control styled 100% with govex/styles.
+ *
+ * Props:
+ *   - label: visible label text next to the checkbox
+ *   - hint: optional helper text shown below the label
+ *   - name: optional HTML name attribute
+ *   - checked: whether the checkbox is checked
+ *   - disabled: disables interaction
+ *   - variant: "primary" (default), "secondary", "accent", "success", "warning", "error"
+ *   - size: "sm", "md" (default), "lg"
+ *   - ariaLabel: fallback accessible label when no visible label is provided
+ *   - onChange: optional change handler func(string)
+ */
+export component Checkbox(
+	label string = "",
+	hint string = "",
+	name string = "",
+	checked bool = false,
+	disabled bool = false,
+	variant string = "primary",
+	size string = "md",
+	ariaLabel string = "",
+	onChange func(string) = nil,
+) {
+	derived boxStyle = theme.CheckboxInputStyle(variant, size)
+	derived wrapStyle = theme.CheckboxWrapperStyle(disabled)
+	derived effectiveAria = func() string {
+		if ariaLabel != "" {
+			return ariaLabel
+		}
+		return label
+	}()
+
+	return (
+		<label style={wrapStyle}>
+			<input
+				type="checkbox"
+				name={name}
+				checked={checked}
+				disabled={disabled}
+				aria-label={effectiveAria}
+				style={boxStyle}
+				onChange={(v) => { if onChange != nil { onChange(v) } }}
+			/>
+			@go(if label != "" || hint != "" {
+				<span style={theme.CheckboxTextGroupStyle()}>
+					@go(if label != "" {
+						<span>{label}</span>
+					})
+					@go(if hint != "" {
+						<span style={theme.InputHintStyle()}>{hint}</span>
+					})
+				</span>
+			})
+		</label>
+	)
+}

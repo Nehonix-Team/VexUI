@@ -6,4 +6,5 @@ pkg {
 map {
     actions -> "./components/actions/"
     data    -> "./components/data/"
+    forms   -> "./components/forms/"
 }

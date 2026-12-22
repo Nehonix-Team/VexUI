@@ -39,7 +39,7 @@ export component Home(nav *router.Nav) {
 					</div>
 
 					<span style={theme.Site.HeroMeta}>
-						4 MVP components ready · Light &amp; Dark mode · Zero govex check warnings
+						6 MVP components ready · Light &amp; Dark mode · Zero govex check warnings
 					</span>
 				</div>
 
@@ -59,7 +59,7 @@ export component Home(nav *router.Nav) {
 								<Badge variant="outline" size="sm">MIT</Badge>
 							</div>
 							<Alert kind="info">
-								Click &quot;Theme&quot; in the top bar to switch Light &amp; Dark mode live.
+								Click &quot;Dark&quot; in the top bar to switch Light &amp; Dark mode live.
 							</Alert>
 						</Card>
 

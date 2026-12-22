@@ -1,6 +1,6 @@
 mod pages
 
-from "vexui" use { Button, Badge, Alert, Card }
+from "vexui" use { Button, Badge, Alert, Card, Input, Checkbox }
 import (
 	"govex/router"
 	"website/core/theme"
@@ -15,7 +15,7 @@ export component Components(nav *router.Nav) {
 				<header style={theme.Site.DocHeader}>
 					<h1 style={theme.Site.DocTitle}>All VexUI Components</h1>
 					<p style={theme.Site.DocLead}>
-						4 MVP components with live previews that automatically adapt to Light and Dark mode.
+						6 MVP components with live previews that automatically adapt to Light and Dark mode.
 					</p>
 				</header>
 
@@ -62,6 +62,27 @@ export component Components(nav *router.Nav) {
 						<h2 style={theme.Site.CardLinkTitle}>Card</h2>
 						<p style={theme.Site.CardLinkDesc}>
 							Flexible surface container with optional header, border, padding, and shadow levels.
+						</p>
+					</router.Link>
+
+					<router.Link to="/components/input" style={theme.Site.CardLink}>
+						<div style={theme.Site.PreviewBox}>
+							<Input label="Email" placeholder="you@example.com" size="sm" />
+						</div>
+						<h2 style={theme.Site.CardLinkTitle}>Input</h2>
+						<p style={theme.Site.CardLinkDesc}>
+							Accessible labeled text input with focus ring, sizes, hint, and error states.
+						</p>
+					</router.Link>
+
+					<router.Link to="/components/checkbox" style={theme.Site.CardLink}>
+						<div style={theme.Site.PreviewBox}>
+							<Checkbox label="Primary" variant="primary" checked={true} />
+							<Checkbox label="Accent" variant="accent" checked={true} />
+						</div>
+						<h2 style={theme.Site.CardLinkTitle}>Checkbox</h2>
+						<p style={theme.Site.CardLinkDesc}>
+							Accessible checkbox with 6 semantic variants, 3 sizes, and optional helper text.
 						</p>
 					</router.Link>
 				</div>

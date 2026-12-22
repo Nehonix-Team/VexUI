@@ -1,0 +1,75 @@
+mod forms
+
+import "github.com/Nehonix-Team/VexUI/theme"
+
+/**
+ * Input renders an accessible labeled text input styled 100% with govex/styles.
+ *
+ * Props:
+ *   - label: visible label wrapping the control
+ *   - value: controlled input value
+ *   - placeholder: placeholder hint text
+ *   - inputType: HTML input type ("text", "email", "password", "search", "url", "number"); defaults to "text"
+ *   - name: optional HTML name attribute
+ *   - size: "sm", "md" (default), "lg"
+ *   - hint: optional helper text shown below the input
+ *   - errorText: optional error message (turns border red and sets aria-invalid)
+ *   - disabled: disables interaction
+ *   - required: marks the field as required
+ *   - ariaLabel: fallback accessible label when no visible label is provided
+ *   - onInput: optional debounced input handler func(string)
+ *   - onChange: optional change handler func(string)
+ */
+export component Input(
+	label string = "",
+	value string = "",
+	placeholder string = "",
+	inputType string = "text",
+	name string = "",
+	size string = "md",
+	hint string = "",
+	errorText string = "",
+	disabled bool = false,
+	required bool = false,
+	ariaLabel string = "",
+	onInput func(string) = nil,
+	onChange func(string) = nil,
+) {
+	derived hasError = errorText != ""
+	derived ctrlStyle = theme.InputStyle(size, hasError)
+	derived effectiveAria = func() string {
+		if ariaLabel != "" {
+			return ariaLabel
+		}
+		if label != "" {
+			return label
+		}
+		return placeholder
+	}()
+
+	return (
+		<label style={theme.InputFieldWrapperStyle()}>
+			@go(if label != "" {
+				<span style={theme.InputLabelStyle()}>{label}</span>
+			})
+			<input
+				type={inputType}
+				name={name}
+				value={value}
+				placeholder={placeholder}
+				disabled={disabled}
+				required={required}
+				aria-label={effectiveAria}
+				aria-invalid={hasError}
+				style={ctrlStyle}
+				onInput={(v) => { if onInput != nil { onInput(v) } }}
+				onChange={(v) => { if onChange != nil { onChange(v) } }}
+			/>
+			@go(if hasError {
+				<span role="alert" style={theme.InputErrorStyle()}>{errorText}</span>
+			} else if hint != "" {
+				<span style={theme.InputHintStyle()}>{hint}</span>
+			})
+		</label>
+	)
+}

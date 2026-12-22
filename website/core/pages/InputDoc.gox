@@ -1,0 +1,150 @@
+mod pages
+
+from "vexui" use { Card, Input }
+import (
+	"govex/router"
+	"website/core/theme"
+)
+
+export component InputDoc(nav *router.Nav) {
+	nav.SetTitle("Input")
+
+	state email = ""
+	onEmailInput := func(v string) { email = v }
+
+	return (
+		<div style={theme.Site.Container}>
+			<div style={theme.Site.DocLayout}>
+				<div style={theme.Site.Breadcrumb}>
+					<router.Link to="/components" style={theme.Site.CrumbLink}>Components</router.Link>
+					<span>/</span>
+					<span>Input</span>
+				</div>
+
+				<header style={theme.Site.DocHeader}>
+					<h1 style={theme.Site.DocTitle}>Input</h1>
+					<p style={theme.Site.DocLead}>
+						Accessible labeled text input styled 100% with govex/styles. Includes focus ring,
+						hint/error feedback, disabled styling, and full Light/Dark mode support.
+					</p>
+				</header>
+
+				<Card title="Interactive example">
+					<div style={theme.Site.DemoCol}>
+						<Input
+							label="Email address"
+							inputType="email"
+							value={email}
+							placeholder="you@example.com"
+							hint="We will never share your email."
+							onInput={onEmailInput}
+						/>
+						<span style={theme.Site.HeroMeta}>Current value: {email}</span>
+					</div>
+				</Card>
+
+				<Card title="Sizes &amp; states">
+					<div style={theme.Site.DemoCol}>
+						<Input label="Small" size="sm" placeholder="Small input" />
+						<Input label="Medium" size="md" placeholder="Medium input (default)" />
+						<Input label="Large" size="lg" placeholder="Large input" />
+						<Input label="With error" value="bad-email" errorText="Please enter a valid email address." />
+						<Input label="Disabled" value="Read only value" disabled={true} />
+					</div>
+				</Card>
+
+				<Card title="Usage">
+					<pre style={theme.Site.CodeBlock}><code>{`from "vexui" use { Input }
+
+state email = ""
+onEmail := func(v string) { email = v }
+
+<Input
+    label="Email"
+    inputType="email"
+    value={email}
+    placeholder="you@example.com"
+    onInput={onEmail}
+/>`}</code></pre>
+				</Card>
+
+				<Card title="Props">
+					<div style={theme.Site.TableWrap}>
+						<table style={theme.Site.Table}>
+							<thead>
+								<tr>
+									<th style={theme.Site.Th}>Prop</th>
+									<th style={theme.Site.Th}>Type</th>
+									<th style={theme.Site.Th}>Default</th>
+									<th style={theme.Site.Th}>Description</th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr>
+									<td style={theme.Site.Td}><code style={theme.Site.PropCode}>label</code></td>
+									<td style={theme.Site.Td}>string</td>
+									<td style={theme.Site.Td}>&quot;&quot;</td>
+									<td style={theme.Site.Td}>Visible label wrapping the control</td>
+								</tr>
+								<tr>
+									<td style={theme.Site.Td}><code style={theme.Site.PropCode}>value</code></td>
+									<td style={theme.Site.Td}>string</td>
+									<td style={theme.Site.Td}>&quot;&quot;</td>
+									<td style={theme.Site.Td}>Controlled input value</td>
+								</tr>
+								<tr>
+									<td style={theme.Site.Td}><code style={theme.Site.PropCode}>placeholder</code></td>
+									<td style={theme.Site.Td}>string</td>
+									<td style={theme.Site.Td}>&quot;&quot;</td>
+									<td style={theme.Site.Td}>Placeholder hint text</td>
+								</tr>
+								<tr>
+									<td style={theme.Site.Td}><code style={theme.Site.PropCode}>inputType</code></td>
+									<td style={theme.Site.Td}>string</td>
+									<td style={theme.Site.Td}>&quot;text&quot;</td>
+									<td style={theme.Site.Td}>text, email, password, search, url, number</td>
+								</tr>
+								<tr>
+									<td style={theme.Site.Td}><code style={theme.Site.PropCode}>size</code></td>
+									<td style={theme.Site.Td}>string</td>
+									<td style={theme.Site.Td}>&quot;md&quot;</td>
+									<td style={theme.Site.Td}>sm, md, lg</td>
+								</tr>
+								<tr>
+									<td style={theme.Site.Td}><code style={theme.Site.PropCode}>hint</code></td>
+									<td style={theme.Site.Td}>string</td>
+									<td style={theme.Site.Td}>&quot;&quot;</td>
+									<td style={theme.Site.Td}>Helper text below the input</td>
+								</tr>
+								<tr>
+									<td style={theme.Site.Td}><code style={theme.Site.PropCode}>errorText</code></td>
+									<td style={theme.Site.Td}>string</td>
+									<td style={theme.Site.Td}>&quot;&quot;</td>
+									<td style={theme.Site.Td}>Error text (sets aria-invalid and red border)</td>
+								</tr>
+								<tr>
+									<td style={theme.Site.Td}><code style={theme.Site.PropCode}>disabled</code></td>
+									<td style={theme.Site.Td}>bool</td>
+									<td style={theme.Site.Td}>false</td>
+									<td style={theme.Site.Td}>Disables interaction</td>
+								</tr>
+								<tr>
+									<td style={theme.Site.Td}><code style={theme.Site.PropCode}>onInput</code></td>
+									<td style={theme.Site.Td}>func(string)</td>
+									<td style={theme.Site.Td}>nil</td>
+									<td style={theme.Site.Td}>Optional debounced input handler</td>
+								</tr>
+								<tr>
+									<td style={theme.Site.Td}><code style={theme.Site.PropCode}>onChange</code></td>
+									<td style={theme.Site.Td}>func(string)</td>
+									<td style={theme.Site.Td}>nil</td>
+									<td style={theme.Site.Td}>Optional change handler</td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+				</Card>
+			</div>
+		</div>
+	)
+}
