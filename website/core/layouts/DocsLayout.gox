@@ -1,5 +1,6 @@
 mod layouts
 
+from "icons" use { Menu, X }
 import (
 	"govex/router"
 	"website/core/theme"
@@ -78,7 +79,12 @@ export component DocsLayout() {
 					aria-expanded={sidebarOpen}
 					onClick={toggleSidebar}
 				>
-					{menuLabel}
+					@go(if sidebarOpen {
+						<X size={15} />
+					} else {
+						<Menu size={15} />
+					})
+					<span>{menuLabel}</span>
 				</button>
 			</div>
 

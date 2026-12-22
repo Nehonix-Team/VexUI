@@ -34,7 +34,7 @@ export component CardDoc(nav *router.Nav) {
 							</div>
 						</Card>
 
-						<Card title="Compact &amp; elevated" subtitle="compact=true, shadow=lg" compact={true} shadow="lg">
+						<Card title="Compact & elevated" subtitle="compact=true, shadow=lg" compact={true} shadow="lg">
 							<div style={theme.Site.Row}>
 								<Badge variant="accent">compact</Badge>
 								<Badge variant="outline">shadow-lg</Badge>

@@ -1,14 +1,16 @@
 mod layouts
 
 from "vexui" use { Button }
+from "icons" use { BookOpen, ExternalLink, LayoutGrid, Moon, Sun }
 import (
 	"govex/router"
 	"website/core/theme"
 )
 
 export component Main() {
+	derived isDark = ctx.Dark()
 	derived themeLabel = func() string {
-		if ctx.Dark() {
+		if isDark {
 			return "Light"
 		}
 		return "Dark"
@@ -31,10 +33,12 @@ export component Main() {
 
 					<nav aria-label="Primary" style={theme.Site.NavLinks}>
 						<router.Link to="/docs" style={theme.Site.NavLink} activeStyle={theme.Site.NavLinkActive}>
-							Docs
+							<BookOpen size={15} />
+							<span>Docs</span>
 						</router.Link>
 						<router.Link to="/components" style={theme.Site.NavLink} activeStyle={theme.Site.NavLinkActive}>
-							Components
+							<LayoutGrid size={15} />
+							<span>Components</span>
 						</router.Link>
 					</nav>
 
@@ -44,7 +48,12 @@ export component Main() {
 							size="sm"
 							onClick={toggleTheme}
 						>
-							{themeLabel}
+							@go(if isDark {
+								<Sun size={14} />
+							} else {
+								<Moon size={14} />
+							})
+							<span>{themeLabel}</span>
 						</Button>
 						<a
 							href="https://github.com/Nehonix-Team/VexUI"
@@ -52,7 +61,8 @@ export component Main() {
 							rel="noreferrer"
 							style={theme.Site.IconBtn}
 						>
-							GitHub
+							<span>GitHub</span>
+							<ExternalLink size={13} />
 						</a>
 					</div>
 				</div>

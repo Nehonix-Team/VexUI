@@ -43,7 +43,7 @@ export component InputDoc(nav *router.Nav) {
 					</div>
 				</Card>
 
-				<Card title="Sizes &amp; states">
+				<Card title="Sizes & states">
 					<div style={theme.Site.DemoCol}>
 						<Input label="Small" size="sm" placeholder="Small input" />
 						<Input label="Medium" size="md" placeholder="Medium input (default)" />

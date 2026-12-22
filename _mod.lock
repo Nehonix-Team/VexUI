@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "packages": {
+    "icons": {
+      "source": "github.com/newoxanamerym/govex-icons",
+      "version": "2006d06f56bf",
+      "commit": "2006d06f56bffc317a56a782cad0544031993f7c",
+      "integrity": "sha256-16f4c938dc55208c2e3303b12ba33fc92ede005e3c5dad3db34ffa2d7b2b93ba",
+      "path": ".gox/pkg/govex-icons-91f393a1@2006d06f56bf"
+    }
+  }
+}

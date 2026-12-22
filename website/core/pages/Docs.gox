@@ -52,7 +52,7 @@ export component Home() {
 }`}</code></pre>
 				</Card>
 
-				<Card title="3. Dark mode &amp; theming">
+				<Card title="3. Dark mode & theming">
 					<p style={theme.Site.CardLinkDesc}>
 						All VexUI components pair Light and Dark palettes via govex/styles (body.dark).
 						Use GoVex&apos;s built-in context helpers (ctx.Dark, ctx.SetDark, ctx.ToggleDark) —

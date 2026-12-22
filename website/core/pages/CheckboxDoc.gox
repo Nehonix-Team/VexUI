@@ -48,7 +48,7 @@ export component CheckboxDoc(nav *router.Nav) {
 					</div>
 				</Card>
 
-				<Card title="Variants &amp; sizes">
+				<Card title="Variants & sizes">
 					<div style={theme.Site.DemoStage}>
 						<Checkbox label="Primary" variant="primary" checked={true} />
 						<Checkbox label="Secondary" variant="secondary" checked={true} />

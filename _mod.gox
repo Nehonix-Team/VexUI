@@ -7,4 +7,5 @@ map {
     actions -> "./components/actions/"
     data    -> "./components/data/"
     forms   -> "./components/forms/"
+    icons -> "./.gox/pkg/govex-icons-91f393a1@2006d06f56bf/"
 }

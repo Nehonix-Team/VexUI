@@ -2,4 +2,5 @@ map {
     layouts -> "./core/layouts/"
     pages   -> "./core/pages/"
     vexui   -> local "../"
+    icons   -> local "../.gox/pkg/govex-icons-91f393a1@2006d06f56bf/"
 }

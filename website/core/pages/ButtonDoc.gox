@@ -44,7 +44,7 @@ export component ButtonDoc(nav *router.Nav) {
 					<span style={theme.Site.HeroMeta}>Interactive clicks: {clicks}</span>
 				</Card>
 
-				<Card title="Sizes &amp; states">
+				<Card title="Sizes & states">
 					<div style={theme.Site.DemoStage}>
 						<Button size="sm">Small</Button>
 						<Button size="md">Medium</Button>

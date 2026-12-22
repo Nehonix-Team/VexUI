@@ -12,6 +12,7 @@ app {
     transitions = "fade"
 }
 
+
 routes {
     layout Main
     "/" -> Home
