@@ -1,6 +1,7 @@
 mod pages
 
-from "vexui" use { Card, Checkbox }
+from "vexui" use { Checkbox }
+from "ui" use { ComponentExample }
 import (
 	"govex/router"
 	"website/core/theme"
@@ -31,112 +32,124 @@ export component CheckboxDoc(nav *router.Nav) {
 				<header style={theme.Site.DocHeader}>
 					<h1 style={theme.Site.DocTitle}>Checkbox</h1>
 					<p style={theme.Site.DocLead}>
-						Accessible checkbox control with semantic accent colors, sizes, optional helper text,
-						focus-visible ring, and Light/Dark mode support.
+						Checkboxes are used to select or deselect a value.
 					</p>
 				</header>
 
-				<Card title="Interactive example">
-					<div style={theme.Site.DemoCol}>
-						<Checkbox
-							label="Accept terms and conditions"
-							hint="You can update your preferences at any time."
-							checked={accepted}
-							onChange={onToggle}
-						/>
-						<span style={theme.Site.HeroMeta}>Status: {statusText}</span>
-					</div>
-				</Card>
+				<div style={theme.Site.TableWrap}>
+					<table style={theme.Site.Table}>
+						<thead>
+							<tr>
+								<th style={theme.Site.Th}>Prop</th>
+								<th style={theme.Site.Th}>Type</th>
+								<th style={theme.Site.Th}>Default</th>
+								<th style={theme.Site.Th}>Description</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<td style={theme.Site.Td}><code style={theme.Site.PropCode}>label</code></td>
+								<td style={theme.Site.Td}>string</td>
+								<td style={theme.Site.Td}>&quot;&quot;</td>
+								<td style={theme.Site.Td}>Visible label text beside the checkbox</td>
+							</tr>
+							<tr>
+								<td style={theme.Site.Td}><code style={theme.Site.PropCode}>hint</code></td>
+								<td style={theme.Site.Td}>string</td>
+								<td style={theme.Site.Td}>&quot;&quot;</td>
+								<td style={theme.Site.Td}>Optional helper text below the label</td>
+							</tr>
+							<tr>
+								<td style={theme.Site.Td}><code style={theme.Site.PropCode}>variant</code></td>
+								<td style={theme.Site.Td}>string</td>
+								<td style={theme.Site.Td}>&quot;primary&quot;</td>
+								<td style={theme.Site.Td}>primary, secondary, accent, success, warning, error</td>
+							</tr>
+							<tr>
+								<td style={theme.Site.Td}><code style={theme.Site.PropCode}>size</code></td>
+								<td style={theme.Site.Td}>string</td>
+								<td style={theme.Site.Td}>&quot;md&quot;</td>
+								<td style={theme.Site.Td}>sm, md, lg</td>
+							</tr>
+							<tr>
+								<td style={theme.Site.Td}><code style={theme.Site.PropCode}>checked</code></td>
+								<td style={theme.Site.Td}>bool</td>
+								<td style={theme.Site.Td}>false</td>
+								<td style={theme.Site.Td}>Controlled checked state</td>
+							</tr>
+							<tr>
+								<td style={theme.Site.Td}><code style={theme.Site.PropCode}>disabled</code></td>
+								<td style={theme.Site.Td}>bool</td>
+								<td style={theme.Site.Td}>false</td>
+								<td style={theme.Site.Td}>Disables interaction</td>
+							</tr>
+							<tr>
+								<td style={theme.Site.Td}><code style={theme.Site.PropCode}>onChange</code></td>
+								<td style={theme.Site.Td}>func(string)</td>
+								<td style={theme.Site.Td}>nil</td>
+								<td style={theme.Site.Td}>Optional change handler</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
 
-				<Card title="Variants & sizes">
-					<div style={theme.Site.DemoStage}>
-						<Checkbox label="Primary" variant="primary" checked={true} />
-						<Checkbox label="Secondary" variant="secondary" checked={true} />
-						<Checkbox label="Accent" variant="accent" checked={true} />
-						<Checkbox label="Success" variant="success" checked={true} />
-						<Checkbox label="Warning" variant="warning" checked={true} />
-						<Checkbox label="Error" variant="error" checked={true} />
-					</div>
-					<div style={theme.Site.DemoStage}>
-						<Checkbox label="Small" size="sm" checked={true} />
-						<Checkbox label="Medium" size="md" checked={true} />
-						<Checkbox label="Large" size="lg" checked={true} />
-						<Checkbox label="Disabled" checked={true} disabled={true} />
-					</div>
-				</Card>
+				<ComponentExample
+					title="Interactive checkbox"
+					column={true}
+					code={`from "vexui" use { Checkbox }
 
-				<Card title="Usage">
-					<pre style={theme.Site.CodeBlock}><code>{`from "vexui" use { Checkbox }
-
-state accepted = false
+state accepted = true
 toggle := func(_ string) { accepted = !accepted }
 
 <Checkbox
-    label="Accept terms"
-    variant="primary"
+    label="Accept terms and conditions"
+    hint="You can update your preferences at any time."
     checked={accepted}
     onChange={toggle}
-/>`}</code></pre>
-				</Card>
+/>`}
+				>
+					<Checkbox
+						label="Accept terms and conditions"
+						hint="You can update your preferences at any time."
+						checked={accepted}
+						onChange={onToggle}
+					/>
+					<span style={theme.Site.HeroMeta}>Status: {statusText}</span>
+				</ComponentExample>
 
-				<Card title="Props">
-					<div style={theme.Site.TableWrap}>
-						<table style={theme.Site.Table}>
-							<thead>
-								<tr>
-									<th style={theme.Site.Th}>Prop</th>
-									<th style={theme.Site.Th}>Type</th>
-									<th style={theme.Site.Th}>Default</th>
-									<th style={theme.Site.Th}>Description</th>
-								</tr>
-							</thead>
-							<tbody>
-								<tr>
-									<td style={theme.Site.Td}><code style={theme.Site.PropCode}>label</code></td>
-									<td style={theme.Site.Td}>string</td>
-									<td style={theme.Site.Td}>&quot;&quot;</td>
-									<td style={theme.Site.Td}>Visible label text beside the checkbox</td>
-								</tr>
-								<tr>
-									<td style={theme.Site.Td}><code style={theme.Site.PropCode}>hint</code></td>
-									<td style={theme.Site.Td}>string</td>
-									<td style={theme.Site.Td}>&quot;&quot;</td>
-									<td style={theme.Site.Td}>Optional helper text below the label</td>
-								</tr>
-								<tr>
-									<td style={theme.Site.Td}><code style={theme.Site.PropCode}>variant</code></td>
-									<td style={theme.Site.Td}>string</td>
-									<td style={theme.Site.Td}>&quot;primary&quot;</td>
-									<td style={theme.Site.Td}>primary, secondary, accent, success, warning, error</td>
-								</tr>
-								<tr>
-									<td style={theme.Site.Td}><code style={theme.Site.PropCode}>size</code></td>
-									<td style={theme.Site.Td}>string</td>
-									<td style={theme.Site.Td}>&quot;md&quot;</td>
-									<td style={theme.Site.Td}>sm, md, lg</td>
-								</tr>
-								<tr>
-									<td style={theme.Site.Td}><code style={theme.Site.PropCode}>checked</code></td>
-									<td style={theme.Site.Td}>bool</td>
-									<td style={theme.Site.Td}>false</td>
-									<td style={theme.Site.Td}>Controlled checked state</td>
-								</tr>
-								<tr>
-									<td style={theme.Site.Td}><code style={theme.Site.PropCode}>disabled</code></td>
-									<td style={theme.Site.Td}>bool</td>
-									<td style={theme.Site.Td}>false</td>
-									<td style={theme.Site.Td}>Disables interaction</td>
-								</tr>
-								<tr>
-									<td style={theme.Site.Td}><code style={theme.Site.PropCode}>onChange</code></td>
-									<td style={theme.Site.Td}>func(string)</td>
-									<td style={theme.Site.Td}>nil</td>
-									<td style={theme.Site.Td}>Optional change handler</td>
-								</tr>
-							</tbody>
-						</table>
-					</div>
-				</Card>
+				<ComponentExample
+					title="Colors"
+					code={`from "vexui" use { Checkbox }
+
+<Checkbox label="Primary" variant="primary" checked={true} />
+<Checkbox label="Secondary" variant="secondary" checked={true} />
+<Checkbox label="Accent" variant="accent" checked={true} />
+<Checkbox label="Success" variant="success" checked={true} />
+<Checkbox label="Warning" variant="warning" checked={true} />
+<Checkbox label="Error" variant="error" checked={true} />`}
+				>
+					<Checkbox label="Primary" variant="primary" checked={true} />
+					<Checkbox label="Secondary" variant="secondary" checked={true} />
+					<Checkbox label="Accent" variant="accent" checked={true} />
+					<Checkbox label="Success" variant="success" checked={true} />
+					<Checkbox label="Warning" variant="warning" checked={true} />
+					<Checkbox label="Error" variant="error" checked={true} />
+				</ComponentExample>
+
+				<ComponentExample
+					title="Sizes & disabled"
+					code={`from "vexui" use { Checkbox }
+
+<Checkbox label="Small" size="sm" checked={true} />
+<Checkbox label="Medium" size="md" checked={true} />
+<Checkbox label="Large" size="lg" checked={true} />
+<Checkbox label="Disabled" checked={true} disabled={true} />`}
+				>
+					<Checkbox label="Small" size="sm" checked={true} />
+					<Checkbox label="Medium" size="md" checked={true} />
+					<Checkbox label="Large" size="lg" checked={true} />
+					<Checkbox label="Disabled" checked={true} disabled={true} />
+				</ComponentExample>
 			</div>
 		</div>
 	)

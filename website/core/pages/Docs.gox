@@ -1,6 +1,7 @@
 mod pages
 
 from "vexui" use { Alert, Card }
+from "ui" use { CodeBlock }
 import (
 	"govex/router"
 	"website/core/theme"
@@ -24,20 +25,20 @@ export component Docs(nav *router.Nav) {
 					<p style={theme.Site.CardLinkDesc}>
 						Install the latest tagged release directly into your GoVex project:
 					</p>
-					<pre style={theme.Site.CodeBlock}><code>govex add github.com/Nehonix-Team/VexUI</code></pre>
+					<CodeBlock lang="sh" code="govex add github.com/Nehonix-Team/VexUI" />
 					<Alert kind="info" title="Local development">
 						While contributing or testing a local checkout, use a local alias in your app&apos;s _mod.gox and run with --allow-local-ext.
 					</Alert>
-					<pre style={theme.Site.CodeBlock}><code>{`map {
+					<CodeBlock lang="gox" code={`map {
     vexui -> local "../VexUI/"
-}`}</code></pre>
+}`} />
 				</Card>
 
 				<Card title="2. Import components">
 					<p style={theme.Site.CardLinkDesc}>
 						VexUI uses GoVex import-level tree-shaking through entry.gox.
 					</p>
-					<pre style={theme.Site.CodeBlock}><code>{`mod pages
+					<CodeBlock lang="gox" code={`mod pages
 
 from "vexui" use { Button, Badge, Alert, Card }
 
@@ -49,7 +50,7 @@ export component Home() {
             <Button variant="primary">Get started</Button>
         </Card>
     )
-}`}</code></pre>
+}`} />
 				</Card>
 
 				<Card title="3. Dark mode & theming">
@@ -58,13 +59,13 @@ export component Home() {
 						Use GoVex&apos;s built-in context helpers (ctx.Dark, ctx.SetDark, ctx.ToggleDark) —
 						which also work directly with VexUI&apos;s Button:
 					</p>
-					<pre style={theme.Site.CodeBlock}><code>{`from "vexui" use { Button }
+					<CodeBlock lang="gox" code={`from "vexui" use { Button }
 
 toggleTheme := func() { ctx.ToggleDark(true) }
 
 <Button variant="outline" size="sm" onClick={toggleTheme}>
     Toggle Theme
-</Button>`}</code></pre>
+</Button>`} />
 				</Card>
 			</div>
 		</div>

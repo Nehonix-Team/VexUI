@@ -10,6 +10,9 @@ type SidebarStyles struct {
 	SidebarToggleBtn  styles.Style
 	SidebarMobileMenu styles.Style
 	SidebarNav        styles.Style
+	SidebarSection    styles.Style
+	SidebarSectionTitle styles.Style
+	SidebarDivider    styles.Style
 	SidebarGroup      styles.Style
 	SidebarHeading    styles.Style
 	SidebarLink       styles.Style
@@ -101,7 +104,33 @@ var defaultSidebarStyles = SidebarStyles{
 	SidebarNav: styles.Style{
 		Display:       "flex",
 		FlexDirection: "column",
-		Gap:           "20px",
+		Gap:           "16px",
+	},
+	SidebarSection: styles.Style{
+		Display:       "flex",
+		FlexDirection: "column",
+		Gap:           "6px",
+	},
+	SidebarSectionTitle: styles.Style{
+		Margin:        "0",
+		Padding:       "0 10px 8px 10px",
+		FontSize:      "0.8rem",
+		FontWeight:    "700",
+		LetterSpacing: "0.01em",
+		Color:         "#0f172a",
+		BorderBottom:  "1px solid #e2e8f0",
+		Dark: &styles.Style{
+			Color:        "#f8fafc",
+			BorderBottom: "1px solid #1e293b",
+		},
+	},
+	SidebarDivider: styles.Style{
+		Height: "1px",
+		Bg:     "#e2e8f0",
+		Margin: "4px 10px",
+		Dark: &styles.Style{
+			Bg: "#1e293b",
+		},
 	},
 	SidebarGroup: styles.Style{
 		Display:       "flex",
@@ -109,11 +138,12 @@ var defaultSidebarStyles = SidebarStyles{
 		Gap:           "2px",
 	},
 	SidebarHeading: styles.Style{
-		Margin:        "0 0 6px 10px",
-		FontSize:      "0.72rem",
-		FontWeight:    "700",
-		TextTransform: "uppercase",
-		LetterSpacing: "0.06em",
+		Margin:        "6px 0 4px 10px",
+		Display:       "inline-flex",
+		AlignItems:    "center",
+		Gap:           "6px",
+		FontSize:      "0.76rem",
+		FontWeight:    "600",
 		Color:         "#64748b",
 		Dark: &styles.Style{
 			Color: "#94a3b8",
@@ -121,7 +151,7 @@ var defaultSidebarStyles = SidebarStyles{
 	},
 	SidebarLink: styles.Style{
 		Display:        "block",
-		Padding:        "7px 10px",
+		Padding:        "7px 12px 7px 18px",
 		Radius:         "8px",
 		FontSize:       "0.88rem",
 		FontWeight:     "500",
@@ -141,13 +171,27 @@ var defaultSidebarStyles = SidebarStyles{
 		},
 	},
 	SidebarLinkActive: styles.Style{
-		Bg:             "#eff6ff",
-		Color:          "#1d4ed8",
+		Display:        "block",
+		Padding:        "7px 12px 7px 16px",
+		Radius:         "8px",
+		FontSize:       "0.88rem",
+		Bg:             "linear-gradient(135deg, #2563eb, #4f46e5)",
+		Color:          "#ffffff",
 		FontWeight:     "600",
 		TextDecoration: "none",
+		Shadow:         "0 4px 12px rgba(37, 99, 235, 0.28)",
+		Hover: &styles.Style{
+			Bg:    "linear-gradient(135deg, #1d4ed8, #4338ca)",
+			Color: "#ffffff",
+		},
 		Dark: &styles.Style{
-			Bg:    "rgba(59, 130, 246, 0.20)",
-			Color: "#93c5fd",
+			Bg:     "linear-gradient(135deg, #3b82f6, #6366f1)",
+			Color:  "#ffffff",
+			Shadow: "0 4px 14px rgba(59, 130, 246, 0.35)",
+			Hover: &styles.Style{
+				Bg:    "linear-gradient(135deg, #60a5fa, #818cf8)",
+				Color: "#0f172a",
+			},
 		},
 	},
 	ContentMain: styles.Style{

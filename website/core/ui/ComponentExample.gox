@@ -1,0 +1,92 @@
+mod ui
+
+from "icons" use { Code, Eye, Hash }
+import (
+	"govex/runtime"
+	"govex/styles"
+	"website/core/theme"
+)
+
+/**
+ * ComponentExample renders a daisyUI-style documentation section with a heading,
+ * optional description, and interactive Preview / Code tabs.
+ */
+export component ComponentExample(
+	title string,
+	code string,
+	desc string = "",
+	lang string = "gox",
+	column bool = false,
+	children runtime.Children = nil,
+) {
+	state activeTab = "preview"
+
+	derived isPreview = activeTab == "preview"
+	derived previewTabStyle = func() styles.Style {
+		if isPreview {
+			return theme.Site.TabBtn.Merge(theme.Site.TabBtnActive)
+		}
+		return theme.Site.TabBtn
+	}()
+	derived codeTabStyle = func() styles.Style {
+		if !isPreview {
+			return theme.Site.TabBtn.Merge(theme.Site.TabBtnActive)
+		}
+		return theme.Site.TabBtn
+	}()
+	derived panelStyle = func() styles.Style {
+		if column {
+			return theme.Site.PreviewPanelCol
+		}
+		return theme.Site.PreviewPanel
+	}()
+
+	showPreview := func() { activeTab = "preview" }
+	showCode := func() { activeTab = "code" }
+
+	return (
+		<section style={theme.Site.ExampleSection}>
+			<div style={theme.Site.ExampleHead}>
+				<span style={theme.Site.ExampleHash} aria-hidden="true">
+					<Hash size={13} />
+				</span>
+				<h2 style={theme.Site.ExampleTitle}>{title}</h2>
+			</div>
+
+			@go(if desc != "" {
+				<p style={theme.Site.ExampleDesc}>{desc}</p>
+			})
+
+			<div role="tablist" aria-label={title} style={theme.Site.TabBar}>
+				<button
+					type="button"
+					role="tab"
+					aria-selected={isPreview}
+					style={previewTabStyle}
+					onClick={showPreview}
+				>
+					<Eye size={14} />
+					<span>Preview</span>
+				</button>
+				<button
+					type="button"
+					role="tab"
+					aria-selected={!isPreview}
+					style={codeTabStyle}
+					onClick={showCode}
+				>
+					<Code size={14} />
+					<span>Code</span>
+				</button>
+			</div>
+
+			@go(if isPreview {
+				<div style={panelStyle}>
+					{children}
+				</div>
+			} else {
+				<CodeBlock code={code} lang={lang} />
+			})
+		</section>
+	)
+}

@@ -62,8 +62,8 @@ export component Input(
 				aria-label={effectiveAria}
 				aria-invalid={hasError}
 				style={ctrlStyle}
-				onInput={(v) => { if onInput != nil { onInput(v) } }}
-				onChange={(v) => { if onChange != nil { onChange(v) } }}
+				onInput={onInput}
+				onChange={onChange}
 			/>
 			@go(if hasError {
 				<span role="alert" style={theme.InputErrorStyle()}>{errorText}</span>

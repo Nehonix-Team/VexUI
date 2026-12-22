@@ -29,6 +29,23 @@ type DocsStyles struct {
 	Col           styles.Style
 	Breadcrumb    styles.Style
 	CrumbLink     styles.Style
+
+	// CodeBlock & ComponentExample (Preview / Code tabs)
+	CodeBox        styles.Style
+	CodeBoxHeader  styles.Style
+	CodeBoxLang    styles.Style
+	CodeBoxCopyBtn styles.Style
+	CodeBoxPre     styles.Style
+	ExampleSection styles.Style
+	ExampleHead    styles.Style
+	ExampleHash    styles.Style
+	ExampleTitle   styles.Style
+	ExampleDesc    styles.Style
+	TabBar         styles.Style
+	TabBtn         styles.Style
+	TabBtnActive   styles.Style
+	PreviewPanel   styles.Style
+	PreviewPanelCol styles.Style
 }
 
 var defaultDocsStyles = DocsStyles{
@@ -237,6 +254,163 @@ var defaultDocsStyles = DocsStyles{
 		TextDecoration: "none",
 		Dark: &styles.Style{
 			Color: "#60a5fa",
+		},
+	},
+
+	// CodeBlock & ComponentExample
+	CodeBox: styles.Style{
+		Radius:   "12px",
+		Overflow: "hidden",
+		Bg:       "#0f172a",
+		Border:   "1px solid #1e293b",
+	},
+	CodeBoxHeader: styles.Style{
+		Display:        "flex",
+		AlignItems:     "center",
+		JustifyContent: "space-between",
+		Padding:        "8px 14px",
+		Bg:             "#1e293b",
+		BorderBottom:   "1px solid #334155",
+	},
+	CodeBoxLang: styles.Style{
+		FontFamily:    "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace",
+		FontSize:      "0.72rem",
+		FontWeight:    "600",
+		TextTransform: "uppercase",
+		LetterSpacing: "0.05em",
+		Color:         "#94a3b8",
+	},
+	CodeBoxCopyBtn: styles.Style{
+		Display:    "inline-flex",
+		AlignItems: "center",
+		Gap:        "5px",
+		Padding:    "4px 9px",
+		Radius:     "6px",
+		Border:     "1px solid #334155",
+		Bg:         "#0f172a",
+		Color:      "#e2e8f0",
+		FontSize:   "0.74rem",
+		FontWeight: "500",
+		Cursor:     "pointer",
+		Hover: &styles.Style{
+			Bg: "#334155",
+		},
+	},
+	CodeBoxPre: styles.Style{
+		Margin:     "0",
+		Padding:    "16px 18px",
+		Bg:         "#0f172a",
+		Color:      "#e2e8f0",
+		FontFamily: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace",
+		FontSize:   "0.84rem",
+		LineHeight: "1.6",
+		OverflowX:  "auto",
+	},
+	ExampleSection: styles.Style{
+		Display:       "flex",
+		FlexDirection: "column",
+		Gap:           "12px",
+	},
+	ExampleHead: styles.Style{
+		Display:    "flex",
+		AlignItems: "center",
+		Gap:        "8px",
+	},
+	ExampleHash: styles.Style{
+		Width:          "24px",
+		Height:         "24px",
+		Radius:         "6px",
+		Display:        "inline-flex",
+		AlignItems:     "center",
+		JustifyContent: "center",
+		Bg:             "#f1f5f9",
+		Color:          "#64748b",
+		Dark: &styles.Style{
+			Bg:    "#1e293b",
+			Color: "#94a3b8",
+		},
+	},
+	ExampleTitle: styles.Style{
+		Margin:        "0",
+		FontSize:      "1.15rem",
+		FontWeight:    "700",
+		LetterSpacing: "-0.01em",
+	},
+	ExampleDesc: styles.Style{
+		Margin:   "0",
+		FontSize: "0.9rem",
+		Color:    "#475569",
+		Dark: &styles.Style{
+			Color: "#94a3b8",
+		},
+	},
+	TabBar: styles.Style{
+		Display:    "inline-flex",
+		AlignItems: "center",
+		Gap:        "4px",
+		BorderBottom: "1px solid #e2e8f0",
+		Dark: &styles.Style{
+			BorderBottom: "1px solid #1e293b",
+		},
+	},
+	TabBtn: styles.Style{
+		Display:      "inline-flex",
+		AlignItems:   "center",
+		Gap:          "6px",
+		Padding:      "8px 14px",
+		Bg:           "transparent",
+		Border:       "none",
+		BorderBottom: "2px solid transparent",
+		Color:        "#64748b",
+		FontSize:     "0.86rem",
+		FontWeight:   "500",
+		Cursor:       "pointer",
+		MarginBottom: "-1px",
+		Hover: &styles.Style{
+			Color: "#0f172a",
+		},
+		Dark: &styles.Style{
+			Color: "#94a3b8",
+			Hover: &styles.Style{
+				Color: "#f8fafc",
+			},
+		},
+	},
+	TabBtnActive: styles.Style{
+		Color:        "#0f172a",
+		FontWeight:   "600",
+		BorderBottom: "2px solid #0f172a",
+		Dark: &styles.Style{
+			Color:        "#f8fafc",
+			BorderBottom: "2px solid #f8fafc",
+		},
+	},
+	PreviewPanel: styles.Style{
+		Padding:        "28px",
+		Radius:         "12px",
+		Bg:             "#f8fafc",
+		Border:         "1px solid #e2e8f0",
+		Display:        "flex",
+		FlexWrap:       "wrap",
+		AlignItems:     "center",
+		JustifyContent: "center",
+		Gap:            "12px",
+		Dark: &styles.Style{
+			Bg:     "#0f172a",
+			Border: "1px solid #1e293b",
+		},
+	},
+	PreviewPanelCol: styles.Style{
+		Padding:       "28px",
+		Radius:        "12px",
+		Bg:            "#f8fafc",
+		Border:        "1px solid #e2e8f0",
+		Display:       "flex",
+		FlexDirection: "column",
+		Gap:           "14px",
+		Dark: &styles.Style{
+			Bg:     "#0f172a",
+			Border: "1px solid #1e293b",
 		},
 	},
 }

@@ -1,6 +1,7 @@
 mod pages
 
-from "vexui" use { Alert, Card }
+from "vexui" use { Alert }
+from "ui" use { ComponentExample }
 import (
 	"govex/router"
 	"website/core/theme"
@@ -21,56 +22,63 @@ export component AlertDoc(nav *router.Nav) {
 				<header style={theme.Site.DocHeader}>
 					<h1 style={theme.Site.DocTitle}>Alert</h1>
 					<p style={theme.Site.DocLead}>
-						Accessible feedback banner that automatically switches ARIA role between
-						status (info/success) and alert (warning/error).
+						Alert informs users about important events using semantic colors and ARIA roles.
 					</p>
 				</header>
 
-				<Card title="Kinds">
-					<div style={theme.Site.Col}>
-						<Alert kind="info" title="Info">Built entirely with typed Go styles.</Alert>
-						<Alert kind="success" title="Success">Zero warnings from govex check.</Alert>
-						<Alert kind="warning" title="Warning">Toggle dark mode to preview adaptation.</Alert>
-						<Alert kind="error" title="Error">Something went wrong — please try again.</Alert>
-					</div>
-				</Card>
+				<div style={theme.Site.TableWrap}>
+					<table style={theme.Site.Table}>
+						<thead>
+							<tr>
+								<th style={theme.Site.Th}>Prop</th>
+								<th style={theme.Site.Th}>Type</th>
+								<th style={theme.Site.Th}>Default</th>
+								<th style={theme.Site.Th}>Description</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<td style={theme.Site.Td}><code style={theme.Site.PropCode}>kind</code></td>
+								<td style={theme.Site.Td}>string</td>
+								<td style={theme.Site.Td}>&quot;info&quot;</td>
+								<td style={theme.Site.Td}>info, success, warning, error</td>
+							</tr>
+							<tr>
+								<td style={theme.Site.Td}><code style={theme.Site.PropCode}>title</code></td>
+								<td style={theme.Site.Td}>string</td>
+								<td style={theme.Site.Td}>&quot;&quot;</td>
+								<td style={theme.Site.Td}>Optional bold heading rendered above the body</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
 
-				<Card title="Usage">
-					<pre style={theme.Site.CodeBlock}><code>{`from "vexui" use { Alert }
+				<ComponentExample
+					title="Alert kinds"
+					desc="Automatically switches role between status (info/success) and alert (warning/error)."
+					column={true}
+					code={`from "vexui" use { Alert }
 
-<Alert kind="warning" title="Heads up">
-    Your session expires in 5 minutes.
-</Alert>`}</code></pre>
-				</Card>
+<Alert kind="info" title="Info">Built entirely with typed Go styles.</Alert>
+<Alert kind="success" title="Success">Zero warnings from govex check.</Alert>
+<Alert kind="warning" title="Warning">Toggle dark mode to preview adaptation.</Alert>
+<Alert kind="error" title="Error">Something went wrong — please try again.</Alert>`}
+				>
+					<Alert kind="info" title="Info">Built entirely with typed Go styles.</Alert>
+					<Alert kind="success" title="Success">Zero warnings from govex check.</Alert>
+					<Alert kind="warning" title="Warning">Toggle dark mode to preview adaptation.</Alert>
+					<Alert kind="error" title="Error">Something went wrong — please try again.</Alert>
+				</ComponentExample>
 
-				<Card title="Props">
-					<div style={theme.Site.TableWrap}>
-						<table style={theme.Site.Table}>
-							<thead>
-								<tr>
-									<th style={theme.Site.Th}>Prop</th>
-									<th style={theme.Site.Th}>Type</th>
-									<th style={theme.Site.Th}>Default</th>
-									<th style={theme.Site.Th}>Description</th>
-								</tr>
-							</thead>
-							<tbody>
-								<tr>
-									<td style={theme.Site.Td}><code style={theme.Site.PropCode}>kind</code></td>
-									<td style={theme.Site.Td}>string</td>
-									<td style={theme.Site.Td}>&quot;info&quot;</td>
-									<td style={theme.Site.Td}>info, success, warning, error</td>
-								</tr>
-								<tr>
-									<td style={theme.Site.Td}><code style={theme.Site.PropCode}>title</code></td>
-									<td style={theme.Site.Td}>string</td>
-									<td style={theme.Site.Td}>&quot;&quot;</td>
-									<td style={theme.Site.Td}>Optional bold heading rendered above the body</td>
-								</tr>
-							</tbody>
-						</table>
-					</div>
-				</Card>
+				<ComponentExample
+					title="Compact alert (no title)"
+					column={true}
+					code={`from "vexui" use { Alert }
+
+<Alert kind="info">New version v0.1 is available.</Alert>`}
+				>
+					<Alert kind="info">New version v0.1 is available.</Alert>
+				</ComponentExample>
 			</div>
 		</div>
 	)

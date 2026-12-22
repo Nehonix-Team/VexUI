@@ -45,7 +45,7 @@ export component Checkbox(
 				disabled={disabled}
 				aria-label={effectiveAria}
 				style={boxStyle}
-				onChange={(v) => { if onChange != nil { onChange(v) } }}
+				onChange={onChange}
 			/>
 			@go(if label != "" || hint != "" {
 				<span style={theme.CheckboxTextGroupStyle()}>

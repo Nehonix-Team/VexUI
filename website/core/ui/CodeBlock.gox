@@ -1,0 +1,66 @@
+mod ui
+
+from "icons" use { Check, Copy }
+import (
+	"strings"
+	"time"
+	"website/core/theme"
+)
+
+/**
+ * CodeBlock renders a reusable syntax container with a language label and copy button.
+ */
+export component CodeBlock(code string, lang string = "gox") {
+	state copied = false
+	state copySeq = 0
+
+	copyCode := func() {
+		raw := strings.TrimSpace(code)
+		ctx.ExecJS(`const t = $text; const fallback = () => { const ta = document.createElement("textarea"); ta.value = t; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.left = "-9999px"; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); } catch (_) {} document.body.removeChild(ta); }; if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(t).catch(fallback); } else { fallback(); }`, map[string]any{"text": raw})
+		copied = true
+		copySeq += 1
+		seq := copySeq
+
+		go func() {
+			timer := time.NewTimer(1500 * time.Millisecond)
+			defer timer.Stop()
+			if ctx.ReqCtx != nil {
+				select {
+				case <-timer.C:
+				case <-ctx.ReqCtx.Done():
+					return
+				}
+			} else {
+				<-timer.C
+			}
+			ctx.Update(func() {
+				if copySeq == seq {
+					copied = false
+				}
+			})
+		}()
+	}
+
+	return (
+		<div style={theme.Site.CodeBox}>
+			<div style={theme.Site.CodeBoxHeader}>
+				<span style={theme.Site.CodeBoxLang}>{lang}</span>
+				<button
+					type="button"
+					style={theme.Site.CodeBoxCopyBtn}
+					aria-label="Copy code snippet"
+					onClick={copyCode}
+				>
+					@go(if copied {
+						<Check size={12} color="#86efac" />
+						<span>Copied!</span>
+					} else {
+						<Copy size={12} />
+						<span>Copy</span>
+					})
+				</button>
+			</div>
+			<pre style={theme.Site.CodeBoxPre}><code>{theme.Highlight(code, lang)}</code></pre>
+		</div>
+	)
+}
