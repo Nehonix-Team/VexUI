@@ -2,3 +2,4 @@ mod entry
 
 // Public API of VexUI (import-level tree-shaking).
 from "actions" export { Button }
+from "data" export { Badge, Alert, Card }

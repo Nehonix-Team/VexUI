@@ -7,3 +7,6 @@ go.work.sum
 dist/
 *.exe
 *.out
+
+# Local private notes / bug reports
+*.local.md

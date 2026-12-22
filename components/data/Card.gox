@@ -1,0 +1,44 @@
+mod data
+
+import (
+	"github.com/Nehonix-Team/VexUI/theme"
+	"govex/runtime"
+)
+
+/**
+ * Card renders a flexible surface container styled 100% with govex/styles.
+ *
+ * Props:
+ *   - title: optional heading rendered inside the card header
+ *   - subtitle: optional muted subheading below the title
+ *   - bordered: adds a subtle border (defaults to true)
+ *   - compact: reduces internal padding (defaults to false)
+ *   - shadow: "none", "sm" (default), "md", "lg"
+ *   - children: card body content
+ */
+export component Card(
+	title string = "",
+	subtitle string = "",
+	bordered bool = true,
+	compact bool = false,
+	shadow string = "sm",
+	children runtime.Children = nil,
+) {
+	derived cardStyle = theme.CardStyle(bordered, compact, shadow)
+
+	return (
+		<article style={cardStyle}>
+			@go(if title != "" || subtitle != "" {
+				<header style={theme.CardHeaderStyle()}>
+					@go(if title != "" {
+						<h3 style={theme.CardTitleStyle()}>{title}</h3>
+					})
+					@go(if subtitle != "" {
+						<p style={theme.CardSubtitleStyle()}>{subtitle}</p>
+					})
+				</header>
+			})
+			{children}
+		</article>
+	)
+}

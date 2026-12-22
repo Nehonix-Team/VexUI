@@ -1,0 +1,28 @@
+mod data
+
+import (
+	"github.com/Nehonix-Team/VexUI/theme"
+	"govex/runtime"
+)
+
+/**
+ * Badge renders a compact status or category pill styled 100% with govex/styles.
+ *
+ * Props:
+ *   - variant: "default", "primary", "secondary", "accent", "info", "success", "warning", "error", "outline"
+ *   - size: "sm", "md" (default), "lg"
+ *   - children: badge label content
+ */
+export component Badge(
+	variant string = "default",
+	size string = "md",
+	children runtime.Children = nil,
+) {
+	derived badgeStyle = theme.BadgeStyle(variant, size)
+
+	return (
+		<span style={badgeStyle}>
+			{children}
+		</span>
+	)
+}

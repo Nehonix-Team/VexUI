@@ -1,17 +1,17 @@
 mod app
 
-from "actions" use { Button }
+from "vexui" use { Button, Badge, Alert, Card }
 import "govex/styles"
 
 var Page = styles.Style{
-	MinHeight:  "100vh",
-	Padding:    "32px",
-	Display:    "flex",
+	MinHeight:     "100vh",
+	Padding:       "32px",
+	Display:       "flex",
 	FlexDirection: "column",
-	Gap:        "24px",
-	Bg:         "#f8fafc",
-	Color:      "#0f172a",
-	FontFamily: "system-ui, -apple-system, sans-serif",
+	Gap:           "24px",
+	Bg:            "#f8fafc",
+	Color:         "#0f172a",
+	FontFamily:    "system-ui, -apple-system, sans-serif",
 	Dark: &styles.Style{
 		Bg:    "#0f172a",
 		Color: "#f8fafc",
@@ -21,6 +21,8 @@ var Page = styles.Style{
 var Row = styles.Row("12px").Merge(styles.Style{
 	AlignItems: "center",
 })
+
+var Col = styles.Col("12px")
 
 export component App() {
 	state clicks = 0
@@ -34,18 +36,16 @@ export component App() {
 		<main style={Page}>
 			<header style={Row}>
 				<h1>VexUI Playground</h1>
+				<Badge variant="primary" size="sm">100% govex/styles</Badge>
 				<button
 					type="button"
-					onClick={()=>{
-						ctx.ToggleDark(true)
-					}}
+					onClick={@js(document.body.classList.toggle("dark"))}
 				>
 					Toggle Dark Mode
 				</button>
 			</header>
 
-			<section>
-				<h2>Button variants</h2>
+			<Card title="Buttons" subtitle="Variants, sizes, and states">
 				<div style={Row}>
 					<Button variant="primary" onClick={inc}>Primary</Button>
 					<Button variant="secondary" onClick={inc}>Secondary</Button>
@@ -54,10 +54,6 @@ export component App() {
 					<Button variant="ghost" onClick={inc}>Ghost</Button>
 					<Button variant="danger" onClick={inc}>Danger</Button>
 				</div>
-			</section>
-
-			<section>
-				<h2>Sizes &amp; states</h2>
 				<div style={Row}>
 					<Button size="sm">Small</Button>
 					<Button size="md">Medium</Button>
@@ -68,7 +64,35 @@ export component App() {
 					</Button>
 				</div>
 				<p>Clicks: {clicks}</p>
-			</section>
+			</Card>
+
+			<Card title="Badges" subtitle="Semantic pills and sizes">
+				<div style={Row}>
+					<Badge>Default</Badge>
+					<Badge variant="primary">Primary</Badge>
+					<Badge variant="secondary">Secondary</Badge>
+					<Badge variant="accent">Accent</Badge>
+					<Badge variant="info">Info</Badge>
+					<Badge variant="success">Success</Badge>
+					<Badge variant="warning">Warning</Badge>
+					<Badge variant="error">Error</Badge>
+					<Badge variant="outline">Outline</Badge>
+				</div>
+				<div style={Row}>
+					<Badge variant="primary" size="sm">Small</Badge>
+					<Badge variant="primary" size="md">Medium</Badge>
+					<Badge variant="primary" size="lg">Large</Badge>
+				</div>
+			</Card>
+
+			<Card title="Alerts" subtitle="Accessible status and feedback banners">
+				<div style={Col}>
+					<Alert kind="info" title="Info">Built entirely with typed Go styles.</Alert>
+					<Alert kind="success" title="Success">Zero warnings from govex check.</Alert>
+					<Alert kind="warning" title="Warning">Toggle dark mode to preview theme adaptation.</Alert>
+					<Alert kind="error" title="Error">Something went wrong — please try again.</Alert>
+				</div>
+			</Card>
 		</main>
 	)
 }

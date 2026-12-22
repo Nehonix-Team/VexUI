@@ -55,7 +55,7 @@ For background on how GoVex extensions are structured and tested, see the offici
 4. **Or test as a consumer app** by pointing an alias in a GoVex app's `_mod.gox` to your local checkout:
    ```text
    map {
-       vexui -> "../VexUI/"
+       vexui -> local "../VexUI/"
    }
    ```
    Then run with `--allow-local-ext`:

@@ -1,0 +1,37 @@
+mod data
+
+import (
+	"github.com/Nehonix-Team/VexUI/theme"
+	"govex/runtime"
+)
+
+/**
+ * Alert renders an accessible status or feedback banner styled 100% with govex/styles.
+ *
+ * Props:
+ *   - kind: "info" (default), "success", "warning", "error"
+ *   - title: optional bold heading line
+ *   - children: alert message content
+ */
+export component Alert(
+	kind string = "info",
+	title string = "",
+	children runtime.Children = nil,
+) {
+	derived alertStyle = theme.AlertStyle(kind)
+	derived ariaRole = func() string {
+		if kind == "error" || kind == "warning" {
+			return "alert"
+		}
+		return "status"
+	}()
+
+	return (
+		<div role={ariaRole} style={alertStyle}>
+			@go(if title != "" {
+				<strong style={theme.AlertTitleStyle()}>{title}</strong>
+			})
+			<div>{children}</div>
+		</div>
+	)
+}
