@@ -10,7 +10,7 @@ import (
 )
 
 export component ToastDoc(nav *router.Nav) {
-	nav.SetTitle("Toast")
+	theme.ApplyComponentSEO(nav, "Toast", "Non-blocking stackable Toast and Toaster notification system for GoVex powered by per-session flows, pause-on-hover timers, and polite aria-live announcements.")
 
 	// Bind the per-session toast flow exposed by "vexui/toast".
 	flow toasts = toast.Store

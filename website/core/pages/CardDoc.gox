@@ -8,7 +8,7 @@ import (
 )
 
 export component CardDoc(nav *router.Nav) {
-	nav.SetTitle("Card")
+	theme.ApplyComponentSEO(nav, "Card", "Flexible surface Card and animated IntegrationCard containers for GoVex with glass, interactive, and Houdini @property glow border variants.")
 
 	props := []theme.PropDoc{
 		theme.Prop("title", "string", `""`, "Optional card heading"),

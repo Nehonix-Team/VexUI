@@ -8,7 +8,7 @@ import (
 )
 
 export component AlertDoc(nav *router.Nav) {
-	nav.SetTitle("Alert")
+	theme.ApplyComponentSEO(nav, "Alert", "Accessible status and feedback Alert banner for GoVex with info, success, warning, and error variants, semantic ARIA roles, and Dark mode support.")
 
 	props := []theme.PropDoc{
 		theme.Prop("kind", "string", `"info"`, "info, success, warning, error"),

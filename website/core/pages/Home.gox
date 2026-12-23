@@ -8,7 +8,7 @@ import (
 
 // Home composes the landing page from the section modules in core/sections/home/.
 export component Home(nav *router.Nav) {
-	nav.SetTitle("Pure-Go UI components for GoVex")
+	theme.ApplyHomeSEO(nav)
 
     return (
         <div>

@@ -8,7 +8,7 @@ import (
 )
 
 export component Components(nav *router.Nav) {
-	nav.SetTitle("Components")
+	theme.ApplyPageSEO(nav, "All UI Components", "Browse all pure-Go VexUI components for GoVex: buttons, badges, alerts, cards, inputs, searchable comboboxes, calendars, dialogs, drawers, and toast notifications.")
 
     return (
         <div style={theme.Site.Container}>

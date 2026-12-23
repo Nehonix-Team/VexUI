@@ -2,17 +2,45 @@ mod __app__
 
 from "layouts" use { Main, DocsLayout }
 from "pages" use { Home, Docs, Components, ButtonDoc, BadgeDoc, AlertDoc, CardDoc, InputDoc, CheckboxDoc, NotFound }
-from "pages" use {SelectDoc, ModalDoc, CalendarDoc, ToastDoc}
+from "pages" use { SelectDoc, ModalDoc, CalendarDoc, ToastDoc }
 
 app {
     lang = "en"
-    title = "VexUI — Pure-Go UI components for GoVex"
+    title = "VexUI — Pure-Go UI Components for GoVex"
     titleTemplate = "%s | VexUI"
     src = "./core"
     static = "./public"
     transitions = "fade"
-}
 
+    head (
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+        <link rel="apple-touch-icon" href="/logo.png" />
+        <link rel="manifest" href="/site.webmanifest" />
+        <link rel="alternate" type="text/plain" title="VexUI LLM Documentation" href="/llms.txt" />
+        <meta name="description" content="Open-source pure-Go UI component library for GoVex built 100% with typed govex/styles — accessible buttons, inputs, searchable comboboxes, calendars, dialogs, toasts, Light/Dark mode, and zero Node.js tooling." />
+        <meta name="keywords" content="VexUI, GoVex, Go UI library, golang web components, govex/styles, pure Go frontend, SSR WebSocket UI, accessible Go components" />
+        <meta name="author" content="Nehonix-Team" />
+        <meta name="application-name" content="VexUI" />
+        <meta name="generator" content="GoVex" />
+        <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+        <meta name="color-scheme" content="light dark" />
+        <meta name="theme-color" content="#2563eb" />
+        <meta property="og:site_name" content="VexUI" />
+        <meta property="og:locale" content="en_US" />
+        <meta property="og:type" content="website" />
+        <meta property="og:title" content="VexUI — Pure-Go UI Components for GoVex" />
+        <meta property="og:description" content="Accessible, daisyUI-inspired UI components built 100% in Go with typed govex/styles. Light/Dark mode, 5 color presets, and zero Node.js tooling." />
+        <meta property="og:image" content="https://vexui.dev/hero.jpg" />
+        <meta property="og:image:width" content="1344" />
+        <meta property="og:image:height" content="756" />
+        <meta property="og:image:alt" content="VexUI — Pure-Go UI components for GoVex" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content="VexUI — Pure-Go UI Components for GoVex" />
+        <meta name="twitter:description" content="Accessible, pure-Go UI components for GoVex built 100% with typed govex/styles and zero Node.js." />
+        <meta name="twitter:image" content="https://vexui.dev/hero.jpg" />
+        <meta name="twitter:image:alt" content="VexUI — Pure-Go UI components for GoVex" />
+    )
+}
 
 routes {
     layout Main

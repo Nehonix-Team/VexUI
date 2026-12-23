@@ -9,7 +9,7 @@ import (
 )
 
 export component SelectDoc(nav *router.Nav) {
-	nav.SetTitle("Select")
+	theme.ApplyComponentSEO(nav, "Select & Combobox", "Modern native CSS base-select picker, SearchableSelect combobox, and tag-based MultiSelect dropdown components for GoVex with keyboard navigation.")
 
 	props := []theme.PropDoc{
 		theme.Prop("label", "string", `""`, "Visible label above the field"),

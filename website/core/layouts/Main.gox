@@ -33,7 +33,7 @@ export component Main() {
                 <div style={theme.Site.NavInner}>
                     <div style={theme.Site.NavLinks}>
                         <router.Link to="/" style={theme.Site.Brand} exact>
-                            <img src="/logo.png" alt="VexUI" style={theme.Site.BrandLogo} />
+                            <img src="/logo.png" alt="VexUI" width="48" height="32" fetchpriority="high" style={theme.Site.BrandLogo} />
                         </router.Link>
                         <span style={theme.Site.VersionPill}>v0.1</span>
                     </div>

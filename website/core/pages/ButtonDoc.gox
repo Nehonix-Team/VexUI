@@ -8,7 +8,7 @@ import (
 )
 
 export component ButtonDoc(nav *router.Nav) {
-	nav.SetTitle("Button")
+	theme.ApplyComponentSEO(nav, "Button", "Accessible pure-Go Button component for GoVex with 9 variants (primary, outline, ghost, danger, gradient, shimmer, Houdini glow), 3 sizes, and loading spinner state.")
 
 	props := []theme.PropDoc{
 		theme.Prop("variant", "string", `"primary"`, "primary, secondary, accent, outline, ghost, danger, gradient, shimmer, glow"),

@@ -10,7 +10,7 @@ import (
 )
 
 export component ModalDoc(nav *router.Nav) {
-	nav.SetTitle("Modal & Dialogs")
+	theme.ApplyComponentSEO(nav, "Modal & Dialogs", "Accessible pure-Go Modal, semantic ConfirmDialog alert, PromptDialog form modal, and right/left/bottom DrawerModal slide-over sheets for GoVex.")
 
 	flow toasts = toast.Store
 

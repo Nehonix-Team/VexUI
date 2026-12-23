@@ -1,0 +1,48 @@
+# VexUI — Pure-Go UI Components for GoVex
+
+> Open-source UI component library for GoVex (`.gox`), built 100% with typed `govex/styles` — zero CSS files, zero Node.js tooling, Light/Dark mode (`body.dark`), 5 color presets, and import-level tree-shaking.
+
+Repository: https://github.com/Nehonix-Team/VexUI
+
+## Installation
+
+```sh
+govex add github.com/Nehonix-Team/VexUI
+```
+
+## Importing Components & Pure-Go Helpers
+
+- Import `.gox` components via `from "vexui" use { ... }`
+- Import pure-Go flows/types via `import "vexui/<subpkg>"` (rewritten automatically by GoVex via `pkg.go_import`)
+
+```go
+mod pages
+
+from "vexui" use { Button, Card, SearchableSelect, ConfirmDialog, Toaster }
+import (
+    formstyles "vexui/theme/forms"
+    "vexui/toast"
+)
+
+export component Demo() {
+    flow toasts = toast.Store
+    return (
+        <Card title="VexUI">
+            <Button onClick={() => toasts.Actions.Success("Saved", "Changes applied.")}>
+                Notify
+            </Button>
+            <Toaster />
+        </Card>
+    )
+}
+```
+
+## Exported Components (`entry.gox`)
+
+- Actions: `Button`
+- Data Display: `Badge`, `Alert`, `Card`, `IntegrationCard`
+- Inputs & Forms: `Input`, `PasswordInput`, `OTPInput`, `AuroraInput`, `ClearableSearch`, `StepperInput`, `TagInput`, `CounterTextarea`, `GlowSlider`, `Checkbox`
+- Select & Combobox: `Select`, `SearchableSelect`, `MultiSelect` (options via `formstyles.Opts(...)` or `[]formstyles.SelectOption`)
+- Calendars: `Calendar`, `RangeCalendar`, `DatePicker`, `WeekCalendar`, `EventCalendar`, `HeatmapCalendar`
+- Overlays & Dialogs: `Modal`, `ModalFooter`, `ConfirmDialog`, `PromptDialog`, `DrawerModal`, `DrawerFooter`
+- Feedback: `Toast`, `Toaster` (backed by `toast.Store` from `import "vexui/toast"`)

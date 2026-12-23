@@ -10,7 +10,7 @@ import (
 )
 
 export component CalendarDoc(nav *router.Nav) {
-	nav.SetTitle("Calendar")
+	theme.ApplyComponentSEO(nav, "Calendar & DatePicker", "Six pure-Go calendar components for GoVex: monthly Calendar with 1900+ birth-date jump, RangeCalendar, DatePicker popover, WeekCalendar, EventCalendar, and HeatmapCalendar.")
 
 	today := formstyles.TodayISO()
 	initY, initM := formstyles.ResolveInitialMonth(today)

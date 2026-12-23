@@ -9,7 +9,7 @@ import (
 )
 
 export component InputDoc(nav *router.Nav) {
-	nav.SetTitle("Input")
+	theme.ApplyComponentSEO(nav, "Input", "Accessible pure-Go text Input suite for GoVex: floating labels, prefix/suffix addons, PasswordInput meter, OTPInput, TagInput, StepperInput, CounterTextarea, and searchable dropdowns.")
 
 	props := []theme.PropDoc{
 		theme.Prop("label", "string", `""`, `Visible label (floats inside for variant="floating")`),

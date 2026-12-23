@@ -8,7 +8,7 @@ import (
 )
 
 export component Docs(nav *router.Nav) {
-	nav.SetTitle("Docs")
+	theme.ApplyPageSEO(nav, "Getting Started & Installation", "Install VexUI via govex add, import tree-shaken UI components and pure-Go flows, and configure Light/Dark mode in GoVex applications.")
 
     return (
         <div style={theme.Site.Container}>

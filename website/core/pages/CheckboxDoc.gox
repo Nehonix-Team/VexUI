@@ -8,7 +8,7 @@ import (
 )
 
 export component CheckboxDoc(nav *router.Nav) {
-	nav.SetTitle("Checkbox")
+	theme.ApplyComponentSEO(nav, "Checkbox", "Accessible Checkbox and toggle Switch component for GoVex with 9 visual kinds (box, switch, ring, row, card), 6 semantic variants, and reduced-motion support.")
 
 	props := []theme.PropDoc{
 		theme.Prop("kind", "string", `"box"`, "box, outline, circle, ring, rounded, switch, switch-labeled, row, card"),
