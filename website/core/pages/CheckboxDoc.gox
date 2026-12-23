@@ -1,14 +1,26 @@
 mod pages
 
 from "vexui" use { Checkbox }
-from "ui" use { ComponentExample }
+from "ui" use { ComponentExample, PropsTable }
 import (
 	"govex/router"
 	"website/core/theme"
 )
 
 export component CheckboxDoc(nav *router.Nav) {
-	nav.SetTitle("Checkbox")
+	theme.ApplyComponentSEO(nav, "Checkbox", "Accessible Checkbox and toggle Switch component for GoVex with 9 visual kinds (box, switch, ring, row, card), 6 semantic variants, and reduced-motion support.")
+
+	props := []theme.PropDoc{
+		theme.Prop("kind", "string", `"box"`, "box, outline, circle, ring, rounded, switch, switch-labeled, row, card"),
+		theme.Prop("badge", "string", `""`, `Optional pill badge displayed inside kind="card"`),
+		theme.Prop("label", "string", `""`, "Visible label text beside the control"),
+		theme.Prop("hint", "string", `""`, "Optional helper text below the label"),
+		theme.Prop("variant", "string", `"primary"`, "primary, secondary, accent, success, warning, error"),
+		theme.Prop("size", "string", `"md"`, "sm, md, lg"),
+		theme.Prop("checked", "bool", "false", "Controlled checked state"),
+		theme.Prop("disabled", "bool", "false", "Disables interaction"),
+		theme.Prop("onChange", "func(string)", "nil", "Optional change handler"),
+	}
 
 	state accepted = true
 	state planPro = true
@@ -31,97 +43,30 @@ export component CheckboxDoc(nav *router.Nav) {
 	toggleBars := func(_ string) { catBars = !catBars }
 	toggleNightlife := func(_ string) { catNightlife = !catNightlife }
 
-	return (
-		<div style={theme.Site.Container}>
-			<div style={theme.Site.DocLayout}>
-				<div style={theme.Site.Breadcrumb}>
-					<router.Link to="/components" style={theme.Site.CrumbLink}>Components</router.Link>
-					<span>/</span>
-					<span>Checkbox</span>
-				</div>
+    return (
+        <div style={theme.Site.Container}>
+            <div style={theme.Site.DocLayout}>
+                <div style={theme.Site.Breadcrumb}>
+                    <router.Link to="/components" style={theme.Site.CrumbLink}>Components</router.Link>
+                    <span>/</span>
+                    <span>Checkbox</span>
+                </div>
 
-				<header style={theme.Site.DocHeader}>
-					<h1 style={theme.Site.DocTitle}>Checkbox</h1>
-					<p style={theme.Site.DocLead}>
+                <header style={theme.Site.DocHeader}>
+                    <h1 style={theme.Site.DocTitle}>Checkbox</h1>
+                    <p style={theme.Site.DocLead}>
 						Custom animated checkboxes in 9 styles — flat box, classic outline, circular,
 						donut ring, well-rounded, switches (classic &amp; ON/OFF), list rows, and
 						selectable cards — built 100% with govex/styles.
-					</p>
-				</header>
+                    </p>
+                </header>
 
-				<div style={theme.Site.TableWrap}>
-					<table style={theme.Site.Table}>
-						<thead>
-							<tr>
-								<th style={theme.Site.Th}>Prop</th>
-								<th style={theme.Site.Th}>Type</th>
-								<th style={theme.Site.Th}>Default</th>
-								<th style={theme.Site.Th}>Description</th>
-							</tr>
-						</thead>
-						<tbody>
-							<tr>
-								<td style={theme.Site.Td}><code style={theme.Site.PropCode}>kind</code></td>
-								<td style={theme.Site.Td}>string</td>
-								<td style={theme.Site.Td}>&quot;box&quot;</td>
-								<td style={theme.Site.Td}>box, outline, circle, ring, rounded, switch, switch-labeled, row, card</td>
-							</tr>
-							<tr>
-								<td style={theme.Site.Td}><code style={theme.Site.PropCode}>badge</code></td>
-								<td style={theme.Site.Td}>string</td>
-								<td style={theme.Site.Td}>&quot;&quot;</td>
-								<td style={theme.Site.Td}>Optional pill badge displayed inside kind=&quot;card&quot;</td>
-							</tr>
-							<tr>
-								<td style={theme.Site.Td}><code style={theme.Site.PropCode}>label</code></td>
-								<td style={theme.Site.Td}>string</td>
-								<td style={theme.Site.Td}>&quot;&quot;</td>
-								<td style={theme.Site.Td}>Visible label text beside the control</td>
-							</tr>
-							<tr>
-								<td style={theme.Site.Td}><code style={theme.Site.PropCode}>hint</code></td>
-								<td style={theme.Site.Td}>string</td>
-								<td style={theme.Site.Td}>&quot;&quot;</td>
-								<td style={theme.Site.Td}>Optional helper text below the label</td>
-							</tr>
-							<tr>
-								<td style={theme.Site.Td}><code style={theme.Site.PropCode}>variant</code></td>
-								<td style={theme.Site.Td}>string</td>
-								<td style={theme.Site.Td}>&quot;primary&quot;</td>
-								<td style={theme.Site.Td}>primary, secondary, accent, success, warning, error</td>
-							</tr>
-							<tr>
-								<td style={theme.Site.Td}><code style={theme.Site.PropCode}>size</code></td>
-								<td style={theme.Site.Td}>string</td>
-								<td style={theme.Site.Td}>&quot;md&quot;</td>
-								<td style={theme.Site.Td}>sm, md, lg</td>
-							</tr>
-							<tr>
-								<td style={theme.Site.Td}><code style={theme.Site.PropCode}>checked</code></td>
-								<td style={theme.Site.Td}>bool</td>
-								<td style={theme.Site.Td}>false</td>
-								<td style={theme.Site.Td}>Controlled checked state</td>
-							</tr>
-							<tr>
-								<td style={theme.Site.Td}><code style={theme.Site.PropCode}>disabled</code></td>
-								<td style={theme.Site.Td}>bool</td>
-								<td style={theme.Site.Td}>false</td>
-								<td style={theme.Site.Td}>Disables interaction</td>
-							</tr>
-							<tr>
-								<td style={theme.Site.Td}><code style={theme.Site.PropCode}>onChange</code></td>
-								<td style={theme.Site.Td}>func(string)</td>
-								<td style={theme.Site.Td}>nil</td>
-								<td style={theme.Site.Td}>Optional change handler</td>
-							</tr>
-						</tbody>
-					</table>
-				</div>
+                <PropsTable caption="Checkbox props" props={props} />
 
-				<ComponentExample
-					title="Interactive checkbox"
-					column={true}
-					code={`from "vexui" use { Checkbox }
+                <ComponentExample
+                    title="Interactive checkbox"
+                    column={true}
+                    code={`from "vexui" use { Checkbox }
 
 state accepted = true
 toggle := func(_ string) { accepted = !accepted }
@@ -132,71 +77,71 @@ toggle := func(_ string) { accepted = !accepted }
     checked={accepted}
     onChange={toggle}
 />`}
-				>
-					<Checkbox
-						label="Accept terms and conditions"
-						hint="You can update your preferences at any time."
-						checked={accepted}
-						onChange={onToggle}
-					/>
-					<span style={theme.Site.HeroMeta}>Status: {statusText}</span>
-				</ComponentExample>
+                >
+                    <Checkbox
+                        label="Accept terms and conditions"
+                        hint="You can update your preferences at any time."
+                        checked={accepted}
+                        onChange={onToggle}
+                    />
+                    <span style={theme.Site.HeroMeta}>Status: {statusText}</span>
+                </ComponentExample>
 
-				<ComponentExample
-					title="Checkbox styles: outline, box, circle, ring & well-rounded"
-					desc="Five distinct tactile checkbox shapes with spring check-pop animations."
-					column={true}
-					code={`from "vexui" use { Checkbox }
+                <ComponentExample
+                    title="Checkbox styles: outline, box, circle, ring & well-rounded"
+                    desc="Five distinct tactile checkbox shapes with spring check-pop animations."
+                    column={true}
+                    code={`from "vexui" use { Checkbox }
 
 <Checkbox kind="outline" label="Classic outline" hint="With visibility in mind" checked={true} />
 <Checkbox kind="box" label="Flat style" hint="Most prominent filled square" checked={true} />
 <Checkbox kind="circle" label="Circular style" hint="Like a radio button with a checkmark" checked={true} />
 <Checkbox kind="ring" label="Donut ring" hint="Bold colored ring with crisp center" checked={true} />
 <Checkbox kind="rounded" label="Well-rounded" hint="Soft inner pill fill" checked={true} />`}
-				>
-					<Checkbox kind="outline" label="Classic outline" hint="With visibility in mind" checked={true} />
-					<Checkbox kind="box" label="Flat style" hint="Most prominent filled square" checked={true} />
-					<Checkbox kind="circle" label="Circular style" hint="Like a radio button with a checkmark" checked={true} />
-					<Checkbox kind="ring" label="Donut ring" hint="Bold colored ring with crisp center" checked={true} />
-					<Checkbox kind="rounded" label="Well-rounded" hint="Soft inner pill fill" checked={true} />
-				</ComponentExample>
+                >
+                    <Checkbox kind="outline" label="Classic outline" hint="With visibility in mind" checked={true} />
+                    <Checkbox kind="box" label="Flat style" hint="Most prominent filled square" checked={true} />
+                    <Checkbox kind="circle" label="Circular style" hint="Like a radio button with a checkmark" checked={true} />
+                    <Checkbox kind="ring" label="Donut ring" hint="Bold colored ring with crisp center" checked={true} />
+                    <Checkbox kind="rounded" label="Well-rounded" hint="Soft inner pill fill" checked={true} />
+                </ComponentExample>
 
-				<ComponentExample
-					title="Switches: classic & ON/OFF labeled"
-					desc="Sliding spring toggles with native role=switch accessibility."
-					code={`from "vexui" use { Checkbox }
+                <ComponentExample
+                    title="Switches: classic & ON/OFF labeled"
+                    desc="Sliding spring toggles with native role=switch accessibility."
+                    code={`from "vexui" use { Checkbox }
 
 <Checkbox kind="switch" label="Notifications" variant="primary" checked={true} />
 <Checkbox kind="switch" label="Auto-save" variant="accent" checked={true} />
 <Checkbox kind="switch-labeled" label="Power mode" variant="success" checked={true} />
 <Checkbox kind="switch-labeled" label="Maintenance" variant="warning" checked={false} />`}
-				>
-					<Checkbox kind="switch" label="Notifications" variant="primary" checked={true} />
-					<Checkbox kind="switch" label="Auto-save" variant="accent" checked={true} />
-					<Checkbox kind="switch-labeled" label="Power mode" variant="success" checked={true} />
-					<Checkbox kind="switch-labeled" label="Maintenance" variant="warning" checked={false} />
-				</ComponentExample>
+                >
+                    <Checkbox kind="switch" label="Notifications" variant="primary" checked={true} />
+                    <Checkbox kind="switch" label="Auto-save" variant="accent" checked={true} />
+                    <Checkbox kind="switch-labeled" label="Power mode" variant="success" checked={true} />
+                    <Checkbox kind="switch-labeled" label="Maintenance" variant="warning" checked={false} />
+                </ComponentExample>
 
-				<ComponentExample
-					title="Selectable list rows"
-					desc="Ideal for filter menus, categories, and todo lists — highlights the whole row when checked."
-					column={true}
-					code={`from "vexui" use { Checkbox }
+                <ComponentExample
+                    title="Selectable list rows"
+                    desc="Ideal for filter menus, categories, and todo lists — highlights the whole row when checked."
+                    column={true}
+                    code={`from "vexui" use { Checkbox }
 
 <Checkbox kind="row" label="Restaurants" checked={true} />
 <Checkbox kind="row" label="Bars" checked={false} />
 <Checkbox kind="row" label="Nightlife" checked={true} />`}
-				>
-					<Checkbox kind="row" label="Restaurants" checked={catFood} onChange={toggleFood} />
-					<Checkbox kind="row" label="Bars" checked={catBars} onChange={toggleBars} />
-					<Checkbox kind="row" label="Nightlife" checked={catNightlife} onChange={toggleNightlife} />
-				</ComponentExample>
+                >
+                    <Checkbox kind="row" label="Restaurants" checked={catFood} onChange={toggleFood} />
+                    <Checkbox kind="row" label="Bars" checked={catBars} onChange={toggleBars} />
+                    <Checkbox kind="row" label="Nightlife" checked={catNightlife} onChange={toggleNightlife} />
+                </ComponentExample>
 
-				<ComponentExample
-					title="Selectable cards"
-					desc="Turn any checkbox into a rich interactive card that glows and tints when checked."
-					column={true}
-					code={`from "vexui" use { Checkbox }
+                <ComponentExample
+                    title="Selectable cards"
+                    desc="Turn any checkbox into a rich interactive card that glows and tints when checked."
+                    column={true}
+                    code={`from "vexui" use { Checkbox }
 
 <Checkbox
     kind="card"
@@ -214,30 +159,30 @@ toggle := func(_ string) { accepted = !accepted }
     variant="accent"
     checked={false}
 />`}
-				>
-					<Checkbox
-						kind="card"
-						label="Priority Support"
-						badge="Popular"
-						hint="24/7 response channel and dedicated onboarding."
-						variant="primary"
-						checked={planPro}
-						onChange={togglePro}
-					/>
-					<Checkbox
-						kind="card"
-						label="Audit Logs"
-						badge="Security"
-						hint="Export immutable activity trails for compliance."
-						variant="accent"
-						checked={planAudit}
-						onChange={toggleAudit}
-					/>
-				</ComponentExample>
+                >
+                    <Checkbox
+                        kind="card"
+                        label="Priority Support"
+                        badge="Popular"
+                        hint="24/7 response channel and dedicated onboarding."
+                        variant="primary"
+                        checked={planPro}
+                        onChange={togglePro}
+                    />
+                    <Checkbox
+                        kind="card"
+                        label="Audit Logs"
+                        badge="Security"
+                        hint="Export immutable activity trails for compliance."
+                        variant="accent"
+                        checked={planAudit}
+                        onChange={toggleAudit}
+                    />
+                </ComponentExample>
 
-				<ComponentExample
-					title="Semantic colors"
-					code={`from "vexui" use { Checkbox }
+                <ComponentExample
+                    title="Semantic colors"
+                    code={`from "vexui" use { Checkbox }
 
 <Checkbox label="Primary" variant="primary" checked={true} />
 <Checkbox label="Secondary" variant="secondary" checked={true} />
@@ -245,32 +190,32 @@ toggle := func(_ string) { accepted = !accepted }
 <Checkbox label="Success" variant="success" checked={true} />
 <Checkbox label="Warning" variant="warning" checked={true} />
 <Checkbox label="Error" variant="error" checked={true} />`}
-				>
-					<Checkbox label="Primary" variant="primary" checked={true} />
-					<Checkbox label="Secondary" variant="secondary" checked={true} />
-					<Checkbox label="Accent" variant="accent" checked={true} />
-					<Checkbox label="Success" variant="success" checked={true} />
-					<Checkbox label="Warning" variant="warning" checked={true} />
-					<Checkbox label="Error" variant="error" checked={true} />
-				</ComponentExample>
+                >
+                    <Checkbox label="Primary" variant="primary" checked={true} />
+                    <Checkbox label="Secondary" variant="secondary" checked={true} />
+                    <Checkbox label="Accent" variant="accent" checked={true} />
+                    <Checkbox label="Success" variant="success" checked={true} />
+                    <Checkbox label="Warning" variant="warning" checked={true} />
+                    <Checkbox label="Error" variant="error" checked={true} />
+                </ComponentExample>
 
-				<ComponentExample
-					title="Sizes & disabled"
-					code={`from "vexui" use { Checkbox }
+                <ComponentExample
+                    title="Sizes & disabled"
+                    code={`from "vexui" use { Checkbox }
 
 <Checkbox label="Small" size="sm" checked={true} />
 <Checkbox label="Medium" size="md" checked={true} />
 <Checkbox label="Large" size="lg" checked={true} />
 <Checkbox kind="switch-labeled" label="Large ON/OFF" size="lg" variant="success" checked={true} />
 <Checkbox label="Disabled" checked={true} disabled={true} />`}
-				>
-					<Checkbox label="Small" size="sm" checked={true} />
-					<Checkbox label="Medium" size="md" checked={true} />
-					<Checkbox label="Large" size="lg" checked={true} />
-					<Checkbox kind="switch-labeled" label="Large ON/OFF" size="lg" variant="success" checked={true} />
-					<Checkbox label="Disabled" checked={true} disabled={true} />
-				</ComponentExample>
-			</div>
-		</div>
-	)
+                >
+                    <Checkbox label="Small" size="sm" checked={true} />
+                    <Checkbox label="Medium" size="md" checked={true} />
+                    <Checkbox label="Large" size="lg" checked={true} />
+                    <Checkbox kind="switch-labeled" label="Large ON/OFF" size="lg" variant="success" checked={true} />
+                    <Checkbox label="Disabled" checked={true} disabled={true} />
+                </ComponentExample>
+            </div>
+        </div>
+    )
 }

@@ -1,0 +1,144 @@
+mod home
+
+from "vexui" use { Calendar, DatePicker, HeatmapCalendar, WeekCalendar }
+from "icons" use { ArrowRight, CalendarDays, Check, Clock }
+import (
+	formstyles "vexui/theme/forms"
+	"govex/router"
+	"website/core/theme"
+)
+
+// CalendarsBand features VexUI's 6 pure-Go calendars with a hand-crafted vector schematic
+// (Light/Dark & theme-reactive) and a live interactive scheduling playground.
+export component CalendarsBand() {
+	today := formstyles.TodayISO()
+	markers := []string{
+		today,
+		formstyles.AddDaysISO(today, 2),
+		formstyles.AddDaysISO(today, 5),
+	}
+	counts := formstyles.SampleHeatmapCounts(today, 16)
+
+    return (
+        <div style={theme.Site.Container}>
+            <section style={theme.Site.Band} aria-labelledby="calendars-title">
+                <div style={theme.Site.SplitBand}>
+                    <div style={theme.Site.SplitText}>
+                        <span style={theme.Site.BandEyebrow}>
+                            <CalendarDays size={13} />
+                            <span>Calendars &amp; Scheduling</span>
+                        </span>
+                        <h2 id="calendars-title" style={theme.Site.BandTitle}>Six modern calendars, pure Go date math</h2>
+                        <p style={theme.Site.BandSub}>
+							Month grids, dual-month range ribbons, animated popover date pickers with
+							1900+ birth-date quick-jump, weekly booking slots, event agendas, and
+							theme-reactive activity heatmaps — zero JS date libraries.
+                        </p>
+                        <div style={theme.Site.HeroCTAs}>
+                            <router.Link to="/components/calendar" style={theme.Site.CTAPrimary}>
+                                <span>Explore all 6 calendars</span>
+                                <ArrowRight size={15} />
+                            </router.Link>
+                        </div>
+                    </div>
+
+                    <div style={theme.Site.CalArtCard} aria-hidden="true">
+                        <div style={theme.Site.CalArtGridOverlay}></div>
+                        <svg viewBox="0 0 460 280" fill="none" preserveAspectRatio="xMidYMid slice" style={theme.Site.CalArtSvgOverlay}>
+                            <path d="M 270 110 H 294" stroke="rgba(2, 132, 199, 0.35)" stroke-width="1.5" stroke-dasharray="3 4" />
+                            <path d="M 160 198 V 214" stroke="rgba(13, 148, 136, 0.35)" stroke-width="1.5" />
+                            <circle cx="294" cy="110" r="2.5" fill="#0284c7" fill-opacity="0.65" />
+                            <circle cx="160" cy="214" r="2.5" fill="#0d9488" fill-opacity="0.65" />
+                        </svg>
+
+                        <div style={theme.Site.CalArtInner}>
+                            <div style={theme.Site.CalArtTopRow}>
+                                <div style={theme.Site.CalArtMiniMonth}>
+                                    <div style={theme.Site.CalArtMiniHeader}>
+                                        <span>Range picker</span>
+                                        <span>1900+</span>
+                                    </div>
+                                    <div style={theme.Site.CalArtMiniMatrix}>
+                                        <span style={theme.HeroCalCell("normal")}>1</span>
+                                        <span style={theme.HeroCalCell("normal")}>2</span>
+                                        <span style={theme.HeroCalCell("start")}>3</span>
+                                        <span style={theme.HeroCalCell("range")}>4</span>
+                                        <span style={theme.HeroCalCell("range")}>5</span>
+                                        <span style={theme.HeroCalCell("range")}>6</span>
+                                        <span style={theme.HeroCalCell("end")}>7</span>
+                                        <span style={theme.HeroCalCell("normal")}>8</span>
+                                        <span style={theme.HeroCalCell("today")}>9</span>
+                                        <span style={theme.HeroCalCell("normal")}>10</span>
+                                        <span style={theme.HeroCalCell("normal")}>11</span>
+                                        <span style={theme.HeroCalCell("normal")}>12</span>
+                                        <span style={theme.HeroCalCell("normal")}>13</span>
+                                        <span style={theme.HeroCalCell("normal")}>14</span>
+                                    </div>
+                                </div>
+
+                                <div style={theme.Site.CalArtSlotCol}>
+                                    <span style={theme.Site.CalArtSlotTitle}>Time slots</span>
+                                    <span style={theme.CalArtSlotChip(false)}>
+                                        <span>09:00</span>
+                                        <Clock size={12} />
+                                    </span>
+                                    <span style={theme.CalArtSlotChip(true)}>
+                                        <span>10:30</span>
+                                        <Check size={12} />
+                                    </span>
+                                    <span style={theme.CalArtSlotChip(false)}>
+                                        <span>14:30</span>
+                                        <Clock size={12} />
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div style={theme.Site.CalArtHeatStrip}>
+                                <div style={theme.Site.CalArtHeatRow}>
+                                    <span style={theme.CalArtHeatDot(0)}></span>
+                                    <span style={theme.CalArtHeatDot(2)}></span>
+                                    <span style={theme.CalArtHeatDot(3)}></span>
+                                    <span style={theme.CalArtHeatDot(1)}></span>
+                                    <span style={theme.CalArtHeatDot(4)}></span>
+                                    <span style={theme.CalArtHeatDot(2)}></span>
+                                    <span style={theme.CalArtHeatDot(4)}></span>
+                                    <span style={theme.CalArtHeatDot(3)}></span>
+                                    <span style={theme.CalArtHeatDot(1)}></span>
+                                    <span style={theme.CalArtHeatDot(2)}></span>
+                                    <span style={theme.CalArtHeatDot(4)}></span>
+                                    <span style={theme.CalArtHeatDot(3)}></span>
+                                    <span style={theme.CalArtHeatDot(2)}></span>
+                                    <span style={theme.CalArtHeatDot(1)}></span>
+                                </div>
+                                <span style={theme.Site.CalArtHeatCaption}>UTC · 42-cell grid</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style={theme.Site.PlaygroundBox}>
+                    <div style={theme.Site.CalendarShowcaseGrid}>
+                        <div style={theme.Site.CalendarLeftCol}>
+                            <Calendar value={today} quickJump={true} markers={markers} />
+                            <DatePicker
+                                label="Date of birth (1900+)"
+                                maxDate={today}
+                                placeholder="Pick a birth date"
+                                hint="Jump directly to any year since 1900"
+                            />
+                        </div>
+                        <div style={theme.Site.CalendarRightCol}>
+                            <WeekCalendar value={today} selectedSlot="10:30" />
+                            <HeatmapCalendar
+                                title="Release activity"
+                                weeks={16}
+                                counts={counts}
+                                unit="commits"
+                            />
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    )
+}

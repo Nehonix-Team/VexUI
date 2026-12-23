@@ -1,6 +1,6 @@
 mod layouts
 
-from "vexui" use { Button }
+from "vexui" use { Button, Toaster }
 from "icons" use { BookOpen, ExternalLink, LayoutGrid, Moon, Sun }
 import (
 	"govex/router"
@@ -27,75 +27,76 @@ export component Main() {
 		ctx.ExecJS(`if ($t === "default" || !$t) { document.documentElement.removeAttribute("data-theme"); } else { document.documentElement.setAttribute("data-theme", $t); }`, map[string]any{"t": v})
 	}
 
-	return (
-		<div style={theme.Site.Shell}>
-			<header style={theme.Site.NavOuter}>
-				<div style={theme.Site.NavInner}>
-					<div style={theme.Site.NavLinks}>
-						<router.Link to="/" style={theme.Site.Brand} exact>
-							<img src="/logo.png" alt="VexUI" style={theme.Site.BrandLogo} />
-						</router.Link>
-						<span style={theme.Site.VersionPill}>v0.1</span>
-					</div>
+    return (
+        <div style={theme.Site.Shell}>
+            <header style={theme.Site.NavOuter}>
+                <div style={theme.Site.NavInner}>
+                    <div style={theme.Site.NavLinks}>
+                        <router.Link to="/" style={theme.Site.Brand} exact>
+                            <img src="/logo.png" alt="VexUI" width="48" height="32" fetchpriority="high" style={theme.Site.BrandLogo} />
+                        </router.Link>
+                        <span style={theme.Site.VersionPill}>v0.1</span>
+                    </div>
 
-					<nav aria-label="Primary" style={theme.Site.NavLinks}>
-						<router.Link to="/docs" style={theme.Site.NavLink} activeStyle={theme.Site.NavLinkActive}>
-							<BookOpen size={15} />
-							<span>Docs</span>
-						</router.Link>
-						<router.Link to="/components" style={theme.Site.NavLink} activeStyle={theme.Site.NavLinkActive}>
-							<LayoutGrid size={15} />
-							<span>Components</span>
-						</router.Link>
-					</nav>
+                    <nav aria-label="Primary" style={theme.Site.NavLinks}>
+                        <router.Link to="/docs" style={theme.Site.NavLink} activeStyle={theme.Site.NavLinkActive}>
+                            <BookOpen size={15} />
+                            <span>Docs</span>
+                        </router.Link>
+                        <router.Link to="/components" style={theme.Site.NavLink} activeStyle={theme.Site.NavLinkActive}>
+                            <LayoutGrid size={15} />
+                            <span>Components</span>
+                        </router.Link>
+                    </nav>
 
-					<div style={theme.Site.NavActions}>
-						<select
-							aria-label="Color theme"
-							style={theme.Site.ThemeSelect}
-							onChange={(v) => onPaletteChange(v)}
-						>
-							<option value="default" selected={palette == "default"}>Default</option>
-							<option value="ocean" selected={palette == "ocean"}>Ocean</option>
-							<option value="sunset" selected={palette == "sunset"}>Sunset</option>
-							<option value="emerald" selected={palette == "emerald"}>Emerald</option>
-							<option value="cyberpunk" selected={palette == "cyberpunk"}>Cyberpunk</option>
-						</select>
-						<Button
-							variant="outline"
-							size="sm"
-							onClick={toggleTheme}
-						>
-							@go(if isDark {
-								<Sun size={14} />
+                    <div style={theme.Site.NavActions}>
+                        <select
+                            aria-label="Color theme"
+                            style={theme.Site.ThemeSelect}
+                            onChange={(v) => onPaletteChange(v)}
+                        >
+                            <option value="default" selected={palette == "default"}>Default</option>
+                            <option value="ocean" selected={palette == "ocean"}>Ocean</option>
+                            <option value="sunset" selected={palette == "sunset"}>Sunset</option>
+                            <option value="emerald" selected={palette == "emerald"}>Emerald</option>
+                            <option value="cyberpunk" selected={palette == "cyberpunk"}>Cyberpunk</option>
+                        </select>
+                        <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={toggleTheme}
+                        >
+                            @go(if isDark {
+                                    <Sun size={14} />
 							} else {
-								<Moon size={14} />
+                                    <Moon size={14} />
 							})
-							<span>{themeLabel}</span>
-						</Button>
-						<a
-							href="https://github.com/Nehonix-Team/VexUI"
-							target="_blank"
-							rel="noreferrer"
-							style={theme.Site.IconBtn}
-						>
-							<span>GitHub</span>
-							<ExternalLink size={13} />
-						</a>
-					</div>
-				</div>
-			</header>
+                            <span>{themeLabel}</span>
+                        </Button>
+                        <a
+                            href="https://github.com/Nehonix-Team/VexUI"
+                            target="_blank"
+                            rel="noreferrer"
+                            style={theme.Site.IconBtn}
+                        >
+                            <span>GitHub</span>
+                            <ExternalLink size={13} />
+                        </a>
+                    </div>
+                </div>
+            </header>
 
-			<main style={theme.Site.Main}>
-				<router.Outlet />
-			</main>
+            <main style={theme.Site.Main}>
+                <router.Outlet />
+            </main>
 
-			<footer style={theme.Site.Footer}>
-				<div style={theme.Site.FooterInner}>
-					<span>VexUI — 100% govex/styles UI components for GoVex.</span>
-					<span>MIT License · Nehonix-Team</span>
-				</div>
-			</footer>
-		</div>
-	)
+            <footer data-site-footer="true" style={theme.Site.Footer}>
+                <div style={theme.Site.FooterInner}>
+                    <span>VexUI — 100% govex/styles UI components for GoVex.</span>
+                    <span>MIT License · Nehonix-Team</span>
+                </div>
+            </footer>
+            <Toaster />
+        </div>
+    )
 }

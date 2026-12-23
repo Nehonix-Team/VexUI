@@ -2,6 +2,10 @@ mod entry
 
 // Public API of VexUI (import-level tree-shaking).
 from "actions" export { Button }
-from "data" export { Badge, Alert, Card }
+from "data" export { Badge, Alert, Card, IntegrationCard }
 from "checkbox" export { Checkbox }
 from "input" export { Input, PasswordInput, OTPInput, AuroraInput, ClearableSearch, StepperInput, TagInput, CounterTextarea, GlowSlider }
+from "selectbox" export { Select, SearchableSelect, MultiSelect }
+from "calendar" export { Calendar, RangeCalendar, DatePicker, WeekCalendar, EventCalendar, HeatmapCalendar }
+from "overlay" export { Modal, ModalFooter, ConfirmDialog, PromptDialog, DrawerModal, DrawerFooter }
+from "feedback" export { Toast, Toaster }

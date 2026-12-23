@@ -1,0 +1,116 @@
+mod overlay
+
+import (
+	"vexui/theme"
+	"govex/runtime"
+)
+
+/**
+ * DrawerModal renders an accessible slide-over dialog panel anchored to the right,
+ * left, or bottom edge of the viewport, with backdrop blur, Escape dismissal, and
+ * smooth enter/exit transitions.
+ */
+export component DrawerModal(
+	open bool = false,
+	side string = "right",
+	size string = "md",
+	title string = "",
+	description string = "",
+	blur bool = true,
+	closeOnBackdrop bool = true,
+	closable bool = true,
+	onClose func() = nil,
+	children runtime.Children = nil,
+) {
+	derived rootStyle = theme.DrawerRootStyle(side)
+	derived backdropStyle = theme.ModalBackdropStyle(blur)
+	derived panelStyle = theme.DrawerPanelStyle(side, size)
+
+	onBackdrop := func() {
+		if closeOnBackdrop && onClose != nil {
+			onClose()
+		}
+	}
+	onCloseClick := func() {
+		if onClose != nil {
+			onClose()
+		}
+	}
+
+	derived drawerFx = func() bool {
+		if open {
+			ctx.ClientEffectKey("vx-drawer-open", `
+				const closeBtn = () => { const l = document.querySelectorAll("[data-vx-drawer-esc]"); return l[l.length - 1]; };
+				const onKey = (e) => { if (e.key === "Escape") { const b = closeBtn(); if (b) { e.stopPropagation(); b.click(); } } };
+				window.addEventListener("keydown", onKey);
+				const panel = document.querySelector("[data-vx-drawer-panel='1']");
+				if (panel) panel.focus({ preventScroll: true });
+				return () => window.removeEventListener("keydown", onKey);
+			`)
+		}
+		return open
+	}()
+
+    return (
+        <div>
+            @go(if open {
+                    <div style={rootStyle}>
+                        <button
+                            type="button"
+                            tabIndex={-1}
+                            aria-label="Close drawer"
+                            style={backdropStyle}
+                            onClick={onBackdrop}
+                        ></button>
+                        <button
+                            type="button"
+                            tabIndex={-1}
+                            aria-hidden="true"
+                            data-vx-drawer-esc="1"
+                            style={theme.ModalHiddenStyle()}
+                            onClick={onCloseClick}
+                        ></button>
+
+                        <div
+                            role="dialog"
+                            aria-modal="true"
+                            aria-label={title}
+                            tabIndex={-1}
+                            data-vx-drawer-panel="1"
+                            style={panelStyle}
+                        >
+                            @go(if side == "bottom" {
+                                    <div aria-hidden="true" style={theme.DrawerHandleBarStyle()}></div>
+						})
+                            @go(if title != "" || closable {
+                                    <header style={theme.DrawerHeaderStyle()}>
+                                        <div>
+                                            @go(if title != "" {
+                                                    <h2 style={theme.ModalTitleStyle()}>{title}</h2>
+									})
+                                            @go(if description != "" {
+                                                    <p style={theme.ModalDescriptionStyle()}>{description}</p>
+									})
+                                        </div>
+                                        @go(if closable {
+                                                <button type="button" aria-label="Close" style={theme.ModalCloseStyle()} onClick={onCloseClick}>×</button>
+								})
+                                    </header>
+						})
+                            <div style={theme.DrawerBodyStyle()}>{children}</div>
+                        </div>
+                    </div>
+			})
+        </div>
+    )
+}
+
+/**
+ * DrawerFooter holds sticky right-aligned action buttons inside a DrawerModal.
+ * Place it directly inside <DrawerModal> when you want a grounded footer bar.
+ */
+export component DrawerFooter(children runtime.Children = nil) {
+    return (
+        <footer style={theme.DrawerFooterStyle()}>{children}</footer>
+    )
+}

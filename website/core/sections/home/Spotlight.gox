@@ -1,0 +1,32 @@
+mod home
+
+from "vexui" use { IntegrationCard }
+from "icons" use { Sparkles }
+import "website/core/theme"
+
+// Spotlight presents the signature IntegrationCard component once, with a short introduction.
+export component Spotlight() {
+    return (
+        <section style={theme.Site.BandAlt} aria-labelledby="spotlight-title">
+            <div style={theme.Site.Container}>
+                <header style={theme.Site.SpotlightHeader}>
+                    <span style={theme.Site.BandEyebrow}>
+                        <Sparkles size={13} />
+                        <span>Signature component</span>
+                    </span>
+                    <h2 id="spotlight-title" style={theme.Site.BandTitle}>Show integrations as a living circuit</h2>
+                    <p style={theme.Site.BandSub}>
+						Hover a tool, tab through them, or click a dimmed one to connect it.
+                    </p>
+                </header>
+
+                <div style={theme.Site.SpotlightStage}>
+                    <div style={theme.Site.SpotlightGlow} aria-hidden="true"></div>
+                    <div style={theme.Site.SpotlightCardSlot}>
+                        <IntegrationCard headingLevel={3} browseHref="/components/card" />
+                    </div>
+                </div>
+            </div>
+        </section>
+    )
+}

@@ -1,0 +1,164 @@
+mod overlay
+
+from "actions" use { Button }
+from "input" use { Input }
+import (
+	"strings"
+
+	"vexui/theme"
+)
+
+/**
+ * PromptDialog renders an accessible modal dialog with an integrated labeled input field,
+ * Enter-to-submit form handling, inline required validation, and autofocus on open.
+ */
+export component PromptDialog(
+	open bool = false,
+	title string = "",
+	description string = "",
+	label string = "",
+	placeholder string = "",
+	initialValue string = "",
+	inputType string = "text",
+	confirmLabel string = "Continue",
+	cancelLabel string = "Cancel",
+	confirmVariant string = "primary",
+	hint string = "",
+	errorText string = "",
+	required bool = true,
+	loading bool = false,
+	closeOnBackdrop bool = true,
+	onSubmit func(string) = nil,
+	onCancel func() = nil,
+) {
+	state val = initialValue
+	state wasOpen = false
+	state localError = ""
+
+	derived syncAndFx = func() bool {
+		if open && !wasOpen {
+			val = initialValue
+			localError = ""
+			wasOpen = true
+		} else if !open && wasOpen {
+			wasOpen = false
+			localError = ""
+		}
+		if open {
+			ctx.ClientEffectKey("vx-prompt-open", `
+				const closeBtn = () => { const l = document.querySelectorAll("[data-vx-prompt-esc]"); return l[l.length - 1]; };
+				const onKey = (e) => { if (e.key === "Escape") { const b = closeBtn(); if (b) { e.stopPropagation(); b.click(); } } };
+				window.addEventListener("keydown", onKey);
+				const input = document.querySelector("[data-vx-prompt-panel='1'] input");
+				if (input) { input.focus({ preventScroll: true }); if (input.select) input.select(); }
+				return () => window.removeEventListener("keydown", onKey);
+			`)
+		}
+		return open
+	}()
+
+	derived shownError = func() string {
+		if errorText != "" {
+			return errorText
+		}
+		return localError
+	}()
+
+	handleCancel := func() {
+		localError = ""
+		if onCancel != nil {
+			onCancel()
+		}
+	}
+
+	handleBackdrop := func() {
+		if closeOnBackdrop {
+			handleCancel()
+		}
+	}
+
+	handleSubmit := func() {
+		if loading {
+			return
+		}
+		trimmed := strings.TrimSpace(val)
+		if required && trimmed == "" {
+			localError = "This field is required."
+			return
+		}
+		localError = ""
+		if onSubmit != nil {
+			onSubmit(trimmed)
+		}
+	}
+
+    return (
+        <div>
+            @go(if open {
+                    <div style={theme.ModalRootStyle()}>
+                        <button
+                            type="button"
+                            tabIndex={-1}
+                            aria-label="Close dialog"
+                            style={theme.ModalBackdropStyle(true)}
+                            onClick={handleBackdrop}
+                        ></button>
+                        <button
+                            type="button"
+                            tabIndex={-1}
+                            aria-hidden="true"
+                            data-vx-prompt-esc="1"
+                            style={theme.ModalHiddenStyle()}
+                            onClick={handleCancel}
+                        ></button>
+
+                        <div
+                            role="dialog"
+                            aria-modal="true"
+                            aria-label={title}
+                            tabIndex={-1}
+                            data-vx-prompt-panel="1"
+                            style={theme.ModalPanelStyle("sm")}
+                        >
+                            <header style={theme.ModalHeaderStyle()}>
+                                <div>
+                                    @go(if title != "" {
+                                            <h2 style={theme.ModalTitleStyle()}>{title}</h2>
+								})
+                                    @go(if description != "" {
+                                            <p style={theme.ModalDescriptionStyle()}>{description}</p>
+								})
+                                </div>
+                                <button type="button" aria-label="Close" style={theme.ModalCloseStyle()} onClick={handleCancel}>×</button>
+                            </header>
+
+                            <form style={theme.PromptFormStyle()} onSubmit={handleSubmit}>
+                                <div style={theme.PromptFormBodyStyle()}>
+                                    <Input
+                                        label={label}
+                                        inputType={inputType}
+                                        value={val}
+                                        placeholder={placeholder}
+                                        hint={hint}
+                                        errorText={shownError}
+                                        required={required}
+                                        onInput={(next string) => {
+										val = next
+										if localError != "" {
+											localError = ""
+										}
+									}}
+                                    />
+                                </div>
+
+                                <footer style={theme.ConfirmActionsStyle()}>
+                                    <Button variant="ghost" onClick={handleCancel}>{cancelLabel}</Button>
+                                    <Button variant={confirmVariant} btnType="submit" loading={loading}>{confirmLabel}</Button>
+                                </footer>
+                            </form>
+                        </div>
+                    </div>
+			})
+        </div>
+    )
+}

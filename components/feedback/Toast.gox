@@ -1,0 +1,88 @@
+mod feedback
+
+from "icons" use { Info, CircleCheck, TriangleExclamationPoint, CircleX, X }
+import "vexui/theme"
+
+/**
+ * Toast renders a standalone semantic notification card with icon, optional action
+ * button, dismiss button, and @starting-style / exit transitions.
+ *
+ * For stacked app-wide notifications with auto-dismiss, mount <Toaster /> once in
+ * your layout and trigger notifications through toast.Store (`import "vexui/toast"`).
+ */
+export component Toast(
+	kind string = "info",
+	title string = "",
+	description string = "",
+	actionLabel string = "",
+	closable bool = true,
+	onAction func() = nil,
+	onClose func() = nil,
+) {
+	derived cardStyle = theme.ToastCardStyle(kind)
+	derived iconStyle = theme.ToastIconWrapStyle(kind)
+	derived actionStyle = theme.ToastActionBtnStyle(kind)
+
+	derived roleAttr = func() string {
+		if kind == "error" {
+			return "alert"
+		}
+		return "status"
+	}()
+
+    return (
+        <div role={roleAttr} style={cardStyle}>
+            <div aria-hidden="true" style={iconStyle}>
+                @go(switch kind {
+				case "success":
+                        <CircleCheck size={16} />
+				case "warning":
+                        <TriangleExclamationPoint size={16} />
+				case "error":
+                        <CircleX size={16} />
+				default:
+                        <Info size={16} />
+				})
+            </div>
+
+            <div style={theme.ToastContentStyle()}>
+                @go(if title != "" {
+                        <div style={theme.ToastTitleStyle()}>{title}</div>
+				})
+                @go(if description != "" {
+                        <div style={theme.ToastDescriptionStyle()}>{description}</div>
+				})
+                @go(if actionLabel != "" {
+                        <div style={theme.ToastActionRowStyle()}>
+                            <button
+                                type="button"
+                                style={actionStyle}
+                                onClick={() => {
+								if onAction != nil {
+									onAction()
+								}
+							}}
+                            >
+                                {actionLabel}
+                            </button>
+                        </div>
+				})
+            </div>
+
+            @go(if closable {
+                    <button
+                        type="button"
+                        aria-label="Dismiss notification"
+                        style={theme.ToastCloseBtnStyle()}
+                        onClick={() => {
+						if onClose != nil {
+							onClose()
+						}
+					}}
+                    >
+                        <X size={14} />
+                    </button>
+			})
+        </div>
+    )
+}

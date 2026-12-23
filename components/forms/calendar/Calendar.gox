@@ -1,0 +1,183 @@
+mod calendar
+
+from "icons" use { ChevronLeft, ChevronRight }
+import (
+	"strconv"
+	formstyles "vexui/theme/forms"
+)
+
+/**
+ * Calendar renders a modern monthly date calendar styled 100% with govex/styles.
+ *
+ * Props:
+ *   - value: selected ISO date ("YYYY-MM-DD")
+ *   - minDate: optional minimum selectable ISO date
+ *   - maxDate: optional maximum selectable ISO date
+ *   - variant: "default", "elevated", "glass", "minimal"
+ *   - size: "sm", "md" (default)
+ *   - mondayFirst: starts weeks on Monday when true (default), Sunday when false
+ *   - quickJump: shows month/year <select> pickers in the header
+ *   - minYear: earliest selectable year in quickJump (defaults to 1900)
+ *   - maxYear: latest selectable year in quickJump (defaults to current year + 20)
+ *   - showToday: displays the footer with selected date and Today jump button
+ *   - markers: optional slice of ISO dates showing a dot indicator
+ *   - ariaLabel: accessible label for the calendar region
+ *   - onChange: optional callback invoked with the newly selected ISO date
+ */
+export component Calendar(
+	value string = "",
+	minDate string = "",
+	maxDate string = "",
+	variant string = "default",
+	size string = "md",
+	mondayFirst bool = true,
+	quickJump bool = false,
+	minYear int = 1900,
+	maxYear int = 0,
+	showToday bool = true,
+	markers []string = nil,
+	ariaLabel string = "Calendar",
+	onChange func(string) = nil,
+) {
+	initYear, initMonth := formstyles.ResolveInitialMonth(value)
+	state selected = value
+	state viewYear = initYear
+	state viewMonth = initMonth
+
+	derived title = formstyles.MonthTitle(viewYear, viewMonth)
+	derived headers = formstyles.WeekdayHeaders(mondayFirst)
+	derived days = formstyles.BuildMonthGrid(viewYear, viewMonth, mondayFirst, minDate, maxDate)
+	derived selectedLabel = func() string {
+		if selected == "" {
+			return "No date selected"
+		}
+		return formstyles.FormatHumanDate(selected)
+	}()
+	derived monthOpts = formstyles.MonthShortOptions()
+	derived yearOpts = formstyles.YearRangeOptions(minYear, maxYear, viewYear, minDate, maxDate)
+
+	prevMonth := func() {
+		viewYear, viewMonth = formstyles.StepMonth(viewYear, viewMonth, -1)
+	}
+	nextMonth := func() {
+		viewYear, viewMonth = formstyles.StepMonth(viewYear, viewMonth, 1)
+	}
+	onMonthSelect := func(v string) {
+		if m, err := strconv.Atoi(v); err == nil && m >= 1 && m <= 12 {
+			viewMonth = m
+		}
+	}
+	onYearSelect := func(v string) {
+		if y, err := strconv.Atoi(v); err == nil && y >= 1 && y <= 9999 {
+			viewYear = y
+		}
+	}
+	pickDate := func(iso string, disabled bool) {
+		if disabled {
+			return
+		}
+		selected = iso
+		if y, m := formstyles.ResolveInitialMonth(iso); y != viewYear || m != viewMonth {
+			viewYear, viewMonth = y, m
+		}
+		if onChange != nil {
+			onChange(iso)
+		}
+	}
+	goToday := func() {
+		today := formstyles.TodayISO()
+		viewYear, viewMonth = formstyles.ResolveInitialMonth(today)
+		selected = today
+		if onChange != nil {
+			onChange(today)
+		}
+	}
+
+    return (
+        <section aria-label={ariaLabel} style={formstyles.CalendarSurfaceStyle(variant, size)}>
+            <header style={formstyles.CalendarHeaderStyle()}>
+                @go(if quickJump {
+                        <div style={formstyles.CalendarQuickJumpRowStyle()}>
+                            <select
+                                aria-label="Month"
+                                style={formstyles.CalendarQuickSelectStyle()}
+                                onChange={(v) => onMonthSelect(v)}
+                            >
+                                @go(for _, mo := range monthOpts {
+                                        <option key={mo.Value} value={mo.Value} selected={mo.Value == strconv.Itoa(viewMonth)}>{mo.Label}</option>
+							})
+                            </select>
+                            <select
+                                aria-label="Year"
+                                style={formstyles.CalendarQuickSelectStyle()}
+                                onChange={(v) => onYearSelect(v)}
+                            >
+                                @go(for _, yo := range yearOpts {
+                                        <option key={yo.Value} value={yo.Value} selected={yo.Value == strconv.Itoa(viewYear)}>{yo.Label}</option>
+							})
+                            </select>
+                        </div>
+				} else {
+                        <h3 style={formstyles.CalendarTitleStyle(size)}>{title}</h3>
+				})
+                <div style={formstyles.CalendarNavGroupStyle()}>
+                    <button type="button" aria-label="Previous month" style={formstyles.CalendarNavBtnStyle()} onClick={prevMonth}>
+                        <ChevronLeft size={15} />
+                    </button>
+                    <button type="button" aria-label="Next month" style={formstyles.CalendarNavBtnStyle()} onClick={nextMonth}>
+                        <ChevronRight size={15} />
+                    </button>
+                </div>
+            </header>
+
+            <div>
+                <div style={formstyles.CalendarWeekdaysGridStyle()} aria-hidden="true">
+                    @go(for _, h := range headers {
+                            <span style={formstyles.CalendarWeekdayCellStyle(size)}>{h}</span>
+					})
+                </div>
+                <div role="grid" aria-label={title} style={formstyles.CalendarDaysGridStyle(false)}>
+                    @go(for _, d := range days {
+                            <button
+                                type="button"
+                                key={d.ISO}
+                                disabled={d.Disabled}
+                                aria-label={d.AriaLabel}
+                                aria-pressed={d.ISO == selected}
+                                aria-current={func() string {
+								if d.IsToday {
+									return "date"
+								}
+								return ""
+							}()}
+                                style={formstyles.CalendarDayBtnStyle(formstyles.CalendarDayVisual{
+								Size:     size,
+								InMonth:  d.InMonth,
+								IsToday:  d.IsToday,
+								Selected: d.ISO == selected,
+								Disabled: d.Disabled,
+							})}
+                                onClick={() => pickDate(d.ISO, d.Disabled)}
+                            >
+                                <span>{strconv.Itoa(d.Day)}</span>
+                                @go(if formstyles.HasMarker(markers, d.ISO) {
+                                        <span style={formstyles.CalendarDotsRowStyle()} aria-hidden="true">
+                                            <span style={formstyles.CalendarDotStyle("#2563eb", d.ISO == selected)}></span>
+                                        </span>
+							})
+                            </button>
+					})
+                </div>
+            </div>
+
+            @go(if showToday {
+                    <footer style={formstyles.CalendarFooterStyle()}>
+                        <span>{selectedLabel}</span>
+                        <button type="button" style={formstyles.CalendarTodayBtnStyle()} onClick={goToday}>
+						Today
+                        </button>
+                    </footer>
+			})
+        </section>
+    )
+}

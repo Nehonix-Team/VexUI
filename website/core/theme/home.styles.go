@@ -47,6 +47,7 @@ type HomeStyles struct {
 	ScrollProgress styles.Style
 	HeroBackdrop   styles.Style
 	HeroGrid       styles.Style
+	HeroDots       styles.Style
 	HeroLeft       styles.Style
 	InstallPill    styles.Style
 	HeroTitle      styles.Style
@@ -100,7 +101,7 @@ var defaultHomeStyles = HomeStyles{
 		Right:           "0",
 		Height:          "3px",
 		ZIndex:          "40",
-		Bg:              "linear-gradient(90deg, " + styles.Var("vx-primary", "#2563eb") + ", " + styles.Var("vx-secondary", "#7c3aed") + ", " + styles.Var("vx-accent", "#0d9488") + ")",
+		Bg:              "linear-gradient(90deg, " + styles.Var("vx-primary", "#2563eb") + ", #0284c7, " + styles.Var("vx-accent", "#0d9488") + ")",
 		TransformOrigin: "0% 50%",
 		Transform:       "scaleX(0)",
 		PointerEvents:   "none",
@@ -116,12 +117,31 @@ var defaultHomeStyles = HomeStyles{
 	HeroBackdrop: styles.Style{
 		Position: "relative",
 		Overflow: "hidden",
-		Bg:       "radial-gradient(ellipse 80% 55% at 75% 20%, rgba(99, 102, 241, 0.14), transparent 65%), radial-gradient(ellipse 60% 45% at 15% 10%, rgba(37, 99, 235, 0.10), transparent 60%)",
+		Bg:       "radial-gradient(ellipse 80% 55% at 75% 20%, rgba(2, 132, 199, 0.11), transparent 65%), radial-gradient(ellipse 60% 45% at 15% 10%, rgba(13, 148, 136, 0.08), transparent 60%)",
 		Dark: &styles.Style{
-			Bg: "radial-gradient(ellipse 80% 55% at 75% 20%, rgba(99, 102, 241, 0.22), transparent 65%), radial-gradient(ellipse 60% 45% at 15% 10%, rgba(14, 165, 233, 0.14), transparent 60%)",
+			Bg: "radial-gradient(ellipse 80% 55% at 75% 20%, rgba(14, 165, 233, 0.16), transparent 65%), radial-gradient(ellipse 60% 45% at 15% 10%, rgba(20, 184, 166, 0.10), transparent 60%)",
+		},
+	},
+	HeroDots: styles.Style{
+		Position:           "absolute",
+		Inset:              "0",
+		ZIndex:             "0",
+		PointerEvents:      "none",
+		Bg:                 "radial-gradient(circle, rgba(2, 132, 199, 0.20) 1.1px, transparent 1.1px)",
+		BackgroundSize:     "18px 18px",
+		BackgroundPosition: "center center",
+		MaskImage:          "radial-gradient(ellipse 90% 80% at 60% 40%, #000 30%, transparent 100%)",
+		WebkitMaskImage:    "radial-gradient(ellipse 90% 80% at 60% 40%, #000 30%, transparent 100%)",
+		Dark: &styles.Style{
+			Bg: "radial-gradient(circle, rgba(56, 189, 248, 0.16) 1.1px, transparent 1.1px)",
+		},
+		ForcedColors: &styles.Style{
+			Display: "none",
 		},
 	},
 	HeroGrid: styles.Style{
+		Position:      "relative",
+		ZIndex:        "1",
 		Display:       "grid",
 		GridCols:      "1fr",
 		Gap:           "48px",
@@ -175,7 +195,7 @@ var defaultHomeStyles = HomeStyles{
 		},
 	},
 	HeroTitleGrad: styles.Style{
-		Bg: "linear-gradient(120deg, " + styles.Var("vx-primary", "#2563eb") + ", " + styles.Var("vx-secondary", "#7c3aed") + ", " + styles.Var("vx-accent", "#0d9488") + ")",
+		Bg: "linear-gradient(115deg, " + styles.Var("vx-primary", "#2563eb") + " 0%, #0284c7 52%, " + styles.Var("vx-accent", "#0d9488") + " 100%)",
 		Extra: map[string]string{
 			"-webkit-background-clip": "text",
 			"background-clip":         "text",
@@ -299,16 +319,16 @@ var defaultHomeStyles = HomeStyles{
 		},
 	},
 	ShowcaseWrap: styles.Style{
-		Display:       "flex",
-		FlexDirection: "column",
-		Gap:           "16px",
-		Padding:       "24px",
-		Radius:        "22px",
-		Bg:            "rgba(248, 250, 252, 0.9)",
+		Display:        "flex",
+		FlexDirection:  "column",
+		Gap:            "16px",
+		Padding:        "24px",
+		Radius:         "22px",
+		Bg:             "rgba(248, 250, 252, 0.9)",
 		BackdropFilter: "blur(12px)",
-		Border:        "1px solid #e2e8f0",
-		Shadow:        "0 24px 60px rgba(15, 23, 42, 0.10)",
-		Keyframe:      &HeroFloatKeyframes,
+		Border:         "1px solid #e2e8f0",
+		Shadow:         "0 24px 60px rgba(15, 23, 42, 0.10)",
+		Keyframe:       &HeroFloatKeyframes,
 		Lg: &styles.Style{
 			Animation: "vx-hero-float 6.5s ease-in-out infinite",
 		},
@@ -551,25 +571,25 @@ var defaultHomeStyles = HomeStyles{
 	},
 	CTABanner: styles.Style{
 		Radius:        "24px",
-		Bg:            "linear-gradient(#ffffff, #ffffff) padding-box, conic-gradient(from var(--vx-home-angle), #2563eb, #7c3aed, #0d9488, #ec4899, #2563eb) border-box",
+		Bg:            "linear-gradient(#ffffff, #ffffff) padding-box, conic-gradient(from var(--vx-home-angle), #2563eb, #0284c7, #0d9488, #f59e0b, #2563eb) border-box",
 		Border:        "2px solid transparent",
-		Shadow:        "0 20px 56px rgba(37, 99, 235, 0.14)",
-		Animation:     "vx-home-angle-spin 5s linear infinite",
+		Shadow:        "0 20px 56px rgba(2, 132, 199, 0.12)",
+		Animation:     "vx-home-angle-spin 6s linear infinite",
 		Property:      &HomeAngleProperty,
 		Keyframe:      &HomeAngleSpinKeyframes,
 		ReducedMotion: styles.ReducedMotionNone(),
 		Dark: &styles.Style{
-			Bg:     "linear-gradient(#0f172a, #0f172a) padding-box, conic-gradient(from var(--vx-home-angle), #3b82f6, #8b5cf6, #14b8a6, #ec4899, #3b82f6) border-box",
+			Bg:     "linear-gradient(#0f172a, #0f172a) padding-box, conic-gradient(from var(--vx-home-angle), #3b82f6, #0ea5e9, #14b8a6, #f59e0b, #3b82f6) border-box",
 			Shadow: "0 20px 56px rgba(0, 0, 0, 0.45)",
 		},
 	},
 	CTABannerInner: styles.Style{
-		Padding:        "48px 32px",
-		Display:        "flex",
-		FlexDirection:  "column",
-		AlignItems:     "center",
-		TextAlign:      "center",
-		Gap:            "18px",
+		Padding:       "48px 32px",
+		Display:       "flex",
+		FlexDirection: "column",
+		AlignItems:    "center",
+		TextAlign:     "center",
+		Gap:           "18px",
 		Lg: &styles.Style{
 			Padding: "64px 48px",
 		},

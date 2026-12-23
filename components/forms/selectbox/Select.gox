@@ -1,0 +1,85 @@
+mod selectbox
+
+import formstyles "vexui/theme/forms"
+
+/**
+ * Select renders an accessible native <select> styled 100% with govex/styles.
+ *
+ * Props:
+ *   - label: visible label above the field
+ *   - options: typed options, build them with formstyles.Opts("a", "b") or []formstyles.SelectOption{{Value, Label, Disabled}}
+ *   - value: currently selected value (controlled)
+ *   - placeholder: optional disabled first entry shown while value is empty
+ *   - name: optional HTML name attribute
+ *   - variant: "bordered" (default), "filled", "ghost"
+ *   - size: "sm", "md" (default), "lg"
+ *   - status: "", "success", "warning", "error"
+ *   - hint: helper text shown below the field
+ *   - errorText: error message (forces status="error", sets aria-invalid)
+ *   - disabled: disables interaction
+ *   - required: marks the field as required
+ *   - ariaLabel: fallback accessible label when no visible label is provided
+ *   - onChange: change handler func(string) receiving the selected value
+ */
+export component Select(
+	label string = "",
+	options []formstyles.SelectOption = nil,
+	value string = "",
+	placeholder string = "",
+	name string = "",
+	variant string = "bordered",
+	size string = "md",
+	status string = "",
+	hint string = "",
+	errorText string = "",
+	disabled bool = false,
+	required bool = false,
+	ariaLabel string = "",
+	onChange func(string) = nil,
+) {
+	derived effectiveStatus = func() string {
+		if errorText != "" {
+			return "error"
+		}
+		return status
+	}()
+	derived ctrlStyle = formstyles.SelectControlStyle(variant, size, effectiveStatus, disabled)
+	derived effectiveAria = func() string {
+		if ariaLabel != "" {
+			return ariaLabel
+		}
+		if label != "" {
+			return label
+		}
+		return placeholder
+	}()
+
+	return (
+		<label style={formstyles.FieldWrapperStyle()}>
+			@go(if label != "" {
+				<span style={formstyles.LabelStyle()}>{label}</span>
+			})
+			<select
+				name={name}
+				disabled={disabled}
+				required={required}
+				aria-label={effectiveAria}
+				aria-invalid={effectiveStatus == "error"}
+				style={ctrlStyle}
+				onChange={onChange}
+			>
+				@go(if placeholder != "" {
+					<option value="" disabled={true} selected={value == ""}>{placeholder}</option>
+				})
+				@go(for _, o := range options {
+					<option key={o.Value} value={o.Value} disabled={o.Disabled} selected={o.Value == value}>{o.Label}</option>
+				})
+			</select>
+			@go(if errorText != "" {
+				<span role="alert" style={formstyles.ErrorStyle()}>{errorText}</span>
+			} else if hint != "" {
+				<span style={formstyles.HintStyle()}>{hint}</span>
+			})
+		</label>
+	)
+}

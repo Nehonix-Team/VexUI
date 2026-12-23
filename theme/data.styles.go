@@ -206,7 +206,6 @@ func AlertTitleStyle() styles.Style {
 func CardStyle(variant string, bordered, compact bool, shadow string) styles.Style {
 	t := Active
 	primary := styles.Var("vx-primary", t.Light.Primary)
-	secondary := styles.Var("vx-secondary", t.Light.Secondary)
 	accent := styles.Var("vx-accent", t.Light.Accent)
 
 	pad := t.Spacing.XL
@@ -260,14 +259,14 @@ func CardStyle(variant string, bordered, compact bool, shadow string) styles.Sty
 	switch variant {
 	case "glow":
 		return base.Merge(styles.Style{
-			Bg:        "linear-gradient(" + t.Light.Base100 + ", " + t.Light.Base100 + ") padding-box, conic-gradient(from var(--vx-angle), " + primary + ", " + secondary + ", " + accent + ", " + primary + ") border-box",
+			Bg:        "linear-gradient(" + t.Light.Base100 + ", " + t.Light.Base100 + ") padding-box, conic-gradient(from var(--vx-angle), " + primary + ", #0284c7, " + accent + ", " + primary + ") border-box",
 			Border:    "2px solid transparent",
 			Shadow:    "0 10px 30px rgba(37, 99, 235, 0.14)",
 			Animation: "vexui-angle-spin 4.5s linear infinite",
 			Property:  &AngleProperty,
 			Keyframe:  &AngleSpinKeyframes,
 			Dark: &styles.Style{
-				Bg:     "linear-gradient(" + t.Dark.Base200 + ", " + t.Dark.Base200 + ") padding-box, conic-gradient(from var(--vx-angle), " + primary + ", " + secondary + ", " + accent + ", " + primary + ") border-box",
+				Bg:     "linear-gradient(" + t.Dark.Base200 + ", " + t.Dark.Base200 + ") padding-box, conic-gradient(from var(--vx-angle), " + primary + ", #0ea5e9, " + accent + ", " + primary + ") border-box",
 				Border: "2px solid transparent",
 				Shadow: "0 10px 32px rgba(0, 0, 0, 0.35)",
 			},

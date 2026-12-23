@@ -1,0 +1,179 @@
+mod data
+
+from "icons" use { Calendar, Mail, MessageSquare, FileText, CreditCard, Folder, Plus }
+import (
+	"fmt"
+	"strconv"
+	"vexui/theme"
+)
+
+/**
+ * IntegrationCard renders an interactive Tandem feature card showing routed PCB-style
+ * SVG traces between tool tiles and a central product tile, with animated light packets,
+ * arrival pulse rings, hover/focus inspection, click-to-toggle connections, and full
+ * accessibility (ARIA states, live region, reduced-motion support).
+ *
+ * Props:
+ *   - title: card heading text
+ *   - description: supporting paragraph below the heading
+ *   - browseLabel: pill link text
+ *   - browseHref: pill link destination URL
+ *   - headingLevel: semantic heading level (2, 3, or 4; defaults to 2)
+ */
+export component IntegrationCard(
+	title string = "Connect the tools you already use.",
+	description string = "Tandem automatically syncs your schedules, messages, documents, and invoices so your whole team stays aligned without manual updates.",
+	browseLabel string = "Browse integrations",
+	browseHref string = "#integrations",
+	headingLevel int = 2,
+) {
+	tools := theme.DefaultTandemTools()
+	state cardID = theme.NextIntegrationCardID()
+	state connected = theme.DefaultTandemConnected()
+	state hovered = -1
+	state focused = -1
+	state announcement = ""
+
+	ctx.ClientEffectKey(cardID, theme.IntegrationCardScript(cardID))
+
+	derived connectedCount = theme.CountConnected(connected)
+	derived statusText = fmt.Sprintf("%d of %d connected", connectedCount, len(tools))
+	derived activeIdx = func() int {
+		if hovered >= 0 {
+			return hovered
+		}
+		return focused
+	}()
+	derived captionText = func() string {
+		if activeIdx < 0 || activeIdx >= len(tools) || activeIdx >= len(connected) {
+			return ""
+		}
+		if connected[activeIdx] {
+			return tools[activeIdx].ConnectedCaption
+		}
+		return tools[activeIdx].DisconnectedCaption
+	}()
+
+	toggleTool := func(idx int) {
+		if idx < 0 || idx >= len(tools) || idx >= len(connected) {
+			return
+		}
+		next := make([]bool, len(connected))
+		copy(next, connected)
+		next[idx] = !next[idx]
+		connected = next
+		n := theme.CountConnected(next)
+		tool := tools[idx]
+		if next[idx] {
+			announcement = fmt.Sprintf("%s %d of %d tools connected.", tool.ConnectedAnnounce, n, len(tools))
+		} else {
+			announcement = fmt.Sprintf("%s %d of %d tools connected.", tool.DisconnectedAnnounce, n, len(tools))
+		}
+	}
+
+    return (
+        <article
+            id={cardID}
+            data-integration-card="true"
+            data-active-idx={strconv.Itoa(activeIdx)}
+            style={theme.IntegrationCardStyle()}
+        >
+            <div data-tandem-stage="true" style={theme.IntegrationStageStyle()}>
+                <div style={theme.IntegrationDotGridStyle()} aria-hidden="true"></div>
+
+                <svg data-tandem-svg="true" data-gox-ignore style={theme.IntegrationSvgStyle()} aria-hidden="true">
+                    @go(for i := range tools {
+                            <path
+                                data-trace-idx={strconv.Itoa(i)}
+                                fill="none"
+                                stroke="#d7dbe3"
+                                stroke-width="1.6"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                stroke-dasharray={theme.InitialTraceDash(connected[i])}
+                            />
+					})
+                    <g data-tandem-packets="true"></g>
+                </svg>
+
+                <div style={theme.IntegrationHaloStyle()} aria-hidden="true"></div>
+                <div data-tandem-pulses="true" data-gox-ignore style={theme.IntegrationPulseLayerStyle()} aria-hidden="true"></div>
+
+                <div data-tandem-hub="true" data-gox-ignore style={theme.IntegrationProductTileStyle()} aria-hidden="true">
+                    <svg width="40" height="40" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+                        <circle cx="15" cy="20" r="8.5" stroke="#ffffff" stroke-width="2.6" />
+                        <circle cx="25" cy="20" r="8.5" stroke="#93c5fd" stroke-width="2.6" />
+                    </svg>
+                </div>
+
+                <div role="group" aria-label="Tools connected to Tandem" style={theme.IntegrationToolsRowStyle()}>
+                    @go(for i, tool := range tools {
+                            <button
+                                type="button"
+                                key={tool.ID}
+                                aria-label={tool.Name}
+                                aria-pressed={connected[i]}
+                                data-tool-idx={strconv.Itoa(i)}
+                                data-connected={strconv.FormatBool(connected[i])}
+                                data-color={tool.Color}
+                                data-bidi={strconv.FormatBool(tool.Bidi)}
+                                style={theme.IntegrationToolTileStyle(connected[i])}
+                                onPointerEnter={() => hovered = i}
+                                onPointerLeave={() => { if hovered == i { hovered = -1 } }}
+                                onFocus={() => focused = i}
+                                onBlur={() => { if focused == i { focused = -1 } }}
+                                onClick={() => toggleTool(i)}
+                            >
+                                @go(switch tool.Icon {
+								case "calendar":
+                                        <Calendar size={26} color={tool.Color} strokeWidth={2} />
+								case "mail":
+                                        <Mail size={26} color={tool.Color} strokeWidth={2} />
+								case "message":
+                                        <MessageSquare size={26} color={tool.Color} strokeWidth={2} />
+								case "docs":
+                                        <FileText size={26} color={tool.Color} strokeWidth={2} />
+								case "payments":
+                                        <CreditCard size={26} color={tool.Color} strokeWidth={2} />
+								default:
+                                        <Folder size={26} color={tool.Color} strokeWidth={2} />
+							})
+                                @go(if !connected[i] {
+                                        <span style={theme.IntegrationPlusBadgeStyle()} aria-hidden="true">
+                                            <Plus size={10} color="#ffffff" strokeWidth={3} />
+                                        </span>
+							})
+                            </button>
+					})
+                </div>
+
+                <div data-tandem-caption="true" style={theme.IntegrationCaptionStyle(captionText != "")} aria-hidden="true">{captionText}</div>
+            </div>
+
+            <div style={theme.IntegrationBodyStyle()}>
+                @go(switch headingLevel {
+					case 3:
+                        <h3 style={theme.IntegrationTitleStyle()}>{title}</h3>
+					case 4:
+                        <h4 style={theme.IntegrationTitleStyle()}>{title}</h4>
+					default:
+                        <h2 style={theme.IntegrationTitleStyle()}>{title}</h2>
+				})
+                <p style={theme.IntegrationDescStyle()}>{description}</p>
+                <div style={theme.IntegrationFooterStyle()}>
+                    <span style={theme.IntegrationStatusRowStyle()}>
+                        <span style={theme.IntegrationStatusDotStyle()} aria-hidden="true"></span>
+                        <span>{statusText}</span>
+                    </span>
+                    <a href={browseHref} style={theme.IntegrationPillLinkStyle()}>
+                        <span>{browseLabel}</span>
+                    </a>
+                </div>
+            </div>
+
+            <div role="status" aria-live="polite" aria-atomic="true" style={theme.IntegrationSrOnlyStyle()}>
+                {announcement}
+            </div>
+        </article>
+    )
+}

@@ -1,120 +1,80 @@
 mod pages
 
-from "vexui" use { Badge, Button, Card }
-from "ui" use { ComponentExample }
+from "vexui" use { Badge, Button, Card, IntegrationCard }
+from "ui" use { ComponentExample, PropsTable }
 import (
 	"govex/router"
 	"website/core/theme"
 )
 
 export component CardDoc(nav *router.Nav) {
-	nav.SetTitle("Card")
+	theme.ApplyComponentSEO(nav, "Card", "Flexible surface Card and animated IntegrationCard containers for GoVex with glass, interactive, and Houdini @property glow border variants.")
 
-	return (
-		<div style={theme.Site.Container}>
-			<div style={theme.Site.DocLayout}>
-				<div style={theme.Site.Breadcrumb}>
-					<router.Link to="/components" style={theme.Site.CrumbLink}>Components</router.Link>
-					<span>/</span>
-					<span>Card</span>
-				</div>
+	props := []theme.PropDoc{
+		theme.Prop("title", "string", `""`, "Optional card heading"),
+		theme.Prop("subtitle", "string", `""`, "Optional muted subheading"),
+		theme.Prop("variant", "string", `"default"`, "default, glow (@property conic border), glass, interactive"),
+		theme.Prop("bordered", "bool", "true", "Adds a 1px border adapted to Light/Dark mode"),
+		theme.Prop("compact", "bool", "false", "Reduces internal padding"),
+		theme.Prop("shadow", "string", `"sm"`, "none, sm, md, lg"),
+	}
 
-				<header style={theme.Site.DocHeader}>
-					<h1 style={theme.Site.DocTitle}>Card</h1>
-					<p style={theme.Site.DocLead}>
+    return (
+        <div style={theme.Site.Container}>
+            <div style={theme.Site.DocLayout}>
+                <div style={theme.Site.Breadcrumb}>
+                    <router.Link to="/components" style={theme.Site.CrumbLink}>Components</router.Link>
+                    <span>/</span>
+                    <span>Card</span>
+                </div>
+
+                <header style={theme.Site.DocHeader}>
+                    <h1 style={theme.Site.DocTitle}>Card</h1>
+                    <p style={theme.Site.DocLead}>
 						Cards are used to group and display related content in a clean container.
-					</p>
-				</header>
+                    </p>
+                </header>
 
-				<div style={theme.Site.TableWrap}>
-					<table style={theme.Site.Table}>
-						<thead>
-							<tr>
-								<th style={theme.Site.Th}>Prop</th>
-								<th style={theme.Site.Th}>Type</th>
-								<th style={theme.Site.Th}>Default</th>
-								<th style={theme.Site.Th}>Description</th>
-							</tr>
-						</thead>
-						<tbody>
-							<tr>
-								<td style={theme.Site.Td}><code style={theme.Site.PropCode}>title</code></td>
-								<td style={theme.Site.Td}>string</td>
-								<td style={theme.Site.Td}>&quot;&quot;</td>
-								<td style={theme.Site.Td}>Optional card heading</td>
-							</tr>
-							<tr>
-								<td style={theme.Site.Td}><code style={theme.Site.PropCode}>subtitle</code></td>
-								<td style={theme.Site.Td}>string</td>
-								<td style={theme.Site.Td}>&quot;&quot;</td>
-								<td style={theme.Site.Td}>Optional muted subheading</td>
-							</tr>
-							<tr>
-								<td style={theme.Site.Td}><code style={theme.Site.PropCode}>variant</code></td>
-								<td style={theme.Site.Td}>string</td>
-								<td style={theme.Site.Td}>&quot;default&quot;</td>
-								<td style={theme.Site.Td}>default, glow (@property conic border), glass, interactive</td>
-							</tr>
-							<tr>
-								<td style={theme.Site.Td}><code style={theme.Site.PropCode}>bordered</code></td>
-								<td style={theme.Site.Td}>bool</td>
-								<td style={theme.Site.Td}>true</td>
-								<td style={theme.Site.Td}>Adds a 1px border adapted to Light/Dark mode</td>
-							</tr>
-							<tr>
-								<td style={theme.Site.Td}><code style={theme.Site.PropCode}>compact</code></td>
-								<td style={theme.Site.Td}>bool</td>
-								<td style={theme.Site.Td}>false</td>
-								<td style={theme.Site.Td}>Reduces internal padding</td>
-							</tr>
-							<tr>
-								<td style={theme.Site.Td}><code style={theme.Site.PropCode}>shadow</code></td>
-								<td style={theme.Site.Td}>string</td>
-								<td style={theme.Site.Td}>&quot;sm&quot;</td>
-								<td style={theme.Site.Td}>none, sm, md, lg</td>
-							</tr>
-						</tbody>
-					</table>
-				</div>
+                <PropsTable caption="Card props" props={props} />
 
-				<ComponentExample
-					title="Default card"
-					code={`from "vexui" use { Card, Button }
+                <ComponentExample
+                    title="Default card"
+                    code={`from "vexui" use { Card, Button }
 
 <Card title="Default card" subtitle="Bordered with sm shadow">
     <p>Standard container for dashboards and forms.</p>
     <Button variant="primary" size="sm">Action</Button>
 </Card>`}
-				>
-					<Card title="Default card" subtitle="Bordered with sm shadow">
-						<p style={theme.Site.CardLinkDesc}>Standard container for dashboards and forms.</p>
-						<div style={theme.Site.Row}>
-							<Button variant="primary" size="sm">Action</Button>
-						</div>
-					</Card>
-				</ComponentExample>
+                >
+                    <Card title="Default card" subtitle="Bordered with sm shadow">
+                        <p style={theme.Site.CardLinkDesc}>Standard container for dashboards and forms.</p>
+                        <div style={theme.Site.Row}>
+                            <Button variant="primary" size="sm">Action</Button>
+                        </div>
+                    </Card>
+                </ComponentExample>
 
-				<ComponentExample
-					title="Compact & elevated"
-					code={`from "vexui" use { Card, Badge }
+                <ComponentExample
+                    title="Compact & elevated"
+                    code={`from "vexui" use { Card, Badge }
 
 <Card title="Compact & elevated" subtitle="compact=true, shadow=lg" compact={true} shadow="lg">
     <Badge variant="accent">compact</Badge>
     <Badge variant="outline">shadow-lg</Badge>
 </Card>`}
-				>
-					<Card title="Compact & elevated" subtitle="compact=true, shadow=lg" compact={true} shadow="lg">
-						<div style={theme.Site.Row}>
-							<Badge variant="accent">compact</Badge>
-							<Badge variant="outline">shadow-lg</Badge>
-						</div>
-					</Card>
-				</ComponentExample>
+                >
+                    <Card title="Compact & elevated" subtitle="compact=true, shadow=lg" compact={true} shadow="lg">
+                        <div style={theme.Site.Row}>
+                            <Badge variant="accent">compact</Badge>
+                            <Badge variant="outline">shadow-lg</Badge>
+                        </div>
+                    </Card>
+                </ComponentExample>
 
-				<ComponentExample
-					title="Modern variants: glow, glass & interactive"
-					desc="Rotating @property --vx-angle conic border, frosted glassmorphism, and hover lift — plus @starting-style entrance animations."
-					code={`from "vexui" use { Card, Badge, Button }
+                <ComponentExample
+                    title="Modern variants: glow, glass & interactive"
+                    desc="Rotating @property --vx-angle conic border, frosted glassmorphism, and hover lift — plus @starting-style entrance animations."
+                    code={`from "vexui" use { Card, Badge, Button }
 
 <Card variant="glow" title="Conic Glow Card" subtitle="Powered by CSS @property --vx-angle">
     <Badge variant="primary">Houdini @property</Badge>
@@ -126,25 +86,35 @@ export component CardDoc(nav *router.Nav) {
 <Card variant="interactive" title="Interactive Card" subtitle="Hover to lift & highlight">
     <Badge variant="secondary">hover lift</Badge>
 </Card>`}
-				>
-					<Card variant="glow" title="Conic Glow Card" subtitle="Powered by CSS @property --vx-angle" compact={true}>
-						<div style={theme.Site.Row}>
-							<Badge variant="primary" size="sm">Houdini @property</Badge>
-							<Button variant="shimmer" size="sm">Explore</Button>
-						</div>
-					</Card>
-					<Card variant="glass" title="Glassmorphism" subtitle="Backdrop blur + translucent surface" compact={true}>
-						<div style={theme.Site.Row}>
-							<Badge variant="accent" size="sm">blur(14px)</Badge>
-						</div>
-					</Card>
-					<Card variant="interactive" title="Interactive Card" subtitle="Hover to lift & highlight" compact={true}>
-						<div style={theme.Site.Row}>
-							<Badge variant="secondary" size="sm">hover lift</Badge>
-						</div>
-					</Card>
-				</ComponentExample>
-			</div>
-		</div>
-	)
+                >
+                    <Card variant="glow" title="Conic Glow Card" subtitle="Powered by CSS @property --vx-angle" compact={true}>
+                        <div style={theme.Site.Row}>
+                            <Badge variant="primary" size="sm">Houdini @property</Badge>
+                            <Button variant="shimmer" size="sm">Explore</Button>
+                        </div>
+                    </Card>
+                    <Card variant="glass" title="Glassmorphism" subtitle="Backdrop blur + translucent surface" compact={true}>
+                        <div style={theme.Site.Row}>
+                            <Badge variant="accent" size="sm">blur(14px)</Badge>
+                        </div>
+                    </Card>
+                    <Card variant="interactive" title="Interactive Card" subtitle="Hover to lift & highlight" compact={true}>
+                        <div style={theme.Site.Row}>
+                            <Badge variant="secondary" size="sm">hover lift</Badge>
+                        </div>
+                    </Card>
+                </ComponentExample>
+
+                <ComponentExample
+                    title="Integration feature card (Tandem)"
+                    desc="Interactive routed SVG PCB traces, animated light packets, arrival pulses, hover/focus inspection, click-to-toggle connections, aria-live announcements, and prefers-reduced-motion compliance."
+                    code={`from "vexui" use { IntegrationCard }
+
+<IntegrationCard headingLevel={3} />`}
+                >
+                    <IntegrationCard headingLevel={3} />
+                </ComponentExample>
+            </div>
+        </div>
+    )
 }

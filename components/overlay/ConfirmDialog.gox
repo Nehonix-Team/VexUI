@@ -1,0 +1,151 @@
+mod overlay
+
+from "actions" use { Button }
+from "icons" use { Trash, TriangleExclamationPoint, CircleCheck, Info }
+import (
+	"vexui/theme"
+	"govex/runtime"
+)
+
+/**
+ * ConfirmDialog renders an accessible confirmation/alert dialog with a semantic icon badge,
+ * Escape support, safe-action focus management (focusing Cancel on danger/warning dialogs),
+ * and customizable confirm/cancel actions.
+ */
+export component ConfirmDialog(
+	open bool = false,
+	kind string = "danger",
+	title string = "Confirm action",
+	description string = "",
+	confirmLabel string = "Confirm",
+	cancelLabel string = "Cancel",
+	confirmVariant string = "",
+	loading bool = false,
+	closeOnBackdrop bool = false,
+	onConfirm func() = nil,
+	onCancel func() = nil,
+	children runtime.Children = nil,
+) {
+	derived effectiveRole = func() string {
+		if kind == "danger" || kind == "warning" {
+			return "alertdialog"
+		}
+		return "dialog"
+	}()
+
+	derived effectiveConfirmVariant = func() string {
+		if confirmVariant != "" {
+			return confirmVariant
+		}
+		switch kind {
+		case "danger":
+			return "danger"
+		case "success":
+			return "accent"
+		default:
+			return "primary"
+		}
+	}()
+
+	derived iconBadgeStyle = theme.ConfirmIconBadgeStyle(kind)
+
+	handleCancel := func() {
+		if onCancel != nil {
+			onCancel()
+		}
+	}
+
+	handleBackdrop := func() {
+		if closeOnBackdrop && onCancel != nil {
+			onCancel()
+		}
+	}
+
+	handleConfirm := func() {
+		if loading {
+			return
+		}
+		if onConfirm != nil {
+			onConfirm()
+		}
+	}
+
+	derived dialogFx = func() bool {
+		if open {
+			ctx.ClientEffectKey("vx-confirm-open", `
+				const closeBtn = () => { const l = document.querySelectorAll("[data-vx-confirm-esc]"); return l[l.length - 1]; };
+				const onKey = (e) => { if (e.key === "Escape") { const b = closeBtn(); if (b) { e.stopPropagation(); b.click(); } } };
+				window.addEventListener("keydown", onKey);
+				const safe = document.querySelector("[data-vx-safe-focus='1'] button") || document.querySelector("[data-vx-confirm-panel='1']");
+				if (safe) safe.focus({ preventScroll: true });
+				return () => window.removeEventListener("keydown", onKey);
+			`)
+		}
+		return open
+	}()
+
+    return (
+        <div>
+            @go(if open {
+                    <div style={theme.ModalRootStyle()}>
+                        <button
+                            type="button"
+                            tabIndex={-1}
+                            aria-label="Dismiss dialog"
+                            style={theme.ModalBackdropStyle(true)}
+                            onClick={handleBackdrop}
+                        ></button>
+                        <button
+                            type="button"
+                            tabIndex={-1}
+                            aria-hidden="true"
+                            data-vx-confirm-esc="1"
+                            style={theme.ModalHiddenStyle()}
+                            onClick={handleCancel}
+                        ></button>
+
+                        <div
+                            role={effectiveRole}
+                            aria-modal="true"
+                            aria-label={title}
+                            tabIndex={-1}
+                            data-vx-confirm-panel="1"
+                            style={theme.ModalPanelStyle("sm")}
+                        >
+                            <div style={theme.ConfirmHeaderLayoutStyle()}>
+                                <div aria-hidden="true" style={iconBadgeStyle}>
+                                    @go(switch kind {
+								case "warning":
+                                            <TriangleExclamationPoint size={20} />
+								case "success":
+                                            <CircleCheck size={20} />
+								case "info":
+                                            <Info size={20} />
+								default:
+                                            <Trash size={20} />
+								})
+                                </div>
+                                <div style={theme.ConfirmTitleWrapStyle()}>
+                                    <h2 style={theme.ModalTitleStyle()}>{title}</h2>
+                                    @go(if description != "" {
+                                            <p style={theme.ModalDescriptionStyle()}>{description}</p>
+								})
+                                </div>
+                            </div>
+
+                            @go(if children != nil {
+                                    <div style={theme.ConfirmBodyContentStyle()}>{children}</div>
+						})
+
+                            <footer style={theme.ConfirmActionsStyle()}>
+                                <span data-vx-safe-focus="1">
+                                    <Button variant="ghost" onClick={handleCancel}>{cancelLabel}</Button>
+                                </span>
+                                <Button variant={effectiveConfirmVariant} loading={loading} onClick={handleConfirm}>{confirmLabel}</Button>
+                            </footer>
+                        </div>
+                    </div>
+			})
+        </div>
+    )
+}

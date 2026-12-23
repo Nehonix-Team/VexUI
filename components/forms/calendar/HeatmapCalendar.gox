@@ -1,0 +1,102 @@
+mod calendar
+
+import (
+	"fmt"
+	formstyles "vexui/theme/forms"
+)
+
+/**
+ * HeatmapCalendar renders a theme-reactive activity/contribution heatmap grid with
+ * hover/click day readout and a 5-step intensity legend.
+ *
+ * Props:
+ *   - title: heading shown at top-left (defaults to "Activity")
+ *   - endDate: final ISO date ("YYYY-MM-DD"); defaults to today
+ *   - weeks: number of weekly columns to display (defaults to 18)
+ *   - counts: map of ISO date -> integer count
+ *   - unit: metric word used in readout (defaults to "contributions")
+ *   - variant: "default", "elevated", "glass", "minimal"
+ *   - onSelect: optional callback invoked with (isoDate, count) when a square is clicked
+ */
+export component HeatmapCalendar(
+	title string = "Activity",
+	endDate string = "",
+	weeks int = 18,
+	counts map[string]int = nil,
+	unit string = "contributions",
+	variant string = "default",
+	onSelect func(string, int) = nil,
+) {
+	state selectedISO = ""
+	state hoveredISO = ""
+
+	derived grid, total = formstyles.BuildHeatmap(endDate, weeks, counts)
+	derived activeISO = func() string {
+		if hoveredISO != "" {
+			return hoveredISO
+		}
+		return selectedISO
+	}()
+	derived metaText = func() string {
+		if activeISO != "" {
+			c := counts[activeISO]
+			return fmt.Sprintf("%d %s on %s", c, unit, formstyles.FormatHumanDate(activeISO))
+		}
+		return fmt.Sprintf("%d %s in the last %d weeks", total, unit, len(grid))
+	}()
+
+	selectCell := func(iso string, count int, inRange bool) {
+		if !inRange {
+			return
+		}
+		selectedISO = iso
+		if onSelect != nil {
+			onSelect(iso, count)
+		}
+	}
+
+    return (
+        <section aria-label={title} style={formstyles.HeatmapCardStyle(variant)}>
+            <header style={formstyles.HeatmapHeaderStyle()}>
+                <h3 style={formstyles.CalendarTitleStyle("md")}>{title}</h3>
+                <span style={formstyles.HeatmapMetaStyle()}>{metaText}</span>
+            </header>
+
+            <div style={formstyles.HeatmapScrollStyle()}>
+                <div style={formstyles.HeatmapWeeksRowStyle()} role="grid" aria-label={title}>
+                    @go(for wi, wk := range grid {
+                            <div key={wi} style={formstyles.HeatmapWeekColStyle()}>
+                                <span style={formstyles.HeatmapMonthLabelStyle()}>{wk.MonthLabel}</span>
+                                @go(for _, cell := range wk.Days {
+                                        <button
+                                            type="button"
+                                            key={cell.ISO}
+                                            disabled={!cell.InRange}
+                                            aria-label={fmt.Sprintf("%s: %d %s", cell.Label, cell.Count, unit)}
+                                            aria-pressed={cell.ISO == selectedISO}
+                                            style={formstyles.HeatmapCellBtnStyle(cell.Level, cell.ISO == selectedISO, cell.InRange)}
+                                            onPointerEnter={() => { if cell.InRange { hoveredISO = cell.ISO } }}
+                                            onPointerLeave={() => { if hoveredISO == cell.ISO { hoveredISO = "" } }}
+                                            onClick={() => selectCell(cell.ISO, cell.Count, cell.InRange)}
+                                        ></button>
+							})
+                            </div>
+					})
+                </div>
+            </div>
+
+            <footer style={formstyles.HeatmapFooterStyle()}>
+                <span>Click or hover any day to inspect details.</span>
+                <div style={formstyles.HeatmapLegendStyle()} aria-hidden="true">
+                    <span>Less</span>
+                    <span style={formstyles.HeatmapLegendSwatchStyle(0)}></span>
+                    <span style={formstyles.HeatmapLegendSwatchStyle(1)}></span>
+                    <span style={formstyles.HeatmapLegendSwatchStyle(2)}></span>
+                    <span style={formstyles.HeatmapLegendSwatchStyle(3)}></span>
+                    <span style={formstyles.HeatmapLegendSwatchStyle(4)}></span>
+                    <span>More</span>
+                </div>
+            </footer>
+        </section>
+    )
+}

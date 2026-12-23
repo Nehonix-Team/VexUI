@@ -1,0 +1,262 @@
+mod calendar
+
+from "icons" use { CalendarRange, ChevronLeft, ChevronRight }
+import (
+	"fmt"
+	"strconv"
+	formstyles "vexui/theme/forms"
+)
+
+/**
+ * RangeCalendar renders a modern single- or dual-month date range picker with
+ * connected highlight ribbons, live hover preview, and quick preset chips.
+ *
+ * Props:
+ *   - startDate: initial range start ISO date ("YYYY-MM-DD")
+ *   - endDate: initial range end ISO date ("YYYY-MM-DD")
+ *   - minDate / maxDate: optional selectable bounds
+ *   - months: 1 or 2 visible months side-by-side (defaults to 2)
+ *   - mondayFirst: starts weeks on Monday when true (default)
+ *   - showPresets: renders quick preset chips (Today, Next 7 days, Next 14 days, This month)
+ *   - variant: "default", "elevated", "glass", "minimal"
+ *   - ariaLabel: accessible label for the widget
+ *   - onChange: optional callback receiving (startISO, endISO)
+ */
+export component RangeCalendar(
+	startDate string = "",
+	endDate string = "",
+	minDate string = "",
+	maxDate string = "",
+	months int = 2,
+	mondayFirst bool = true,
+	showPresets bool = true,
+	variant string = "default",
+	ariaLabel string = "Date range calendar",
+	onChange func(string, string) = nil,
+) {
+	initY, initM := formstyles.ResolveInitialMonth(startDate, endDate)
+	state startISO = startDate
+	state endISO = endDate
+	state hoverISO = ""
+	state viewYear = initY
+	state viewMonth = initM
+
+	derived monthCount = func() int {
+		if months >= 2 {
+			return 2
+		}
+		return 1
+	}()
+	derived nextY, nextM = formstyles.StepMonth(viewYear, viewMonth, 1)
+	derived headers = formstyles.WeekdayHeaders(mondayFirst)
+	derived titleLeft = formstyles.MonthTitle(viewYear, viewMonth)
+	derived titleRight = formstyles.MonthTitle(nextY, nextM)
+	derived gridLeft = formstyles.BuildMonthGrid(viewYear, viewMonth, mondayFirst, minDate, maxDate)
+	derived gridRight = formstyles.BuildMonthGrid(nextY, nextM, mondayFirst, minDate, maxDate)
+
+	derived previewStart, previewEnd = func() (string, string) {
+		if startISO != "" && endISO == "" && hoverISO != "" {
+			return formstyles.OrderRange(startISO, hoverISO)
+		}
+		return formstyles.OrderRange(startISO, endISO)
+	}()
+	derived totalDays = formstyles.DaysBetween(previewStart, previewEnd)
+	derived rangeSummary = func() string {
+		if startISO == "" {
+			return "Pick a start date"
+		}
+		if endISO == "" {
+			return formstyles.FormatHumanDate(startISO) + " → select end"
+		}
+		return formstyles.FormatHumanDate(startISO) + " – " + formstyles.FormatHumanDate(endISO)
+	}()
+	derived daysLabel = func() string {
+		if totalDays == 1 {
+			return "1 day"
+		}
+		return fmt.Sprintf("%d days", totalDays)
+	}()
+	derived today = formstyles.TodayISO()
+	derived mStart, mEnd = formstyles.MonthBoundsISO(viewYear, viewMonth)
+
+	prevMonth := func() {
+		viewYear, viewMonth = formstyles.StepMonth(viewYear, viewMonth, -1)
+	}
+	nextMonth := func() {
+		viewYear, viewMonth = formstyles.StepMonth(viewYear, viewMonth, 1)
+	}
+	applyPreset := func(s, e string) {
+		startISO = s
+		endISO = e
+		hoverISO = ""
+		viewYear, viewMonth = formstyles.ResolveInitialMonth(s)
+		if onChange != nil {
+			onChange(s, e)
+		}
+	}
+	clearRange := func() {
+		startISO = ""
+		endISO = ""
+		hoverISO = ""
+		if onChange != nil {
+			onChange("", "")
+		}
+	}
+	pickDay := func(iso string, disabled bool) {
+		if disabled {
+			return
+		}
+		if startISO == "" || endISO != "" {
+			startISO = iso
+			endISO = ""
+			hoverISO = ""
+			if onChange != nil {
+				onChange(iso, "")
+			}
+			return
+		}
+		lo, hi := formstyles.OrderRange(startISO, iso)
+		startISO = lo
+		endISO = hi
+		hoverISO = ""
+		if onChange != nil {
+			onChange(lo, hi)
+		}
+	}
+
+    return (
+        <section aria-label={ariaLabel} style={formstyles.RangeCalendarCardStyle(variant)}>
+            <header style={formstyles.CalendarHeaderStyle()}>
+                <div style={formstyles.DatePickerTriggerLeftStyle()}>
+                    <CalendarRange size={16} />
+                    <h3 style={formstyles.CalendarTitleStyle("md")}>Select date range</h3>
+                </div>
+                <div style={formstyles.CalendarNavGroupStyle()}>
+                    <button type="button" aria-label="Previous month" style={formstyles.CalendarNavBtnStyle()} onClick={prevMonth}>
+                        <ChevronLeft size={15} />
+                    </button>
+                    <button type="button" aria-label="Next month" style={formstyles.CalendarNavBtnStyle()} onClick={nextMonth}>
+                        <ChevronRight size={15} />
+                    </button>
+                </div>
+            </header>
+
+            @go(if showPresets {
+                    <div style={formstyles.RangePresetsRowStyle()} role="group" aria-label="Quick date ranges">
+                        <button
+                            type="button"
+                            style={formstyles.RangePresetBtnStyle(startISO == today && endISO == today)}
+                            onClick={() => applyPreset(today, today)}
+                        >
+						Today
+                        </button>
+                        <button
+                            type="button"
+                            style={formstyles.RangePresetBtnStyle(startISO == today && endISO == formstyles.AddDaysISO(today, 6))}
+                            onClick={() => applyPreset(today, formstyles.AddDaysISO(today, 6))}
+                        >
+						Next 7 days
+                        </button>
+                        <button
+                            type="button"
+                            style={formstyles.RangePresetBtnStyle(startISO == today && endISO == formstyles.AddDaysISO(today, 13))}
+                            onClick={() => applyPreset(today, formstyles.AddDaysISO(today, 13))}
+                        >
+						Next 14 days
+                        </button>
+                        <button
+                            type="button"
+                            style={formstyles.RangePresetBtnStyle(startISO == mStart && endISO == mEnd)}
+                            onClick={() => applyPreset(mStart, mEnd)}
+                        >
+						This month
+                        </button>
+                    </div>
+			})
+
+            <div style={formstyles.RangeMonthsGridStyle(monthCount)}>
+                <div onPointerLeave={() => hoverISO = ""}>
+                    <h4 style={formstyles.CalendarTitleStyle("sm")}>{titleLeft}</h4>
+                    <div style={formstyles.CalendarWeekdaysGridStyle()} aria-hidden="true">
+                        @go(for _, h := range headers {
+                                <span style={formstyles.CalendarWeekdayCellStyle("sm")}>{h}</span>
+						})
+                    </div>
+                    <div role="grid" aria-label={titleLeft} style={formstyles.CalendarDaysGridStyle(true)}>
+                        @go(for _, d := range gridLeft {
+                                <button
+                                    type="button"
+                                    key={"L-" + d.ISO}
+                                    disabled={d.Disabled}
+                                    aria-label={d.AriaLabel}
+                                    aria-pressed={d.ISO == previewStart || d.ISO == previewEnd}
+                                    style={formstyles.CalendarDayBtnStyle(formstyles.CalendarDayVisual{
+									Size:       "sm",
+									InMonth:    d.InMonth,
+									IsToday:    d.IsToday,
+									RangeStart: d.InMonth && previewStart != "" && d.ISO == previewStart,
+									RangeEnd:   d.InMonth && previewEnd != "" && d.ISO == previewEnd,
+									InRange:    d.InMonth && formstyles.InDateRange(d.ISO, previewStart, previewEnd),
+									Disabled:   d.Disabled,
+								})}
+                                    onPointerEnter={() => { if startISO != "" && endISO == "" { hoverISO = d.ISO } }}
+                                    onClick={() => pickDay(d.ISO, d.Disabled)}
+                                >
+                                    <span>{strconv.Itoa(d.Day)}</span>
+                                </button>
+						})
+                    </div>
+                </div>
+
+                @go(if monthCount >= 2 {
+                        <div onPointerLeave={() => hoverISO = ""}>
+                            <h4 style={formstyles.CalendarTitleStyle("sm")}>{titleRight}</h4>
+                            <div style={formstyles.CalendarWeekdaysGridStyle()} aria-hidden="true">
+                                @go(for _, h := range headers {
+                                        <span style={formstyles.CalendarWeekdayCellStyle("sm")}>{h}</span>
+							})
+                            </div>
+                            <div role="grid" aria-label={titleRight} style={formstyles.CalendarDaysGridStyle(true)}>
+                                @go(for _, d := range gridRight {
+                                        <button
+                                            type="button"
+                                            key={"R-" + d.ISO}
+                                            disabled={d.Disabled}
+                                            aria-label={d.AriaLabel}
+                                            aria-pressed={d.ISO == previewStart || d.ISO == previewEnd}
+                                            style={formstyles.CalendarDayBtnStyle(formstyles.CalendarDayVisual{
+										Size:       "sm",
+										InMonth:    d.InMonth,
+										IsToday:    d.IsToday,
+										RangeStart: d.InMonth && previewStart != "" && d.ISO == previewStart,
+										RangeEnd:   d.InMonth && previewEnd != "" && d.ISO == previewEnd,
+										InRange:    d.InMonth && formstyles.InDateRange(d.ISO, previewStart, previewEnd),
+										Disabled:   d.Disabled,
+									})}
+                                            onPointerEnter={() => { if startISO != "" && endISO == "" { hoverISO = d.ISO } }}
+                                            onClick={() => pickDay(d.ISO, d.Disabled)}
+                                        >
+                                            <span>{strconv.Itoa(d.Day)}</span>
+                                        </button>
+							})
+                            </div>
+                        </div>
+				})
+            </div>
+
+            <footer style={formstyles.RangeSummaryBarStyle()}>
+                <span>{rangeSummary}</span>
+                <div style={formstyles.CalendarNavGroupStyle()}>
+                    @go(if totalDays > 0 {
+                            <span style={formstyles.RangeSummaryBadgeStyle()}>{daysLabel}</span>
+					})
+                    @go(if startISO != "" {
+                            <button type="button" style={formstyles.CalendarTodayBtnStyle()} onClick={clearRange}>
+							Clear
+                            </button>
+					})
+                </div>
+            </footer>
+        </section>
+    )
+}

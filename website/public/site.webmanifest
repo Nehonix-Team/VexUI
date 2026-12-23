@@ -1,0 +1,21 @@
+{
+  "name": "VexUI — Pure-Go UI Components for GoVex",
+  "short_name": "VexUI",
+  "description": "Accessible, daisyUI-inspired UI components built 100% in Go with typed govex/styles and zero Node.js tooling.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/logo.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

@@ -1,75 +1,96 @@
 mod ui
 
-from "icons" use { LayoutGrid, MousePointerClick, TextCursorInput }
+from "icons" use { Bell, LayoutGrid, MousePointerClick, TextCursorInput }
 import (
 	"govex/router"
 	"website/core/theme"
 )
 
 export component SidebarNav() {
-	return (
-		<nav aria-label="Documentation sidebar" style={theme.Site.SidebarNav}>
-			<div style={theme.Site.SidebarSection}>
-				<h2 style={theme.Site.SidebarSectionTitle}>Getting Started</h2>
-				<div style={theme.Site.SidebarGroup}>
-					<router.Link to="/" style={theme.Site.SidebarLink} activeStyle={theme.Site.SidebarLinkActive} exact>
+    return (
+        <nav aria-label="Documentation sidebar" style={theme.Site.SidebarNav}>
+            <div style={theme.Site.SidebarSection}>
+                <h2 style={theme.Site.SidebarSectionTitle}>Getting Started</h2>
+                <div style={theme.Site.SidebarGroup}>
+                    <router.Link to="/" style={theme.Site.SidebarLink} activeStyle={theme.Site.SidebarLinkActive} exact>
 						Overview
-					</router.Link>
-					<router.Link to="/docs" style={theme.Site.SidebarLink} activeStyle={theme.Site.SidebarLinkActive}>
+                    </router.Link>
+                    <router.Link to="/docs" style={theme.Site.SidebarLink} activeStyle={theme.Site.SidebarLinkActive}>
 						Installation
-					</router.Link>
-					<router.Link to="/components" style={theme.Site.SidebarLink} activeStyle={theme.Site.SidebarLinkActive} exact>
+                    </router.Link>
+                    <router.Link to="/components" style={theme.Site.SidebarLink} activeStyle={theme.Site.SidebarLinkActive} exact>
 						All Components
-					</router.Link>
-				</div>
-			</div>
+                    </router.Link>
+                </div>
+            </div>
 
-			<div style={theme.Site.SidebarSection}>
-				<h2 style={theme.Site.SidebarSectionTitle}>Components</h2>
+            <div style={theme.Site.SidebarSection}>
+                <h2 style={theme.Site.SidebarSectionTitle}>Components</h2>
 
-				<div style={theme.Site.SidebarGroup}>
-					<h3 style={theme.Site.SidebarHeading}>
-						<MousePointerClick size={14} />
-						<span>Actions</span>
-					</h3>
-					<router.Link to="/components/button" style={theme.Site.SidebarLink} activeStyle={theme.Site.SidebarLinkActive}>
+                <div style={theme.Site.SidebarGroup}>
+                    <h3 style={theme.Site.SidebarHeading}>
+                        <MousePointerClick size={14} />
+                        <span>Actions</span>
+                    </h3>
+                    <router.Link to="/components/button" style={theme.Site.SidebarLink} activeStyle={theme.Site.SidebarLinkActive}>
 						Button
-					</router.Link>
-				</div>
+                    </router.Link>
+                </div>
 
-				<div style={theme.Site.SidebarDivider} aria-hidden="true"></div>
+                <div style={theme.Site.SidebarDivider} aria-hidden="true"></div>
 
-				<div style={theme.Site.SidebarGroup}>
-					<h3 style={theme.Site.SidebarHeading}>
-						<LayoutGrid size={14} />
-						<span>Data display</span>
-					</h3>
-					<router.Link to="/components/badge" style={theme.Site.SidebarLink} activeStyle={theme.Site.SidebarLinkActive}>
+                <div style={theme.Site.SidebarGroup}>
+                    <h3 style={theme.Site.SidebarHeading}>
+                        <LayoutGrid size={14} />
+                        <span>Data display</span>
+                    </h3>
+                    <router.Link to="/components/badge" style={theme.Site.SidebarLink} activeStyle={theme.Site.SidebarLinkActive}>
 						Badge
-					</router.Link>
-					<router.Link to="/components/alert" style={theme.Site.SidebarLink} activeStyle={theme.Site.SidebarLinkActive}>
+                    </router.Link>
+                    <router.Link to="/components/alert" style={theme.Site.SidebarLink} activeStyle={theme.Site.SidebarLinkActive}>
 						Alert
-					</router.Link>
-					<router.Link to="/components/card" style={theme.Site.SidebarLink} activeStyle={theme.Site.SidebarLinkActive}>
+                    </router.Link>
+                    <router.Link to="/components/card" style={theme.Site.SidebarLink} activeStyle={theme.Site.SidebarLinkActive}>
 						Card
-					</router.Link>
-				</div>
+                    </router.Link>
+                </div>
 
-				<div style={theme.Site.SidebarDivider} aria-hidden="true"></div>
+                <div style={theme.Site.SidebarDivider} aria-hidden="true"></div>
 
-				<div style={theme.Site.SidebarGroup}>
-					<h3 style={theme.Site.SidebarHeading}>
-						<TextCursorInput size={14} />
-						<span>Forms</span>
-					</h3>
-					<router.Link to="/components/input" style={theme.Site.SidebarLink} activeStyle={theme.Site.SidebarLinkActive}>
+                <div style={theme.Site.SidebarGroup}>
+                    <h3 style={theme.Site.SidebarHeading}>
+                        <TextCursorInput size={14} />
+                        <span>Forms</span>
+                    </h3>
+                    <router.Link to="/components/input" style={theme.Site.SidebarLink} activeStyle={theme.Site.SidebarLinkActive}>
 						Input
-					</router.Link>
-					<router.Link to="/components/checkbox" style={theme.Site.SidebarLink} activeStyle={theme.Site.SidebarLinkActive}>
+                    </router.Link>
+                    <router.Link to="/components/checkbox" style={theme.Site.SidebarLink} activeStyle={theme.Site.SidebarLinkActive}>
 						Checkbox
-					</router.Link>
-				</div>
-			</div>
-		</nav>
-	)
+                    </router.Link>
+                    <router.Link to="/components/select" style={theme.Site.SidebarLink} activeStyle={theme.Site.SidebarLinkActive}>
+						Select
+                    </router.Link>
+                    <router.Link to="/components/calendar" style={theme.Site.SidebarLink} activeStyle={theme.Site.SidebarLinkActive}>
+						Calendar
+                    </router.Link>
+                </div>
+
+                <div style={theme.Site.SidebarDivider} aria-hidden="true"></div>
+
+                <div style={theme.Site.SidebarGroup}>
+                    <h3 style={theme.Site.SidebarHeading}>
+                        <Bell size={14} />
+                        <span>Feedback & Overlay</span>
+                    </h3>
+                    <router.Link to="/components/modal" style={theme.Site.SidebarLink} activeStyle={theme.Site.SidebarLinkActive}>
+						Modal & Dialogs
+                    </router.Link>
+                    <router.Link to="/components/toast" style={theme.Site.SidebarLink} activeStyle={theme.Site.SidebarLinkActive}>
+						Toast
+                    </router.Link>
+                </div>
+            </div>
+        </nav>
+    )
 }

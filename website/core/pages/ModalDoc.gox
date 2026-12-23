@@ -1,0 +1,278 @@
+mod pages
+
+from "vexui" use { Modal, ModalFooter, ConfirmDialog, PromptDialog, DrawerModal, DrawerFooter, Button, Input }
+from "ui" use { ComponentExample, PropsTable }
+import (
+	"vexui/toast"
+	"govex/router"
+	"govex/styles"
+	"website/core/theme"
+)
+
+export component ModalDoc(nav *router.Nav) {
+	theme.ApplyComponentSEO(nav, "Modal & Dialogs", "Accessible pure-Go Modal, semantic ConfirmDialog alert, PromptDialog form modal, and right/left/bottom DrawerModal slide-over sheets for GoVex.")
+
+	flow toasts = toast.Store
+
+	props := []theme.PropDoc{
+		theme.Prop("open", "bool", "false", "Controlled visibility. Nothing is rendered when false"),
+		theme.Prop("title / description", "string", `""`, "Heading (also the accessible name) and muted text under it"),
+		theme.Prop("size", "string", `"md"`, "sm, md, lg, xl, full"),
+		theme.Prop("blur", "bool", "true", "Blur the page behind the backdrop"),
+		theme.Prop("closeOnBackdrop", "bool", "true", "Clicking the backdrop calls onClose"),
+		theme.Prop("closable", "bool", "true", "Show the × button"),
+		theme.Prop("onClose", "func()", "nil", "Called from ×, backdrop click or the Escape key"),
+		theme.Prop("children", "Children", "nil", "Dialog body. End it with <ModalFooter> for right-aligned actions"),
+	}
+
+	confirmProps := []theme.PropDoc{
+		theme.Prop("kind", "string", `"danger"`, "danger, warning, info, success (sets icon badge and alertdialog role)"),
+		theme.Prop("title / description", "string", `"Confirm action"`, "Accessible dialog heading and summary text"),
+		theme.Prop("confirmLabel / cancelLabel", "string", `"Confirm" / "Cancel"`, "Action button labels"),
+		theme.Prop("confirmVariant", "string", `""`, "Overrides default Button variant"),
+		theme.Prop("loading", "bool", "false", "Shows spinner on confirm button and blocks repeat clicks"),
+		theme.Prop("onConfirm / onCancel", "func()", "nil", "Triggered on confirm, cancel, or Escape"),
+	}
+
+	promptProps := []theme.PropDoc{
+		theme.Prop("label / placeholder", "string", `""`, "Integrated Input label and placeholder"),
+		theme.Prop("initialValue", "string", `""`, "Pre-filled and selected when opened"),
+		theme.Prop("required", "bool", "true", "Validates non-empty trimmed input before calling onSubmit"),
+		theme.Prop("errorText / hint", "string", `""`, "External error override or helper text"),
+		theme.Prop("onSubmit", "func(string)", "nil", "Called with the trimmed submitted string (Enter or button click)"),
+	}
+
+	drawerProps := []theme.PropDoc{
+		theme.Prop("side", "string", `"right"`, "right, left, bottom (sheet with pill handle)"),
+		theme.Prop("size", "string", `"md"`, "sm (340px), md (440px), lg (580px), xl (740px) for left/right"),
+		theme.Prop("blur / closeOnBackdrop", "bool", "true", "Backdrop blur and click-outside dismissal"),
+		theme.Prop("children", "Children", "nil", "Scrollable body; pair with <DrawerFooter> for sticky actions"),
+	}
+
+	state basic = false
+	state confirmDanger = false
+	state confirmWarning = false
+	state confirmInfo = false
+	state deleted = 0
+
+	state promptOpen = false
+	state workspaceName = "VexUI Core"
+
+	state drawerRight = false
+	state drawerLeft = false
+	state drawerBottom = false
+
+	closeBasic := func() { basic = false }
+	openBasic := func() { basic = true }
+
+	doDelete := func() {
+		deleted = deleted + 1
+		confirmDanger = false
+		toasts.Actions.Success("Project deleted", "The workspace has been permanently removed.")
+	}
+
+	onRename := func(next string) {
+		workspaceName = next
+		promptOpen = false
+		toasts.Actions.Info("Workspace renamed", "Now known as "+next+".")
+	}
+
+    return (
+        <div style={theme.Site.Container}>
+            <div style={theme.Site.DocLayout}>
+                <div style={theme.Site.Breadcrumb}>
+                    <router.Link to="/components" style={theme.Site.CrumbLink}>Components</router.Link>
+                    <span>/</span>
+                    <span>Modal & Dialogs</span>
+                </div>
+
+                <header style={theme.Site.DocHeader}>
+                    <h1 style={theme.Site.DocTitle}>Modal & Dialogs</h1>
+                    <p style={theme.Site.DocLead}>
+						Accessible dialogs, semantic confirmation alerts, form prompt modals, and slide-over drawers with smooth enter/exit transitions — 100% pure Go & govex/styles.
+                    </p>
+                </header>
+
+                <PropsTable caption="Modal props" props={props} />
+
+                <ComponentExample
+                    title="Basic modal"
+                    column={true}
+                    code={`from "vexui" use { Modal, ModalFooter, Button }
+
+state open = false
+<Button onClick={() => open = true}>Open modal</Button>
+<Modal open={open} title="Welcome" description="Built with govex/styles only." onClose={() => open = false}>
+    <p>Press Escape, click outside or use the × button to close.</p>
+</Modal>`}
+                >
+                    <Button onClick={openBasic}>Open modal</Button>
+                    <Modal open={basic} title="Welcome" description="Built with govex/styles only." onClose={closeBasic}>
+                        <p>Press Escape, click outside or use the × button to close.</p>
+                        <ModalFooter>
+                            <Button variant="primary" onClick={closeBasic}>Got it</Button>
+                        </ModalFooter>
+                    </Modal>
+                </ComponentExample>
+
+                <ComponentExample
+                    title="ConfirmDialog (alert & semantic variants)"
+                    desc="Uses role=alertdialog for danger/warning and focuses Cancel safely on open."
+                    code={`from "vexui" use { ConfirmDialog, Button }
+
+<ConfirmDialog
+    open={confirmDanger}
+    kind="danger"
+    title="Delete project?"
+    description="All environments, deployments, and logs will be removed permanently."
+    confirmLabel="Delete project"
+    onConfirm={doDelete}
+    onCancel={() => confirmDanger = false}
+/>`}
+                >
+                    <Button variant="danger" onClick={() => confirmDanger = true}>Danger dialog</Button>
+                    <Button variant="outline" onClick={() => confirmWarning = true}>Warning dialog</Button>
+                    <Button variant="accent" onClick={() => confirmInfo = true}>Info dialog</Button>
+                    <span style={theme.Site.HeroMeta}>Deleted count: {deleted}</span>
+
+                    <ConfirmDialog
+                        open={confirmDanger}
+                        kind="danger"
+                        title="Delete project?"
+                        description="All environments, deployments, and logs will be removed permanently."
+                        confirmLabel="Delete project"
+                        onConfirm={doDelete}
+                        onCancel={() => confirmDanger = false}
+                    />
+                    <ConfirmDialog
+                        open={confirmWarning}
+                        kind="warning"
+                        title="Pause auto-scaling?"
+                        description="Traffic spikes will no longer spin up extra workers automatically."
+                        confirmLabel="Pause scaling"
+                        onConfirm={() => {
+							confirmWarning = false
+							toasts.Actions.Warning("Auto-scaling paused", "Remember to re-enable before peak hours.")
+						}}
+                        onCancel={() => confirmWarning = false}
+                    />
+                    <ConfirmDialog
+                        open={confirmInfo}
+                        kind="info"
+                        title="Publish release v0.2?"
+                        description="Docs and package index metadata will refresh right away."
+                        confirmLabel="Publish now"
+                        onConfirm={() => {
+							confirmInfo = false
+							toasts.Actions.Success("Release published", "Version v0.2 is now live.")
+						}}
+                        onCancel={() => confirmInfo = false}
+                    />
+                </ComponentExample>
+
+                <PropsTable caption="ConfirmDialog props" props={confirmProps} />
+
+                <ComponentExample
+                    title="PromptDialog (form input modal)"
+                    desc="Pre-fills and selects the input on open, supports Enter-to-submit, and validates required input."
+                    column={true}
+                    code={`from "vexui" use { PromptDialog, Button }
+
+<PromptDialog
+    open={promptOpen}
+    title="Rename workspace"
+    description="Choose a short display name visible to your team."
+    label="Workspace name"
+    initialValue={workspaceName}
+    confirmLabel="Save name"
+    onSubmit={onRename}
+    onCancel={() => promptOpen = false}
+/>`}
+                >
+                    <Button onClick={() => promptOpen = true}>Rename workspace</Button>
+                    <span style={theme.Site.HeroMeta}>Current name: {workspaceName}</span>
+
+                    <PromptDialog
+                        open={promptOpen}
+                        title="Rename workspace"
+                        description="Choose a short display name visible to your team."
+                        label="Workspace name"
+                        placeholder="e.g. Acme Platform"
+                        initialValue={workspaceName}
+                        hint="Press Enter to save immediately."
+                        confirmLabel="Save name"
+                        onSubmit={onRename}
+                        onCancel={() => promptOpen = false}
+                    />
+                </ComponentExample>
+
+                <PropsTable caption="PromptDialog props" props={promptProps} />
+
+                <ComponentExample
+                    title="DrawerModal (slide-over sheets)"
+                    desc="Anchor dialogs to the right, left, or bottom edge for inspectors, filters, and quick editors."
+                    code={`from "vexui" use { DrawerModal, DrawerFooter, Button }
+
+<DrawerModal open={drawerRight} side="right" size="md" title="Project settings" onClose={() => drawerRight = false}>
+    ...
+    <DrawerFooter>
+        <Button variant="ghost" onClick={() => drawerRight = false}>Cancel</Button>
+        <Button onClick={save}>Save</Button>
+    </DrawerFooter>
+</DrawerModal>`}
+                >
+                    <Button variant="outline" onClick={() => drawerRight = true}>Right drawer</Button>
+                    <Button variant="outline" onClick={() => drawerLeft = true}>Left drawer</Button>
+                    <Button variant="outline" onClick={() => drawerBottom = true}>Bottom sheet</Button>
+
+                    <DrawerModal
+                        open={drawerRight}
+                        side="right"
+                        size="md"
+                        title="Workspace settings"
+                        description="Edit metadata without leaving the current page."
+                        onClose={() => drawerRight = false}
+                    >
+                        <div style={styles.Col("14px")}>
+                            <Input label="Display name" value={workspaceName} />
+                            <Input label="Custom domain" placeholder="ui.example.com" />
+                        </div>
+                        <DrawerFooter>
+                            <Button variant="ghost" onClick={() => drawerRight = false}>Cancel</Button>
+                            <Button onClick={() => {
+								drawerRight = false
+								toasts.Actions.Success("Settings saved", "Your workspace changes were applied.")
+							}}>Save changes</Button>
+                        </DrawerFooter>
+                    </DrawerModal>
+
+                    <DrawerModal
+                        open={drawerLeft}
+                        side="left"
+                        size="sm"
+                        title="Filter views"
+                        description="Narrow results by status or region."
+                        onClose={() => drawerLeft = false}
+                    >
+                        <p>Place checkboxes, tags, or navigation links here for compact filter panels.</p>
+                    </DrawerModal>
+
+                    <DrawerModal
+                        open={drawerBottom}
+                        side="bottom"
+                        title="Quick actions"
+                        description="Slide-up bottom sheet ideal for mobile-friendly confirmations."
+                        onClose={() => drawerBottom = false}
+                    >
+                        <p>Bottom sheets include a pill handle, overscroll containment, and Escape dismissal.</p>
+                        <DrawerFooter>
+                            <Button variant="outline" onClick={() => drawerBottom = false}>Close</Button>
+                        </DrawerFooter>
+                    </DrawerModal>
+                </ComponentExample>
+
+                <PropsTable caption="DrawerModal props" props={drawerProps} />
+            </div>
+        </div>
+    )
+}

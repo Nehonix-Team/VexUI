@@ -31,20 +31,20 @@ type DocsStyles struct {
 	CrumbLink     styles.Style
 
 	// CodeBlock & ComponentExample (Preview / Code tabs)
-	CodeBox        styles.Style
-	CodeBoxHeader  styles.Style
-	CodeBoxLang    styles.Style
-	CodeBoxCopyBtn styles.Style
-	CodeBoxPre     styles.Style
-	ExampleSection styles.Style
-	ExampleHead    styles.Style
-	ExampleHash    styles.Style
-	ExampleTitle   styles.Style
-	ExampleDesc    styles.Style
-	TabBar         styles.Style
-	TabBtn         styles.Style
-	TabBtnActive   styles.Style
-	PreviewPanel   styles.Style
+	CodeBox         styles.Style
+	CodeBoxHeader   styles.Style
+	CodeBoxLang     styles.Style
+	CodeBoxCopyBtn  styles.Style
+	CodeBoxPre      styles.Style
+	ExampleSection  styles.Style
+	ExampleHead     styles.Style
+	ExampleHash     styles.Style
+	ExampleTitle    styles.Style
+	ExampleDesc     styles.Style
+	TabBar          styles.Style
+	TabBtn          styles.Style
+	TabBtnActive    styles.Style
+	PreviewPanel    styles.Style
 	PreviewPanelCol styles.Style
 }
 
@@ -356,9 +356,9 @@ var defaultDocsStyles = DocsStyles{
 		},
 	},
 	TabBar: styles.Style{
-		Display:    "inline-flex",
-		AlignItems: "center",
-		Gap:        "4px",
+		Display:      "inline-flex",
+		AlignItems:   "center",
+		Gap:          "4px",
 		BorderBottom: "1px solid #e2e8f0",
 		Dark: &styles.Style{
 			BorderBottom: "1px solid #1e293b",

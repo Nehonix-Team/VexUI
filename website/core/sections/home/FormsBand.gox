@@ -1,0 +1,79 @@
+mod home
+
+from "vexui" use { AuroraInput, Checkbox, GlowSlider, OTPInput, PasswordInput }
+from "icons" use { Zap }
+import (
+	"govex/router"
+	"website/core/theme"
+)
+
+// FormsBand renders the "Interactive Forms & FX" band with a live playground.
+export component FormsBand() {
+	state demoSwitch = true
+	state demoCard = true
+
+	toggleSwitch := func(_ string) { demoSwitch = !demoSwitch }
+	toggleCard := func(_ string) { demoCard = !demoCard }
+
+    return (
+        <section style={theme.Site.BandAlt}>
+            <div style={theme.Site.Container}>
+                <div style={theme.Site.SplitBand}>
+                    <div style={theme.Site.SplitText}>
+                        <span style={theme.Site.BandEyebrow}>
+                            <Zap size={13} />
+                            <span>Interactive Forms &amp; FX</span>
+                        </span>
+                        <h2 style={theme.Site.BandTitle}>Modern inputs with micro-animations</h2>
+                        <p style={theme.Site.BandSub}>
+							Try the live controls below: rainbow aurora borders, spring OTP digit cells,
+							password strength meters, glowing sliders, labeled ON/OFF switches, and selectable cards.
+                        </p>
+                        <div style={theme.Site.Row}>
+                            <router.Link to="/components/input" style={theme.Site.CTASecondary}>
+								Explore Inputs
+                            </router.Link>
+                            <router.Link to="/components/checkbox" style={theme.Site.CTASecondary}>
+								Explore Checkboxes
+                            </router.Link>
+                        </div>
+                    </div>
+                    <div style={theme.Site.ArtworkFrame}>
+                        <img
+                            src="/artwork-components.jpg"
+                            alt="Illustration of animated aurora input, OTP digit boxes, password strength meter, switches, and checkbox"
+                            style={theme.Site.ArtworkImg}
+                        />
+                    </div>
+                </div>
+
+                <div style={theme.Site.PlaygroundBox}>
+                    <div style={theme.Site.PlaygroundGrid}>
+                        <div style={theme.Site.Col}>
+                            <AuroraInput placeholder="Ask anything..." />
+                            <PasswordInput label="Password strength" placeholder="Try upper, digit & symbol" />
+                            <OTPInput length={6} />
+                        </div>
+                        <div style={theme.Site.Col}>
+                            <GlowSlider initial={55} minVal={0} maxVal={100} unit="%" />
+                            <div style={theme.Site.Row}>
+                                <Checkbox kind="switch-labeled" label="Live FX" variant="primary" checked={demoSwitch} onChange={toggleSwitch} />
+                                <Checkbox kind="ring" label="Ring" variant="accent" checked={true} />
+                                <Checkbox kind="rounded" label="Soft" variant="accent" checked={true} />
+                            </div>
+                            <Checkbox
+                                kind="card"
+                                label="Interactive selectable card"
+                                badge="Pure Go"
+                                hint="Highlights smoothly using CSS :has(input:checked)."
+                                variant="primary"
+                                checked={demoCard}
+                                onChange={toggleCard}
+                            />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    )
+}

@@ -1,0 +1,135 @@
+mod feedback
+
+import (
+	"sync"
+	"time"
+
+	"vexui/theme"
+)
+
+/**
+ * Toaster renders the fixed non-blocking toast notification stack bound to the
+ * session-isolated toast.Store (`import "vexui/toast"`).
+ *
+ * Mount <Toaster /> once inside your root layout so toasts persist across routes.
+ * Auto-dismiss timers pause automatically while the pointer hovers or keyboard focus
+ * sits inside the notification region, and respect ctx.ReqCtx cancellation.
+ */
+export component Toaster(
+	position string = "",
+	onAction func(string, theme.ToastItem) = nil,
+) {
+	flow toasts = theme.Toasts
+
+	var mu sync.Mutex
+	var paused bool
+	scheduled := map[int]bool{}
+
+	setPaused := func(v bool) {
+		mu.Lock()
+		paused = v
+		mu.Unlock()
+	}
+
+	isPaused := func() bool {
+		mu.Lock()
+		defer mu.Unlock()
+		return paused
+	}
+
+	derived effectivePos = func() string {
+		if position != "" {
+			return position
+		}
+		return toasts.Data.Position
+	}()
+	derived viewportStyle = theme.ToastViewportStyle(effectivePos)
+
+	// Schedule auto-dismiss timers for newly added transient toasts on every render.
+	derived timersReady = func() bool {
+		if ctx == nil || !ctx.QueuesUpdates() {
+			return false
+		}
+		for _, item := range toasts.Data.Items {
+			if item.DurationMs <= 0 {
+				continue
+			}
+			mu.Lock()
+			if scheduled[item.ID] {
+				mu.Unlock()
+				continue
+			}
+			scheduled[item.ID] = true
+			mu.Unlock()
+
+			id := item.ID
+			target := time.Duration(item.DurationMs) * time.Millisecond
+			reqCtx := ctx.ReqCtx
+			go func() {
+				const tick = 150 * time.Millisecond
+				ticker := time.NewTicker(tick)
+				defer ticker.Stop()
+
+				var elapsed time.Duration
+				for elapsed < target {
+					if reqCtx != nil {
+						select {
+						case <-reqCtx.Done():
+							return
+						case <-ticker.C:
+						}
+					} else {
+						<-ticker.C
+					}
+					if !isPaused() {
+						elapsed += tick
+					}
+				}
+
+				ctx.Update(func() {
+					toasts.Actions.Dismiss(id)
+				})
+				mu.Lock()
+				delete(scheduled, id)
+				mu.Unlock()
+			}()
+		}
+		return len(toasts.Data.Items) > 0
+	}()
+	_ = timersReady
+
+    return (
+        <section
+            role="region"
+            aria-label="Notifications"
+            style={viewportStyle}
+            onPointerEnter={() => setPaused(true)}
+            onPointerLeave={() => setPaused(false)}
+            onFocus={() => setPaused(true)}
+            onBlur={() => setPaused(false)}
+        >
+            <div aria-live="polite" aria-atomic="true" style={theme.ToastLiveRegionStyle()}>
+                {toasts.Data.LastAnnouncement}
+            </div>
+
+            @go(for _, it := range toasts.Data.Items {
+				item := it
+                    <Toast
+                        key={item.ID}
+                        kind={item.Kind}
+                        title={item.Title}
+                        description={item.Description}
+                        actionLabel={item.ActionLabel}
+                        closable={item.Closable}
+                        onAction={() => {
+						if onAction != nil {
+							onAction(item.ActionTag, item)
+						}
+						toasts.Actions.Dismiss(item.ID)
+					}}
+                        onClose={() => toasts.Actions.Dismiss(item.ID)}
+                    />
+			})
+        </section>
+    )
+}

@@ -1,6 +1,7 @@
 pkg {
-    name  -> "vexui"
-    entry -> "./entry.gox"
+    name      -> "vexui"
+    go_import -> "vexui"
+    entry     -> "./entry.gox"
 }
 
 map {
@@ -8,5 +9,9 @@ map {
     data     -> "./components/data/"
     input    -> "./components/forms/input/"
     checkbox -> "./components/forms/checkbox/"
+    selectbox -> "./components/forms/selectbox/"
+    calendar -> "./components/forms/calendar/"
+    overlay  -> "./components/overlay/"
+    feedback -> "./components/feedback/"
     icons -> "./.gox/pkg/govex-icons-42418f3c@v0.1.1/"
 }

@@ -1,0 +1,205 @@
+mod pages
+
+from "vexui" use { Select, SearchableSelect, MultiSelect }
+from "ui" use { ComponentExample, PropsTable }
+import (
+	"govex/router"
+	"website/core/theme"
+	formstyles "vexui/theme/forms"
+)
+
+export component SelectDoc(nav *router.Nav) {
+	theme.ApplyComponentSEO(nav, "Select & Combobox", "Modern native CSS base-select picker, SearchableSelect combobox, and tag-based MultiSelect dropdown components for GoVex with keyboard navigation.")
+
+	props := []theme.PropDoc{
+		theme.Prop("label", "string", `""`, "Visible label above the field"),
+		theme.Prop("options", "[]SelectOption", "nil", `Build with formstyles.Opts("a", "b") or a list of SelectOption (fields Value, Label, Disabled)`),
+		theme.Prop("value", "string", `""`, "Selected value (controlled)"),
+		theme.Prop("placeholder", "string", `""`, "Disabled first entry shown while no value is selected"),
+		theme.Prop("variant", "string", `"bordered"`, "bordered, filled, ghost"),
+		theme.Prop("size", "string", `"md"`, "sm, md, lg"),
+		theme.Prop("status", "string", `""`, "success, warning, error"),
+		theme.Prop("hint / errorText", "string", `""`, "Helper text, or an error message (forces the error status)"),
+		theme.Prop("disabled / required", "bool", "false", "Native behaviour"),
+		theme.Prop("onChange", "func(string)", "nil", "Receives the selected value"),
+	}
+
+	state plan = ""
+	state country = "fr"
+	state size = "md"
+	state region = "eu-west-1"
+	state stack = []string{"go", "govex"}
+	onPlan := func(v string) { plan = v }
+	onCountry := func(v string) { country = v }
+	onSize := func(v string) { size = v }
+	onRegion := func(v string) { region = v }
+	onStack := func(v []string) { stack = v }
+
+	derived planText = func() string {
+		if plan == "" {
+			return "nothing selected"
+		}
+		return plan
+	}()
+	derived regionText = func() string {
+		if region == "" {
+			return "none"
+		}
+		return region
+	}()
+	derived stackText = func() string {
+		if len(stack) == 0 {
+			return "none"
+		}
+		out := ""
+		for i, s := range stack {
+			if i > 0 {
+				out += ", "
+			}
+			out += s
+		}
+		return out
+	}()
+	plans := formstyles.Opts("starter", "pro", "enterprise")
+	countries := []formstyles.SelectOption{
+		{Value: "fr", Label: "France"},
+		{Value: "ci", Label: "Côte d'Ivoire"},
+		{Value: "us", Label: "United States"},
+		{Value: "xx", Label: "Unavailable", Disabled: true},
+	}
+	regions := []formstyles.SelectOption{
+		{Value: "eu-west-1", Label: "Europe West", Description: "Paris / Dublin low-latency cluster", Badge: "EU"},
+		{Value: "af-south-1", Label: "West & South Africa", Description: "Regional edge node", Badge: "AF"},
+		{Value: "us-east-1", Label: "US East", Description: "Virginia primary datacenter", Badge: "US"},
+		{Value: "ap-northeast-1", Label: "Asia Pacific", Description: "Tokyo compute zone", Badge: "APAC"},
+		{Value: "sa-east-1", Label: "South America", Description: "São Paulo (maintenance)", Badge: "SA", Disabled: true},
+	}
+	technologies := []formstyles.SelectOption{
+		{Value: "go", Label: "Go", Description: "Compiled backend runtime", Badge: "1.22+"},
+		{Value: "govex", Label: "GoVex", Description: "Full-stack reactive .gox engine", Badge: "UI"},
+		{Value: "postgres", Label: "PostgreSQL", Description: "Relational database", Badge: "SQL"},
+		{Value: "redis", Label: "Redis", Description: "In-memory cache & pub/sub", Badge: "KV"},
+		{Value: "docker", Label: "Docker", Description: "Container packaging", Badge: "Ops"},
+	}
+
+	comboProps := []theme.PropDoc{
+		theme.Prop("options", "[]SelectOption", "nil", "Supports Value, Label, Description, Badge, and Disabled"),
+		theme.Prop("value / values", "string / []string", `"" / nil`, "Controlled value(s); pair with onChange"),
+		theme.Prop("placeholder", "string", `"Select..."`, "Trigger label shown while empty"),
+		theme.Prop("searchPlaceholder", "string", `"Search options..."`, "Inline filter input placeholder"),
+		theme.Prop("emptyText", "string", `"No matching options"`, "Shown when no option matches the query"),
+		theme.Prop("clearable", "bool", "true", "Show the inline clear button (SearchableSelect)"),
+		theme.Prop("maxSelections", "int", "0", "Optional cap for MultiSelect (0 = unlimited)"),
+		theme.Prop("variant / size / status", "string", `"bordered" / "md" / ""`, "Matches Select shell tokens and semantic focus rings"),
+	}
+
+    return (
+        <div style={theme.Site.Container}>
+            <div style={theme.Site.DocLayout}>
+                <div style={theme.Site.Breadcrumb}>
+                    <router.Link to="/components" style={theme.Site.CrumbLink}>Components</router.Link>
+                    <span>/</span>
+                    <span>Select</span>
+                </div>
+
+                <header style={theme.Site.DocHeader}>
+                    <h1 style={theme.Site.DocTitle}>Select</h1>
+                    <p style={theme.Site.DocLead}>
+						Accessible native select with a modern customizable CSS base-select dropdown picker (animated options, checkmark, rotating chevron, Light/Dark & theme-reactive), plus graceful native fallback — 100% govex/styles, zero JavaScript.
+                    </p>
+                </header>
+
+                <PropsTable caption="Select props" props={props} />
+
+                <ComponentExample
+                    title="Interactive select"
+                    column={true}
+                    code={`from "vexui" use { Select }
+
+state plan = ""
+onPlan := func(v string) { plan = v }
+
+<Select
+    label="Plan"
+    placeholder="Choose a plan"
+    options={formstyles.Opts("starter", "pro", "enterprise")}
+    value={plan}
+    onChange={onPlan}
+/>`}
+                >
+                    <Select label="Plan" placeholder="Choose a plan" options={plans} value={plan} onChange={onPlan} hint="Pick one to see the value below." />
+                    <span style={theme.Site.HeroMeta}>Current value: {planText}</span>
+                </ComponentExample>
+
+                <ComponentExample
+                    title="Variants, sizes and states"
+                    column={true}
+                    code={`<Select variant="filled" label="Country" options={countries} value={country} onChange={onCountry} />
+<Select variant="ghost" size="sm" ariaLabel="Size" options={formstyles.Opts("sm", "md", "lg")} value={size} onChange={onSize} />
+<Select label="Plan" status="success" options={plans} value="pro" />
+<Select label="Plan" errorText="Please choose a plan" placeholder="Choose a plan" options={plans} />
+<Select label="Plan" disabled={true} options={plans} value="starter" />`}
+                >
+                    <Select variant="filled" label="Country" options={countries} value={country} onChange={onCountry} />
+                    <Select variant="ghost" size="sm" ariaLabel="Size" options={formstyles.Opts("sm", "md", "lg")} value={size} onChange={onSize} />
+                    <Select label="Plan" status="success" options={plans} value="pro" />
+                    <Select label="Plan" errorText="Please choose a plan" placeholder="Choose a plan" options={plans} />
+                    <Select label="Plan" disabled={true} options={plans} value="starter" />
+                </ComponentExample>
+
+                <ComponentExample
+                    title="Searchable dropdown (Combobox)"
+                    desc="Live filtering across label, value, description, and badge with ArrowDown/ArrowUp/Enter/Escape keyboard navigation."
+                    column={true}
+                    code={`from "vexui" use { SearchableSelect }
+
+state region = "eu-west-1"
+<SearchableSelect
+    label="Deployment region"
+    options={regions}
+    value={region}
+    onChange={(v) => region = v}
+    hint="Type a city, region, or badge (e.g. APAC, Paris)."
+/>`}
+                >
+                    <SearchableSelect
+                        label="Deployment region"
+                        options={regions}
+                        value={region}
+                        onChange={onRegion}
+                        hint="Type a city, region, or badge (e.g. APAC, Paris)."
+                    />
+                    <span style={theme.Site.HeroMeta}>Selected region: {regionText}</span>
+                </ComponentExample>
+
+                <ComponentExample
+                    title="Multi-select with removable chips"
+                    desc="Searchable multi-value dropdown with animated tag chips, Select all, and Clear actions."
+                    column={true}
+                    code={`from "vexui" use { MultiSelect }
+
+state stack = []string{"go", "govex"}
+<MultiSelect
+    label="Project stack"
+    options={technologies}
+    values={stack}
+    onChange={(v) => stack = v}
+    hint="Remove chips inline or open the menu to search and toggle items."
+/>`}
+                >
+                    <MultiSelect
+                        label="Project stack"
+                        options={technologies}
+                        values={stack}
+                        onChange={onStack}
+                        hint="Remove chips inline or open the menu to search and toggle items."
+                    />
+                    <span style={theme.Site.HeroMeta}>Selected stack: {stackText}</span>
+                </ComponentExample>
+
+                <PropsTable caption="SearchableSelect & MultiSelect props" props={comboProps} />
+
+            </div>
+        </div>
+    )
+}

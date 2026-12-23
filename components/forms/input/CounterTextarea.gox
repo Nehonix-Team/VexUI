@@ -3,7 +3,7 @@ mod input
 import (
 	"strconv"
 	"unicode/utf8"
-	formstyles "github.com/Nehonix-Team/VexUI/theme/forms"
+	formstyles "vexui/theme/forms"
 )
 
 /**

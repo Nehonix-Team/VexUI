@@ -1,0 +1,185 @@
+mod pages
+
+from "vexui" use { Calendar, RangeCalendar, DatePicker, WeekCalendar, EventCalendar, HeatmapCalendar }
+from "ui" use { ComponentExample, PropsTable }
+import (
+	"fmt"
+	formstyles "vexui/theme/forms"
+	"govex/router"
+	"website/core/theme"
+)
+
+export component CalendarDoc(nav *router.Nav) {
+	theme.ApplyComponentSEO(nav, "Calendar & DatePicker", "Six pure-Go calendar components for GoVex: monthly Calendar with 1900+ birth-date jump, RangeCalendar, DatePicker popover, WeekCalendar, EventCalendar, and HeatmapCalendar.")
+
+	today := formstyles.TodayISO()
+	initY, initM := formstyles.ResolveInitialMonth(today)
+	events := formstyles.SampleCalendarEvents(initY, initM)
+	heatmap := formstyles.SampleHeatmapCounts(today, 18)
+	markers := []string{
+		today,
+		formstyles.AddDaysISO(today, 2),
+		formstyles.AddDaysISO(today, 5),
+	}
+
+	state picked = today
+	state rangeText = "Pick a range"
+	state dpDate = today
+	state booked = "Select a slot"
+	state heatSel = "Click any day"
+
+	onPick := func(d string) { picked = d }
+	onRange := func(s, e string) {
+		if s == "" {
+			rangeText = "Cleared"
+			return
+		}
+		if e == "" {
+			rangeText = s + " -> ..."
+			return
+		}
+		rangeText = fmt.Sprintf("%s to %s (%d days)", s, e, formstyles.DaysBetween(s, e))
+	}
+	onDP := func(d string) {
+		if d == "" {
+			dpDate = "cleared"
+			return
+		}
+		dpDate = d
+	}
+	onSlot := func(d, slot string) {
+		booked = formstyles.FormatHumanDate(d) + " at " + slot
+	}
+	onHeat := func(d string, count int) {
+		heatSel = fmt.Sprintf("%d contributions on %s", count, formstyles.FormatHumanDate(d))
+	}
+
+	props := []theme.PropDoc{
+		theme.Prop("Calendar", "component", "—", "Monthly grid with default/elevated/glass/minimal variants, quickJump selects, markers and Today jump"),
+		theme.Prop("RangeCalendar", "component", "—", "1- or 2-month range picker with connected ribbons, hover preview and quick presets"),
+		theme.Prop("DatePicker", "component", "—", "Input trigger opening an animated @starting-style calendar popover with clear & Escape"),
+		theme.Prop("WeekCalendar", "component", "—", "Compact horizontal 7-day strip paired with interactive time-slot pills"),
+		theme.Prop("EventCalendar", "component", "—", "Monthly grid with colored event dots and a live daily agenda pane"),
+		theme.Prop("HeatmapCalendar", "component", "—", "Theme-reactive 5-level activity heatmap with hover/click readout and legend"),
+		theme.Prop("mondayFirst", "bool", "true", "Starts weeks on Monday (true) or Sunday (false)"),
+		theme.Prop("minDate / maxDate", "string", `""`, "Optional YYYY-MM-DD selection bounds"),
+		theme.Prop("minYear / maxYear", "int", "1900 / +20y", "Year range shown in quickJump month/year dropdowns (ideal for birth dates)"),
+		theme.Prop("variant", "string", `"default"`, "default, elevated, glass, minimal"),
+	}
+
+    return (
+        <div style={theme.Site.Container}>
+            <div style={theme.Site.DocLayout}>
+                <div style={theme.Site.Breadcrumb}>
+                    <router.Link to="/components" style={theme.Site.CrumbLink}>Components</router.Link>
+                    <span>/</span>
+                    <span>Calendar</span>
+                </div>
+
+                <header style={theme.Site.DocHeader}>
+                    <h1 style={theme.Site.DocTitle}>Calendar</h1>
+                    <p style={theme.Site.DocLead}>
+						Six modern, pure-Go calendars powered by govex/styles — theme-reactive,
+						accessible, dark-mode-ready, and zero external date libraries.
+                    </p>
+                </header>
+
+                <PropsTable caption="Calendar suite overview" props={props} />
+
+                <ComponentExample
+                    title="Month Calendar (default, quickJump & glass)"
+                    desc="Fixed 6x7 grid so heights never shift between months, with optional month/year dropdown pickers and marker dots."
+                    code={`from "vexui" use { Calendar }
+
+<Calendar value={today} markers={markers} onChange={onPick} />
+<Calendar value={today} quickJump={true} variant="elevated" />
+<Calendar value={today} variant="glass" size="sm" mondayFirst={false} />`}
+                >
+                    <Calendar value={today} markers={markers} onChange={onPick} />
+                    <Calendar value={today} quickJump={true} variant="elevated" />
+                    <Calendar value={today} variant="glass" size="sm" mondayFirst={false} />
+                    <span style={theme.Site.HeroMeta}>Selected: {picked}</span>
+                </ComponentExample>
+
+                <ComponentExample
+                    title="Range Calendar"
+                    desc="Dual-month picker with connected range bands, live hover preview, and quick preset chips."
+                    column={true}
+                    code={`from "vexui" use { RangeCalendar }
+
+<RangeCalendar
+    startDate={today}
+    endDate={formstyles.AddDaysISO(today, 6)}
+    months={2}
+    showPresets={true}
+    onChange={onRange}
+/>`}
+                >
+                    <RangeCalendar
+                        startDate={today}
+                        endDate={formstyles.AddDaysISO(today, 6)}
+                        months={2}
+                        showPresets={true}
+                        onChange={onRange}
+                    />
+                    <span style={theme.Site.HeroMeta}>Range: {rangeText}</span>
+                </ComponentExample>
+
+                <ComponentExample
+                    title="DatePicker Popover"
+                    desc="Form-ready trigger button opening an animated @starting-style calendar sheet with click-outside and Escape dismissal."
+                    column={true}
+                    code={`from "vexui" use { DatePicker }
+
+<DatePicker label="Date of birth" maxDate={today} placeholder="Pick your birth date" hint="Quick-jump back to 1900" />
+<DatePicker label="Launch date" value={today} onChange={onDP} hint="Click to open calendar popover" />
+<DatePicker label="Due date" errorText="Please choose a valid date" />
+<DatePicker label="Archived" variant="filled" value={today} disabled={true} />`}
+                >
+                    <DatePicker label="Date of birth" maxDate={today} placeholder="Pick your birth date" hint="Quick-jump back to 1900" />
+                    <DatePicker label="Launch date" value={today} onChange={onDP} hint="Click to open calendar popover" />
+                    <DatePicker label="Due date" errorText="Please choose a valid date" />
+                    <DatePicker label="Archived" variant="filled" value={today} disabled={true} />
+                    <span style={theme.Site.HeroMeta}>Picked: {dpDate}</span>
+                </ComponentExample>
+
+                <ComponentExample
+                    title="Week Calendar & Time Slots"
+                    desc="Compact 7-day horizontal strip with prev/next week navigation and interactive booking slots."
+                    column={true}
+                    code={`from "vexui" use { WeekCalendar }
+
+<WeekCalendar value={today} selectedSlot="10:30" onSlotChange={onSlot} />`}
+                >
+                    <WeekCalendar value={today} selectedSlot="10:30" onSlotChange={onSlot} />
+                    <span style={theme.Site.HeroMeta}>Booking: {booked}</span>
+                </ComponentExample>
+
+                <ComponentExample
+                    title="Event Calendar & Agenda"
+                    desc="Monthly grid with colored event indicator dots paired with a live daily agenda pane."
+                    column={true}
+                    code={`from "vexui" use { EventCalendar }
+
+events := formstyles.SampleCalendarEvents(year, month)
+<EventCalendar value={today} events={events} />`}
+                >
+                    <EventCalendar value={today} events={events} />
+                </ComponentExample>
+
+                <ComponentExample
+                    title="Heatmap Calendar"
+                    desc="GitHub-style contribution and habit activity grid whose 5 intensity steps react live to the active theme palette."
+                    column={true}
+                    code={`from "vexui" use { HeatmapCalendar }
+
+counts := formstyles.SampleHeatmapCounts(today, 18)
+<HeatmapCalendar title="Deploy activity" weeks={18} counts={counts} unit="deploys" onSelect={onHeat} />`}
+                >
+                    <HeatmapCalendar title="Deploy activity" weeks={18} counts={heatmap} unit="deploys" onSelect={onHeat} />
+                    <span style={theme.Site.HeroMeta}>{heatSel}</span>
+                </ComponentExample>
+            </div>
+        </div>
+    )
+}

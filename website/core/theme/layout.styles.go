@@ -32,6 +32,17 @@ var defaultLayoutStyles = LayoutStyles{
 		Bg:            "#ffffff",
 		Color:         "#0f172a",
 		FontFamily:    "system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+		Rules: map[string]*styles.Style{
+			":has([data-docs-layout])": {
+				Lg: &styles.Style{
+					Height:   "100dvh",
+					Overflow: "hidden",
+				},
+			},
+			":has([data-docs-layout]) > [data-site-footer]": {
+				Display: "none",
+			},
+		},
 		Dark: &styles.Style{
 			Bg:    "#0b1120",
 			Color: "#f8fafc",
@@ -41,6 +52,9 @@ var defaultLayoutStyles = LayoutStyles{
 		Position:       "sticky",
 		Top:            "0",
 		ZIndex:         "30",
+		Height:         "60px",
+		BoxSizing:      "border-box",
+		FlexShrink:     "0",
 		Bg:             "rgba(255, 255, 255, 0.88)",
 		BackdropFilter: "blur(12px)",
 		BorderBottom:   "1px solid #e2e8f0",
@@ -51,8 +65,9 @@ var defaultLayoutStyles = LayoutStyles{
 	},
 	NavInner: styles.Style{
 		MaxWidth:       "1200px",
+		Height:         "100%",
 		Margin:         "0 auto",
-		Padding:        "12px 24px",
+		Padding:        "0 24px",
 		Display:        "flex",
 		AlignItems:     "center",
 		JustifyContent: "space-between",
@@ -86,7 +101,7 @@ var defaultLayoutStyles = LayoutStyles{
 		Display:        "inline-flex",
 		AlignItems:     "center",
 		JustifyContent: "center",
-		Bg:             "linear-gradient(135deg, #2563eb, #7c3aed)",
+		Bg:             "linear-gradient(135deg, #2563eb, #0284c7)",
 		Color:          "#ffffff",
 		FontWeight:     "800",
 		FontSize:       "0.95rem",
@@ -168,6 +183,127 @@ var defaultLayoutStyles = LayoutStyles{
 		FontWeight: "500",
 		Cursor:     "pointer",
 		Outline:    "none",
+		FocusVisible: &styles.Style{
+			BorderColor: styles.Var("vx-primary", "#2563eb"),
+			Shadow:      "0 0 0 3px rgba(37, 99, 235, 0.22)",
+		},
+		ForcedColors: &styles.Style{
+			FocusVisible: &styles.Style{
+				Outline:       "2px solid CanvasText",
+				OutlineOffset: "2px",
+			},
+		},
+		Rules: map[string]*styles.Style{
+			" option": {
+				Bg:    "#ffffff",
+				Color: "#0f172a",
+				Dark: &styles.Style{
+					Bg:    "#1e293b",
+					Color: "#f8fafc",
+				},
+			},
+		},
+		Supports: map[string]*styles.Style{
+			"appearance: base-select": {
+				Appearance:     "base-select",
+				Display:        "inline-flex",
+				AlignItems:     "center",
+				JustifyContent: "space-between",
+				Gap:            "8px",
+				MinWidth:       "116px",
+				Padding:        "6px 10px",
+				Rules: map[string]*styles.Style{
+					"::picker-icon": {
+						Color:    "#64748b",
+						FontSize: "0.78em",
+						MotionSafe: &styles.Style{
+							Transition: "transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), color 0.15s ease",
+						},
+						Dark: &styles.Style{Color: "#94a3b8"},
+					},
+					":open::picker-icon": {
+						Transform: "rotate(180deg)",
+						Color:     styles.Var("vx-primary", "#2563eb"),
+					},
+					"::picker(select)": {
+						Appearance:      "base-select",
+						Bg:              "#ffffff",
+						Color:           "#0f172a",
+						Border:          "1px solid #e2e8f0",
+						Radius:          "12px",
+						Padding:         "5px",
+						MarginTop:       "6px",
+						MinWidth:        "anchor-size(width)",
+						MaxHeight:       "260px",
+						OverflowY:       "auto",
+						Shadow:          "0 16px 36px -8px rgba(15, 23, 42, 0.14), 0 4px 12px -2px rgba(15, 23, 42, 0.06)",
+						Opacity:         "0",
+						Transform:       "translateY(-6px) scale(0.98)",
+						TransformOrigin: "top center",
+						MotionSafe: &styles.Style{
+							Transition: "display 0.18s ease, overlay 0.18s ease, opacity 0.18s cubic-bezier(0.16, 1, 0.3, 1), transform 0.18s cubic-bezier(0.16, 1, 0.3, 1)",
+							Extra:      map[string]string{"transition-behavior": "allow-discrete"},
+						},
+						Dark: &styles.Style{
+							Bg:     "#111827",
+							Color:  "#f8fafc",
+							Border: "1px solid #1e293b",
+							Shadow: "0 20px 44px -8px rgba(0, 0, 0, 0.55)",
+						},
+					},
+					":open::picker(select)": {
+						Opacity:   "1",
+						Transform: "translateY(0) scale(1)",
+						Starting: &styles.Style{
+							Opacity:   "0",
+							Transform: "translateY(-6px) scale(0.98)",
+						},
+					},
+					" option": {
+						Display:    "flex",
+						AlignItems: "center",
+						Gap:        "8px",
+						Padding:    "7px 10px",
+						Margin:     "1px 0",
+						Radius:     "8px",
+						FontSize:   "0.82rem",
+						FontWeight: "500",
+						Bg:         "transparent",
+						Color:      "#0f172a",
+						Cursor:     "pointer",
+						Outline:    "none",
+						Dark:       &styles.Style{Color: "#f8fafc"},
+					},
+					" option:hover": {
+						Bg:   "#f1f5f9",
+						Dark: &styles.Style{Bg: "#1e293b"},
+					},
+					" option:focus-visible": {
+						Bg:            "#f1f5f9",
+						Outline:       "2px solid " + styles.Var("vx-primary", "#2563eb"),
+						OutlineOffset: "-2px",
+						Dark:          &styles.Style{Bg: "#1e293b"},
+					},
+					" option:checked": {
+						Bg:         "color-mix(in srgb, " + styles.Var("vx-primary", "#2563eb") + " 12%, transparent)",
+						Color:      styles.Var("vx-primary", "#2563eb"),
+						FontWeight: "600",
+						Dark: &styles.Style{
+							Bg:    "color-mix(in srgb, " + styles.Var("vx-primary", "#3b82f6") + " 20%, transparent)",
+							Color: "#93c5fd",
+						},
+					},
+					" option::checkmark": {
+						MarginLeft: "auto",
+						Color:      styles.Var("vx-primary", "#2563eb"),
+						FontWeight: "700",
+						FontSize:   "0.85em",
+						Extra:      map[string]string{"order": "1"},
+						Dark:       &styles.Style{Color: "#93c5fd"},
+					},
+				},
+			},
+		},
 		Dark: &styles.Style{
 			Bg:     "#1e293b",
 			Border: "1px solid #334155",
@@ -200,7 +336,17 @@ var defaultLayoutStyles = LayoutStyles{
 		},
 	},
 	Main: styles.Style{
-		Flex: "1",
+		Flex:          "1",
+		MinHeight:     "0",
+		Display:       "flex",
+		FlexDirection: "column",
+		Rules: map[string]*styles.Style{
+			":has([data-docs-layout])": {
+				Lg: &styles.Style{
+					Overflow: "hidden",
+				},
+			},
+		},
 	},
 	Container: styles.Style{
 		MaxWidth:  "1200px",

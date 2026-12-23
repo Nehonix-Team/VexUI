@@ -3,7 +3,7 @@ mod input
 from "icons" use { X }
 import (
 	"strings"
-	formstyles "github.com/Nehonix-Team/VexUI/theme/forms"
+	formstyles "vexui/theme/forms"
 )
 
 /**

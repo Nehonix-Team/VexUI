@@ -1,6 +1,6 @@
 mod input
 
-import formstyles "github.com/Nehonix-Team/VexUI/theme/forms"
+import formstyles "vexui/theme/forms"
 
 /**
  * Input renders an accessible, customizable text input styled 100% with govex/styles.

@@ -1,0 +1,359 @@
+mod selectbox
+
+import "fmt"
+
+from "icons" use { Search, ChevronsUpDown, Check, X }
+import formstyles "vexui/theme/forms"
+
+/**
+ * MultiSelect renders an accessible searchable multi-select dropdown with removable
+ * tag chips, keyboard navigation, optional maxSelections cap, and Select all / Clear footer.
+ */
+export component MultiSelect(
+	options []formstyles.SelectOption = nil,
+	values []string = nil,
+	defaultValues []string = nil,
+	label string = "",
+	placeholder string = "Select options...",
+	searchPlaceholder string = "Filter options...",
+	emptyText string = "No matching options",
+	variant string = "bordered",
+	size string = "md",
+	status string = "",
+	hint string = "",
+	errorText string = "",
+	maxSelections int = 0,
+	disabled bool = false,
+	ariaLabel string = "",
+	onChange func([]string) = nil,
+) {
+	state open = false
+	state query = ""
+	state activeIdx = 0
+	state internalVals = defaultValues
+	state hasInternal = false
+
+	derived currentVals = func() []string {
+		if onChange != nil {
+			return values
+		}
+		if hasInternal {
+			return internalVals
+		}
+		if len(values) > 0 {
+			return values
+		}
+		return defaultValues
+	}()
+
+	derived effectiveStatus = func() string {
+		if errorText != "" {
+			return "error"
+		}
+		return status
+	}()
+
+	derived effectiveAria = func() string {
+		if ariaLabel != "" {
+			return ariaLabel
+		}
+		if label != "" {
+			return label
+		}
+		return placeholder
+	}()
+
+	derived filtered = formstyles.FilterSelectOptions(options, query)
+	derived countLabel = func() string {
+		if maxSelections > 0 {
+			return fmt.Sprintf("%d / %d selected", len(currentVals), maxSelections)
+		}
+		return fmt.Sprintf("%d selected", len(currentVals))
+	}()
+
+	closeMenu := func() {
+		open = false
+		query = ""
+		activeIdx = 0
+	}
+
+	toggleMenu := func() {
+		if disabled {
+			return
+		}
+		if open {
+			closeMenu()
+			return
+		}
+		open = true
+		query = ""
+		activeIdx = formstyles.NextEnabledIndex(options, -1, 1)
+	}
+
+	commit := func(next []string) {
+		internalVals = next
+		hasInternal = true
+		if onChange != nil {
+			onChange(next)
+		}
+	}
+
+	toggleValue := func(val string) {
+		if disabled {
+			return
+		}
+		if formstyles.ContainsString(currentVals, val) {
+			commit(formstyles.RemoveString(currentVals, val))
+			return
+		}
+		if maxSelections > 0 && len(currentVals) >= maxSelections {
+			return
+		}
+		commit(formstyles.ToggleString(currentVals, val))
+	}
+
+	removeValue := func(val string) {
+		if disabled {
+			return
+		}
+		commit(formstyles.RemoveString(currentVals, val))
+	}
+
+	selectAll := func() {
+		if disabled || maxSelections > 0 {
+			return
+		}
+		commit(formstyles.AllEnabledValues(options))
+	}
+
+	clearAll := func() {
+		if disabled {
+			return
+		}
+		commit([]string{})
+	}
+
+	onSearchInput := func(v string) {
+		query = v
+		activeIdx = formstyles.NextEnabledIndex(formstyles.FilterSelectOptions(options, v), -1, 1)
+	}
+
+	onSearchKeyDown := func(key string) {
+		list := formstyles.FilterSelectOptions(options, query)
+		switch key {
+		case "ArrowDown":
+			activeIdx = formstyles.NextEnabledIndex(list, activeIdx, 1)
+		case "ArrowUp":
+			activeIdx = formstyles.NextEnabledIndex(list, activeIdx, -1)
+		case "Enter":
+			if activeIdx >= 0 && activeIdx < len(list) && !list[activeIdx].Disabled {
+				toggleValue(list[activeIdx].Value)
+			}
+		case "Escape":
+			closeMenu()
+		}
+	}
+
+	derived comboFocus = func() bool {
+		if open {
+			ctx.ClientEffectKey("vx-combo-focus", `
+				const inputs = document.querySelectorAll("[data-vx-combo-search='1']");
+				const el = inputs[inputs.length - 1];
+				if (el && document.activeElement !== el) el.focus({ preventScroll: true });
+			`)
+		}
+		return open
+	}()
+
+	derived anchorStyle = formstyles.ComboAnchorStyle(open)
+	derived triggerStyle = formstyles.ComboTriggerStyle(variant, size, effectiveStatus, open, disabled)
+	derived placeholderStyle = formstyles.ComboTriggerValueStyle(true)
+	derived chevronStyle = formstyles.ComboChevronStyle(open)
+
+    return (
+        <div style={formstyles.ComboFieldWrapStyle()}>
+            @go(if label != "" {
+                    <span style={formstyles.ComboLabelStyle()}>{label}</span>
+			})
+
+            <div style={anchorStyle}>
+                @go(if open {
+                        <button
+                            type="button"
+                            tabIndex={-1}
+                            aria-label="Close dropdown"
+                            style={formstyles.ComboBackdropStyle()}
+                            onClick={closeMenu}
+                        ></button>
+				})
+
+                <div style={triggerStyle}>
+                    <div style={formstyles.ComboChipsWrapStyle()}>
+                        @go(if len(currentVals) == 0 {
+                                <button
+                                    type="button"
+                                    aria-expanded={open}
+                                    aria-haspopup="listbox"
+                                    aria-label={effectiveAria}
+                                    disabled={disabled}
+                                    style={formstyles.ComboTriggerBtnStyle(disabled)}
+                                    onClick={toggleMenu}
+                                >
+                                    <span style={placeholderStyle}>{placeholder}</span>
+                                </button>
+						} else {
+							for _, v := range currentVals {
+								opt, ok := formstyles.FindSelectOption(options, v)
+								chipLabel := v
+								if ok && opt.Label != "" {
+									chipLabel = opt.Label
+								}
+                                    <span key={v} style={formstyles.ComboChipStyle()}>
+                                        <span style={formstyles.ComboChipLabelStyle()}>{chipLabel}</span>
+                                        @go(if !disabled {
+                                                <button
+                                                    type="button"
+                                                    aria-label={"Remove " + chipLabel}
+                                                    style={formstyles.ComboChipRemoveStyle()}
+                                                    onClick={() => removeValue(v)}
+                                                >
+                                                    <X size={11} />
+                                                </button>
+									})
+                                    </span>
+							}
+                                <button
+                                    type="button"
+                                    aria-expanded={open}
+                                    aria-haspopup="listbox"
+                                    aria-label={effectiveAria}
+                                    disabled={disabled}
+                                    style={formstyles.ComboTriggerBtnStyle(disabled)}
+                                    onClick={toggleMenu}
+                                >
+                                    <span></span>
+                                </button>
+						})
+                    </div>
+
+                    <div style={formstyles.ComboTrailingStyle()}>
+                        @go(if len(currentVals) > 0 && !disabled {
+                                <button
+                                    type="button"
+                                    aria-label="Clear all selections"
+                                    style={formstyles.ComboClearBtnStyle()}
+                                    onClick={clearAll}
+                                >
+                                    <X size={13} />
+                                </button>
+						})
+                        <button
+                            type="button"
+                            tabIndex={-1}
+                            aria-hidden="true"
+                            disabled={disabled}
+                            style={chevronStyle}
+                            onClick={toggleMenu}
+                        >
+                            <ChevronsUpDown size={15} />
+                        </button>
+                    </div>
+                </div>
+
+                @go(if open {
+                        <div style={formstyles.ComboPopoverStyle()}>
+                            <div style={formstyles.ComboSearchHeaderStyle()}>
+                                <Search size={14} />
+                                <input
+                                    type="search"
+                                    data-vx-combo-search="1"
+                                    value={query}
+                                    placeholder={searchPlaceholder}
+                                    aria-label={searchPlaceholder}
+                                    style={formstyles.ComboSearchInputStyle()}
+                                    onInput={onSearchInput}
+                                    onKeyDown={onSearchKeyDown}
+                                />
+                                @go(if query != "" {
+                                        <button
+                                            type="button"
+                                            aria-label="Clear search query"
+                                            style={formstyles.ComboClearBtnStyle()}
+                                            onClick={() => {
+										query = ""
+										activeIdx = formstyles.NextEnabledIndex(options, -1, 1)
+									}}
+                                        >
+                                            <X size={13} />
+                                        </button>
+							})
+                            </div>
+
+                            <div role="listbox" aria-multiselectable="true" aria-label={effectiveAria} style={formstyles.ComboListStyle()}>
+                                @go(if len(filtered) == 0 {
+                                        <div style={formstyles.ComboEmptyStyle()}>{emptyText}</div>
+							} else {
+								for i, opt := range filtered {
+									isSelected := formstyles.ContainsString(currentVals, opt.Value)
+									isAtCap := maxSelections > 0 && len(currentVals) >= maxSelections && !isSelected
+									isDisabled := opt.Disabled || isAtCap
+									isActive := i == activeIdx
+                                            <button
+                                                key={opt.Value}
+                                                type="button"
+                                                role="option"
+                                                aria-selected={isSelected}
+                                                disabled={isDisabled}
+                                                style={formstyles.ComboOptionStyle(isSelected, isActive, isDisabled)}
+                                                onClick={() => {
+											if !isDisabled {
+												toggleValue(opt.Value)
+											}
+										}}
+                                            >
+                                                <div style={formstyles.ComboOptionMainStyle()}>
+                                                    <div style={formstyles.ComboOptionRowStyle()}>
+                                                        <span style={formstyles.ComboOptionLabelStyle()}>{opt.Label}</span>
+                                                        @go(if opt.Badge != "" {
+                                                                <span style={formstyles.ComboOptionBadgeStyle()}>{opt.Badge}</span>
+												})
+                                                    </div>
+                                                    @go(if opt.Description != "" {
+                                                            <span style={formstyles.ComboOptionDescStyle()}>{opt.Description}</span>
+											})
+                                                </div>
+                                                <span style={formstyles.ComboCheckWrapStyle(isSelected)}>
+                                                    <Check size={15} />
+                                                </span>
+                                            </button>
+								}
+							})
+                            </div>
+
+                            <div style={formstyles.ComboFooterStyle()}>
+                                <span style={formstyles.ComboFooterMetaStyle()}>{countLabel}</span>
+                                <div style={formstyles.ComboFooterActionsStyle()}>
+                                    @go(if maxSelections == 0 {
+                                            <button type="button" style={formstyles.ComboFooterBtnStyle()} onClick={selectAll}>
+										Select all
+                                            </button>
+								})
+                                    @go(if len(currentVals) > 0 {
+                                            <button type="button" style={formstyles.ComboFooterBtnStyle()} onClick={clearAll}>
+										Clear
+                                            </button>
+								})
+                                </div>
+                            </div>
+                        </div>
+				})
+            </div>
+
+            @go(if errorText != "" {
+                    <span role="alert" style={formstyles.ErrorStyle()}>{errorText}</span>
+			} else if hint != "" {
+                    <span style={formstyles.HintStyle()}>{hint}</span>
+			})
+        </div>
+    )
+}

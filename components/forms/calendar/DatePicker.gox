@@ -1,0 +1,271 @@
+mod calendar
+
+from "icons" use { CalendarDays, ChevronDown, ChevronLeft, ChevronRight, X }
+import (
+	"strconv"
+	"vexui/theme"
+	formstyles "vexui/theme/forms"
+)
+
+/**
+ * DatePicker renders a form field button that opens an animated floating Calendar popover
+ * with click-outside dismissal, Escape key closing, optional clear button, and validation states.
+ *
+ * Props:
+ *   - label: visible label above the field
+ *   - value: selected ISO date ("YYYY-MM-DD")
+ *   - placeholder: placeholder shown when no date is selected
+ *   - minDate / maxDate: optional selectable bounds
+ *   - variant: "bordered" (default) or "filled"
+ *   - size: "sm", "md" (default), "lg"
+ *   - status: "", "success", "warning", "error"
+ *   - hint / errorText: helper or error text below the trigger
+ *   - clearable: shows inline clear button when a date is selected (default true)
+ *   - quickJump: shows month/year <select> pickers inside the popover header (default true)
+ *   - minYear: earliest year shown in quickJump (defaults to 1900)
+ *   - maxYear: latest year shown in quickJump (defaults to current year + 20)
+ *   - mondayFirst: starts weeks on Monday when true (default)
+ *   - disabled: disables interaction
+ *   - ariaLabel: fallback accessible label
+ *   - onChange: callback invoked with ISO date (or "" when cleared)
+ */
+export component DatePicker(
+	label string = "",
+	value string = "",
+	placeholder string = "Select a date",
+	minDate string = "",
+	maxDate string = "",
+	variant string = "bordered",
+	size string = "md",
+	status string = "",
+	hint string = "",
+	errorText string = "",
+	clearable bool = true,
+	quickJump bool = true,
+	minYear int = 1900,
+	maxYear int = 0,
+	mondayFirst bool = true,
+	disabled bool = false,
+	ariaLabel string = "",
+	onChange func(string) = nil,
+) {
+	initY, initM := formstyles.ResolveInitialMonth(value)
+	state open = false
+	state selected = value
+	state viewYear = initY
+	state viewMonth = initM
+
+	derived effectiveStatus = func() string {
+		if errorText != "" {
+			return "error"
+		}
+		return status
+	}()
+	derived effectiveAria = func() string {
+		if ariaLabel != "" {
+			return ariaLabel
+		}
+		if label != "" {
+			return label
+		}
+		return placeholder
+	}()
+	derived displayValue = func() string {
+		if selected == "" {
+			return placeholder
+		}
+		return formstyles.FormatHumanDate(selected)
+	}()
+	derived title = formstyles.MonthTitle(viewYear, viewMonth)
+	derived headers = formstyles.WeekdayHeaders(mondayFirst)
+	derived days = formstyles.BuildMonthGrid(viewYear, viewMonth, mondayFirst, minDate, maxDate)
+	derived monthOpts = formstyles.MonthShortOptions()
+	derived yearOpts = formstyles.YearRangeOptions(minYear, maxYear, viewYear, minDate, maxDate)
+
+	toggleOpen := func() {
+		if disabled {
+			return
+		}
+		if !open && selected != "" {
+			viewYear, viewMonth = formstyles.ResolveInitialMonth(selected)
+		}
+		open = !open
+	}
+	close := func() {
+		open = false
+	}
+	prevMonth := func() {
+		viewYear, viewMonth = formstyles.StepMonth(viewYear, viewMonth, -1)
+	}
+	nextMonth := func() {
+		viewYear, viewMonth = formstyles.StepMonth(viewYear, viewMonth, 1)
+	}
+	onMonthSelect := func(v string) {
+		if m, err := strconv.Atoi(v); err == nil && m >= 1 && m <= 12 {
+			viewMonth = m
+		}
+	}
+	onYearSelect := func(v string) {
+		if y, err := strconv.Atoi(v); err == nil && y >= 1 && y <= 9999 {
+			viewYear = y
+		}
+	}
+	pickDate := func(iso string, isDisabled bool) {
+		if isDisabled {
+			return
+		}
+		selected = iso
+		open = false
+		if onChange != nil {
+			onChange(iso)
+		}
+	}
+	clearDate := func() {
+		selected = ""
+		if onChange != nil {
+			onChange("")
+		}
+	}
+	goToday := func() {
+		today := formstyles.TodayISO()
+		viewYear, viewMonth = formstyles.ResolveInitialMonth(today)
+		selected = today
+		open = false
+		if onChange != nil {
+			onChange(today)
+		}
+	}
+
+	if open {
+		ctx.ClientEffectKey("vx-dp-esc", `
+			const onKey = (e) => {
+				if (e.key === "Escape") {
+					const btns = document.querySelectorAll("[data-vx-dp-esc]");
+					const b = btns[btns.length - 1];
+					if (b) { e.stopPropagation(); b.click(); }
+				}
+			};
+			window.addEventListener("keydown", onKey);
+			return () => window.removeEventListener("keydown", onKey);
+		`)
+	}
+
+    return (
+        <div style={formstyles.DatePickerRootStyle()}>
+            <div style={formstyles.FieldWrapperStyle()}>
+                @go(if label != "" {
+                        <span style={formstyles.LabelStyle()}>{label}</span>
+				})
+                <div style={formstyles.DatePickerRootStyle()}>
+                    <button
+                        type="button"
+                        disabled={disabled}
+                        aria-label={effectiveAria}
+                        aria-haspopup="dialog"
+                        aria-expanded={open}
+                        aria-invalid={effectiveStatus == "error"}
+                        style={formstyles.DatePickerTriggerStyle(variant, size, effectiveStatus, open, disabled)}
+                        onClick={toggleOpen}
+                    >
+                        <span style={formstyles.DatePickerTriggerLeftStyle()}>
+                            <CalendarDays size={16} color="#64748b" />
+                            <span style={formstyles.DatePickerTriggerValueStyle(selected != "")}>{displayValue}</span>
+                        </span>
+                        <ChevronDown size={15} color="#64748b" />
+                    </button>
+                    @go(if clearable && selected != "" && !disabled {
+                            <button type="button" aria-label="Clear date" style={formstyles.DatePickerClearBtnStyle()} onClick={clearDate}>
+                                <X size={12} />
+                            </button>
+					})
+                </div>
+                @go(if errorText != "" {
+                        <span role="alert" style={formstyles.ErrorStyle()}>{errorText}</span>
+				} else if hint != "" {
+                        <span style={formstyles.HintStyle()}>{hint}</span>
+				})
+            </div>
+
+            @go(if open {
+                    <div>
+                        <button type="button" tabIndex={-1} aria-label="Close calendar" style={formstyles.DatePickerBackdropStyle()} onClick={close}></button>
+                        <button type="button" tabIndex={-1} aria-hidden="true" data-vx-dp-esc="1" style={theme.ModalHiddenStyle()} onClick={close}></button>
+                        <div role="dialog" aria-label={effectiveAria} style={formstyles.DatePickerPopoverStyle()}>
+                            <header style={formstyles.CalendarHeaderStyle()}>
+                                @go(if quickJump {
+                                        <div style={formstyles.CalendarQuickJumpRowStyle()}>
+                                            <select
+                                                aria-label="Month"
+                                                style={formstyles.CalendarQuickSelectStyle()}
+                                                onChange={(v) => onMonthSelect(v)}
+                                            >
+                                                @go(for _, mo := range monthOpts {
+                                                        <option key={mo.Value} value={mo.Value} selected={mo.Value == strconv.Itoa(viewMonth)}>{mo.Label}</option>
+                                            })
+                                            </select>
+                                            <select
+                                                aria-label="Year"
+                                                style={formstyles.CalendarQuickSelectStyle()}
+                                                onChange={(v) => onYearSelect(v)}
+                                            >
+                                                @go(for _, yo := range yearOpts {
+                                                        <option key={yo.Value} value={yo.Value} selected={yo.Value == strconv.Itoa(viewYear)}>{yo.Label}</option>
+                                            })
+                                            </select>
+                                        </div>
+                                } else {
+                                        <h3 style={formstyles.CalendarTitleStyle("md")}>{title}</h3>
+                                })
+                                <div style={formstyles.CalendarNavGroupStyle()}>
+                                    <button type="button" aria-label="Previous month" style={formstyles.CalendarNavBtnStyle()} onClick={prevMonth}>
+                                        <ChevronLeft size={15} />
+                                    </button>
+                                    <button type="button" aria-label="Next month" style={formstyles.CalendarNavBtnStyle()} onClick={nextMonth}>
+                                        <ChevronRight size={15} />
+                                    </button>
+                                </div>
+                            </header>
+
+                            <div>
+                                <div style={formstyles.CalendarWeekdaysGridStyle()} aria-hidden="true">
+                                    @go(for _, h := range headers {
+                                            <span style={formstyles.CalendarWeekdayCellStyle("sm")}>{h}</span>
+								})
+                                </div>
+                                <div role="grid" aria-label={title} style={formstyles.CalendarDaysGridStyle(false)}>
+                                    @go(for _, d := range days {
+                                            <button
+                                                type="button"
+                                                key={d.ISO}
+                                                disabled={d.Disabled}
+                                                aria-label={d.AriaLabel}
+                                                aria-pressed={d.ISO == selected}
+                                                style={formstyles.CalendarDayBtnStyle(formstyles.CalendarDayVisual{
+											Size:     "sm",
+											InMonth:  d.InMonth,
+											IsToday:  d.IsToday,
+											Selected: d.ISO == selected,
+											Disabled: d.Disabled,
+										})}
+                                                onClick={() => pickDate(d.ISO, d.Disabled)}
+                                            >
+                                                <span>{strconv.Itoa(d.Day)}</span>
+                                            </button>
+								})
+                                </div>
+                            </div>
+
+                            <footer style={formstyles.CalendarFooterStyle()}>
+                                <button type="button" style={formstyles.CalendarTodayBtnStyle()} onClick={goToday}>
+								Today
+                                </button>
+                                <button type="button" style={formstyles.CalendarTodayBtnStyle()} onClick={close}>
+								Done
+                                </button>
+                            </footer>
+                        </div>
+                    </div>
+			})
+        </div>
+    )
+}
