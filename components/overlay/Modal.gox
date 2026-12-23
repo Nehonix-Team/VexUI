@@ -1,0 +1,103 @@
+mod overlay
+
+import (
+	"github.com/Nehonix-Team/VexUI/theme"
+	"govex/runtime"
+)
+
+/**
+ * Modal renders an accessible dialog over a dimmed backdrop, styled 100% with govex/styles.
+ *
+ * It is controlled: keep `open` in your own state and flip it from `onClose`.
+ * Closing happens from the "×" button, a click on the backdrop, or the Escape key.
+ *
+ * Props:
+ *   - open: whether the dialog is visible (nothing is rendered when false)
+ *   - title: dialog heading (also used as the accessible name)
+ *   - description: optional muted text under the title
+ *   - size: "sm", "md" (default), "lg", "xl", "full"
+ *   - blur: blurs the page behind the backdrop (defaults to true)
+ *   - closeOnBackdrop: clicking the backdrop calls onClose (defaults to true)
+ *   - closable: shows the "×" button (defaults to true)
+ *   - onClose: called when the user asks to close the dialog
+ *   - children: dialog body; end it with <ModalFooter> to add right-aligned action buttons
+ */
+export component Modal(
+	open bool = false,
+	title string = "",
+	description string = "",
+	size string = "md",
+	blur bool = true,
+	closeOnBackdrop bool = true,
+	closable bool = true,
+	onClose func() = nil,
+	children runtime.Children = nil,
+) {
+	derived rootStyle = theme.ModalRootStyle()
+	derived backdropStyle = theme.ModalBackdropStyle(blur)
+	derived panelStyle = theme.ModalPanelStyle(size)
+
+	onBackdrop := func() {
+		if closeOnBackdrop && onClose != nil {
+			onClose()
+		}
+	}
+	onCloseClick := func() {
+		if onClose != nil {
+			onClose()
+		}
+	}
+
+	// Escape support: a scoped, self-cleaning listener that clicks the dialog's close
+	// button (HTML has no way to receive key events before focus is inside the dialog).
+	// Re-runs only when `open` flips; the cleanup is called automatically.
+	if open {
+		ctx.ClientEffectKey("vx-modal-open", `
+			const closeBtn = () => { const l = document.querySelectorAll("[data-vx-modal-esc]"); return l[l.length - 1]; };
+			const onKey = (e) => { if (e.key === "Escape") { const b = closeBtn(); if (b) { e.stopPropagation(); b.click(); } } };
+			window.addEventListener("keydown", onKey);
+			const panel = document.querySelector("[data-vx-modal-panel]");
+			if (panel) panel.focus({ preventScroll: true });
+			return () => window.removeEventListener("keydown", onKey);
+		`)
+	}
+
+	return (
+		<div>
+			@go(if open {
+				<div style={rootStyle}>
+					<button type="button" tabIndex={-1} aria-label="Close dialog" style={backdropStyle} onClick={onBackdrop}></button>
+					<button type="button" tabIndex={-1} aria-hidden="true" data-vx-modal-esc="1" style={theme.ModalHiddenStyle()} onClick={onCloseClick}></button>
+					<div role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} data-vx-modal-panel="1" style={panelStyle}>
+						@go(if title != "" || closable {
+							<header style={theme.ModalHeaderStyle()}>
+								<div>
+									@go(if title != "" {
+										<h2 style={theme.ModalTitleStyle()}>{title}</h2>
+									})
+									@go(if description != "" {
+										<p style={theme.ModalDescriptionStyle()}>{description}</p>
+									})
+								</div>
+								@go(if closable {
+									<button type="button" aria-label="Close" style={theme.ModalCloseStyle()} onClick={onCloseClick}>×</button>
+								})
+							</header>
+						})
+						<div style={theme.ModalBodyStyle()}>{children}</div>
+					</div>
+				</div>
+			})
+		</div>
+	)
+}
+
+/**
+ * ModalFooter groups right-aligned action buttons at the bottom of a Modal.
+ * Place it as the last child of <Modal>.
+ */
+export component ModalFooter(children runtime.Children = nil) {
+	return (
+		<footer style={theme.ModalFooterStyle()}>{children}</footer>
+	)
+}

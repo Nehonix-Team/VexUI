@@ -8,5 +8,7 @@ map {
     data     -> "./components/data/"
     input    -> "./components/forms/input/"
     checkbox -> "./components/forms/checkbox/"
+    selectbox -> "./components/forms/selectbox/"
+    overlay  -> "./components/overlay/"
     icons -> "./.gox/pkg/govex-icons-42418f3c@v0.1.1/"
 }

@@ -1,0 +1,54 @@
+mod ui
+
+import "website/core/theme"
+
+/**
+ * PropsTable renders a standardized, accessible API props reference table
+ * for component documentation pages.
+ *
+ * Props:
+ *   - props: ordered slice of theme.PropDoc rows
+ *   - caption: optional visually-hidden table caption for screen readers
+ */
+export component PropsTable(props []theme.PropDoc, caption string = "") {
+    return (
+        <div style={theme.Site.TableWrap}>
+            <table style={theme.Site.Table}>
+                @go(if caption != "" {
+                        <caption class="gox-visually-hidden">{caption}</caption>
+				})
+                <thead>
+                    <tr>
+                        <th scope="col" style={theme.Site.Th}>Prop</th>
+                        <th scope="col" style={theme.Site.Th}>Type</th>
+                        <th scope="col" style={theme.Site.Th}>Default</th>
+                        <th scope="col" style={theme.Site.Th}>Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @go(for _, p := range props {
+                            <tr>
+                                <td style={theme.Site.Td}>
+                                    @go(for i, part := range theme.SplitPropNames(p.Name) {
+									@go(if i > 0 {
+                                                <span> / </span>
+									})
+                                            <code style={theme.Site.PropCode}>{part}</code>
+								})
+                                </td>
+                                <td style={theme.Site.Td}>{p.Type}</td>
+                                <td style={theme.Site.Td}>
+                                    @go(if p.Default != "" {
+                                            <span>{p.Default}</span>
+								} else {
+                                            <span>—</span>
+								})
+                                </td>
+                                <td style={theme.Site.Td}>{p.Description}</td>
+                            </tr>
+					})
+                </tbody>
+            </table>
+        </div>
+    )
+}

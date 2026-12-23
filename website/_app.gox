@@ -2,6 +2,7 @@ mod __app__
 
 from "layouts" use { Main, DocsLayout }
 from "pages" use { Home, Docs, Components, ButtonDoc, BadgeDoc, AlertDoc, CardDoc, InputDoc, CheckboxDoc, NotFound }
+from "pages" use {SelectDoc, ModalDoc}
 
 app {
     lang = "en"
@@ -26,6 +27,8 @@ routes {
         "/components/card"     -> CardDoc
         "/components/input"    -> InputDoc
         "/components/checkbox" -> CheckboxDoc
+        "/components/select"   -> SelectDoc
+        "/components/modal"    -> ModalDoc
     }
 
     _ -> NotFound

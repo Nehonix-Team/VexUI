@@ -12,6 +12,13 @@ import (
 export component DocsLayout() {
 	state sidebarOpen = false
 
+	derived currentPath = ctx.CurrentPath()
+	derived resetScroll = func() bool {
+		ctx.ClientEffectKey("docs-scroll-top:"+currentPath, `const el = document.querySelector("[data-docs-content]"); if (el && !location.hash) { el.scrollTop = 0; }`)
+		return true
+	}()
+	_ = resetScroll
+
 	derived menuLabel = func() string {
 		if sidebarOpen {
 			return "Close navigation"
@@ -23,38 +30,46 @@ export component DocsLayout() {
 		sidebarOpen = !sidebarOpen
 	}
 
-	return (
-		<div style={theme.Site.AppBody}>
-			<div style={theme.Site.SidebarMobileBar}>
-				<button
-					type="button"
-					style={theme.Site.SidebarToggleBtn}
-					aria-label="Toggle sidebar navigation"
-					aria-expanded={sidebarOpen}
-					onClick={toggleSidebar}
-				>
-					@go(if sidebarOpen {
-						<X size={15} />
+    return (
+        <div data-docs-layout="true" style={theme.Site.AppBody}>
+            <div style={theme.Site.SidebarMobileBar}>
+                <button
+                    type="button"
+                    style={theme.Site.SidebarToggleBtn}
+                    aria-label="Toggle sidebar navigation"
+                    aria-expanded={sidebarOpen}
+                    onClick={toggleSidebar}
+                >
+                    @go(if sidebarOpen {
+                            <X size={15} />
 					} else {
-						<Menu size={15} />
+                            <Menu size={15} />
 					})
-					<span>{menuLabel}</span>
-				</button>
-			</div>
+                    <span>{menuLabel}</span>
+                </button>
+            </div>
 
-			@go(if sidebarOpen {
-				<div style={theme.Site.SidebarMobileMenu}>
-					<SidebarNav />
-				</div>
+            @go(if sidebarOpen {
+                    <div style={theme.Site.SidebarMobileMenu}>
+                        <SidebarNav />
+                    </div>
 			})
 
-			<aside style={theme.Site.SidebarDesktop}>
-				<SidebarNav />
-			</aside>
+            <aside style={theme.Site.SidebarDesktop}>
+                <SidebarNav />
+            </aside>
 
-			<div style={theme.Site.ContentMain}>
-				<router.Outlet />
-			</div>
-		</div>
-	)
+            <div data-docs-content="true" style={theme.Site.ContentMain}>
+                <div style={theme.Site.ContentInner}>
+                    <router.Outlet />
+                </div>
+                <footer style={theme.Site.Footer}>
+                    <div style={theme.Site.FooterInner}>
+                        <span>VexUI — 100% govex/styles UI components for GoVex.</span>
+                        <span>MIT License · Nehonix-Team</span>
+                    </div>
+                </footer>
+            </div>
+        </div>
+    )
 }

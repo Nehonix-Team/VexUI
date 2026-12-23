@@ -1,7 +1,7 @@
 mod pages
 
 from "vexui" use { Input, PasswordInput, OTPInput, AuroraInput, ClearableSearch, StepperInput, TagInput, CounterTextarea, GlowSlider }
-from "ui" use { ComponentExample }
+from "ui" use { ComponentExample, PropsTable }
 import (
 	"govex/router"
 	"website/core/theme"
@@ -10,111 +10,46 @@ import (
 export component InputDoc(nav *router.Nav) {
 	nav.SetTitle("Input")
 
+	props := []theme.PropDoc{
+		theme.Prop("label", "string", `""`, `Visible label (floats inside for variant="floating")`),
+		theme.Prop("variant", "string", `"bordered"`, "bordered, filled, underlined, ghost, pill, floating"),
+		theme.Prop("status", "string", `""`, "success, warning, error (adds subtle shake on error)"),
+		theme.Prop("prefix / suffix", "string", `""`, "Inline leading / trailing addon text"),
+		theme.Prop("value", "string", `""`, "Controlled input value"),
+		theme.Prop("placeholder", "string", `""`, "Placeholder hint text"),
+		theme.Prop("inputType", "string", `"text"`, "text, email, password, search, url, number"),
+		theme.Prop("size", "string", `"md"`, "sm, md, lg"),
+		theme.Prop("hint / successText / errorText", "string", `""`, "Feedback text rendered below the input"),
+		theme.Prop("disabled", "bool", "false", "Disables interaction"),
+		theme.Prop("onInput / onChange", "func(string)", "nil", "Optional event handlers"),
+	}
+
 	state email = ""
 	onEmailInput := func(v string) { email = v }
 
-	return (
-		<div style={theme.Site.Container}>
-			<div style={theme.Site.DocLayout}>
-				<div style={theme.Site.Breadcrumb}>
-					<router.Link to="/components" style={theme.Site.CrumbLink}>Components</router.Link>
-					<span>/</span>
-					<span>Input</span>
-				</div>
+    return (
+        <div style={theme.Site.Container}>
+            <div style={theme.Site.DocLayout}>
+                <div style={theme.Site.Breadcrumb}>
+                    <router.Link to="/components" style={theme.Site.CrumbLink}>Components</router.Link>
+                    <span>/</span>
+                    <span>Input</span>
+                </div>
 
-				<header style={theme.Site.DocHeader}>
-					<h1 style={theme.Site.DocTitle}>Input</h1>
-					<p style={theme.Site.DocLead}>
+                <header style={theme.Site.DocHeader}>
+                    <h1 style={theme.Site.DocTitle}>Input</h1>
+                    <p style={theme.Site.DocLead}>
 						Modern accessible text inputs with 6 visual variants, animated floating labels,
 						prefix/suffix addons, validation states, and full Light/Dark mode support.
-					</p>
-				</header>
+                    </p>
+                </header>
 
-				<div style={theme.Site.TableWrap}>
-					<table style={theme.Site.Table}>
-						<thead>
-							<tr>
-								<th style={theme.Site.Th}>Prop</th>
-								<th style={theme.Site.Th}>Type</th>
-								<th style={theme.Site.Th}>Default</th>
-								<th style={theme.Site.Th}>Description</th>
-							</tr>
-						</thead>
-						<tbody>
-							<tr>
-								<td style={theme.Site.Td}><code style={theme.Site.PropCode}>label</code></td>
-								<td style={theme.Site.Td}>string</td>
-								<td style={theme.Site.Td}>&quot;&quot;</td>
-								<td style={theme.Site.Td}>Visible label (floats inside for variant=&quot;floating&quot;)</td>
-							</tr>
-							<tr>
-								<td style={theme.Site.Td}><code style={theme.Site.PropCode}>variant</code></td>
-								<td style={theme.Site.Td}>string</td>
-								<td style={theme.Site.Td}>&quot;bordered&quot;</td>
-								<td style={theme.Site.Td}>bordered, filled, underlined, ghost, pill, floating</td>
-							</tr>
-							<tr>
-								<td style={theme.Site.Td}><code style={theme.Site.PropCode}>status</code></td>
-								<td style={theme.Site.Td}>string</td>
-								<td style={theme.Site.Td}>&quot;&quot;</td>
-								<td style={theme.Site.Td}>success, warning, error (adds subtle shake on error)</td>
-							</tr>
-							<tr>
-								<td style={theme.Site.Td}><code style={theme.Site.PropCode}>prefix</code> / <code style={theme.Site.PropCode}>suffix</code></td>
-								<td style={theme.Site.Td}>string</td>
-								<td style={theme.Site.Td}>&quot;&quot;</td>
-								<td style={theme.Site.Td}>Inline leading / trailing addon text</td>
-							</tr>
-							<tr>
-								<td style={theme.Site.Td}><code style={theme.Site.PropCode}>value</code></td>
-								<td style={theme.Site.Td}>string</td>
-								<td style={theme.Site.Td}>&quot;&quot;</td>
-								<td style={theme.Site.Td}>Controlled input value</td>
-							</tr>
-							<tr>
-								<td style={theme.Site.Td}><code style={theme.Site.PropCode}>placeholder</code></td>
-								<td style={theme.Site.Td}>string</td>
-								<td style={theme.Site.Td}>&quot;&quot;</td>
-								<td style={theme.Site.Td}>Placeholder hint text</td>
-							</tr>
-							<tr>
-								<td style={theme.Site.Td}><code style={theme.Site.PropCode}>inputType</code></td>
-								<td style={theme.Site.Td}>string</td>
-								<td style={theme.Site.Td}>&quot;text&quot;</td>
-								<td style={theme.Site.Td}>text, email, password, search, url, number</td>
-							</tr>
-							<tr>
-								<td style={theme.Site.Td}><code style={theme.Site.PropCode}>size</code></td>
-								<td style={theme.Site.Td}>string</td>
-								<td style={theme.Site.Td}>&quot;md&quot;</td>
-								<td style={theme.Site.Td}>sm, md, lg</td>
-							</tr>
-							<tr>
-								<td style={theme.Site.Td}><code style={theme.Site.PropCode}>hint</code> / <code style={theme.Site.PropCode}>successText</code> / <code style={theme.Site.PropCode}>errorText</code></td>
-								<td style={theme.Site.Td}>string</td>
-								<td style={theme.Site.Td}>&quot;&quot;</td>
-								<td style={theme.Site.Td}>Feedback text rendered below the input</td>
-							</tr>
-							<tr>
-								<td style={theme.Site.Td}><code style={theme.Site.PropCode}>disabled</code></td>
-								<td style={theme.Site.Td}>bool</td>
-								<td style={theme.Site.Td}>false</td>
-								<td style={theme.Site.Td}>Disables interaction</td>
-							</tr>
-							<tr>
-								<td style={theme.Site.Td}><code style={theme.Site.PropCode}>onInput</code> / <code style={theme.Site.PropCode}>onChange</code></td>
-								<td style={theme.Site.Td}>func(string)</td>
-								<td style={theme.Site.Td}>nil</td>
-								<td style={theme.Site.Td}>Optional event handlers</td>
-							</tr>
-						</tbody>
-					</table>
-				</div>
+                <PropsTable caption="Input props" props={props} />
 
-				<ComponentExample
-					title="Interactive input"
-					column={true}
-					code={`from "vexui" use { Input }
+                <ComponentExample
+                    title="Interactive input"
+                    column={true}
+                    code={`from "vexui" use { Input }
 
 state email = ""
 onEmail := func(v string) { email = v }
@@ -127,158 +62,158 @@ onEmail := func(v string) { email = v }
     hint="We will never share your email."
     onInput={onEmail}
 />`}
-				>
-					<Input
-						label="Email address"
-						inputType="email"
-						value={email}
-						placeholder="you@example.com"
-						hint="We will never share your email."
-						onInput={onEmailInput}
-					/>
-					<span style={theme.Site.HeroMeta}>Current value: {email}</span>
-				</ComponentExample>
+                >
+                    <Input
+                        label="Email address"
+                        inputType="email"
+                        value={email}
+                        placeholder="you@example.com"
+                        hint="We will never share your email."
+                        onInput={onEmailInput}
+                    />
+                    <span style={theme.Site.HeroMeta}>Current value: {email}</span>
+                </ComponentExample>
 
-				<ComponentExample
-					title="Variants"
-					desc="Choose between bordered, filled, underlined, ghost, and pill shells."
-					column={true}
-					code={`from "vexui" use { Input }
+                <ComponentExample
+                    title="Variants"
+                    desc="Choose between bordered, filled, underlined, ghost, and pill shells."
+                    column={true}
+                    code={`from "vexui" use { Input }
 
 <Input label="Bordered (default)" variant="bordered" placeholder="Classic crisp border" />
 <Input label="Filled" variant="filled" placeholder="Soft surface that brightens on focus" />
 <Input label="Underlined" variant="underlined" placeholder="Minimal bottom bar" />
 <Input label="Ghost" variant="ghost" placeholder="Blends in until focused" />
 <Input label="Pill" variant="pill" placeholder="Search components..." inputType="search" />`}
-				>
-					<Input label="Bordered (default)" variant="bordered" placeholder="Classic crisp border" />
-					<Input label="Filled" variant="filled" placeholder="Soft surface that brightens on focus" />
-					<Input label="Underlined" variant="underlined" placeholder="Minimal bottom bar" />
-					<Input label="Ghost" variant="ghost" placeholder="Blends in until focused" />
-					<Input label="Pill" variant="pill" placeholder="Search components..." inputType="search" />
-				</ComponentExample>
+                >
+                    <Input label="Bordered (default)" variant="bordered" placeholder="Classic crisp border" />
+                    <Input label="Filled" variant="filled" placeholder="Soft surface that brightens on focus" />
+                    <Input label="Underlined" variant="underlined" placeholder="Minimal bottom bar" />
+                    <Input label="Ghost" variant="ghost" placeholder="Blends in until focused" />
+                    <Input label="Pill" variant="pill" placeholder="Search components..." inputType="search" />
+                </ComponentExample>
 
-				<ComponentExample
-					title="Floating label"
-					desc="Click inside or type to animate the label upward with pure CSS :has() + govex/styles."
-					column={true}
-					code={`from "vexui" use { Input }
+                <ComponentExample
+                    title="Floating label"
+                    desc="Click inside or type to animate the label upward with pure CSS :has() + govex/styles."
+                    column={true}
+                    code={`from "vexui" use { Input }
 
 <Input label="Full name" variant="floating" />
 <Input label="Work email" variant="floating" inputType="email" />
 <Input label="Password" variant="floating" inputType="password" size="lg" />`}
-				>
-					<Input label="Full name" variant="floating" />
-					<Input label="Work email" variant="floating" inputType="email" />
-					<Input label="Password" variant="floating" inputType="password" size="lg" />
-				</ComponentExample>
+                >
+                    <Input label="Full name" variant="floating" />
+                    <Input label="Work email" variant="floating" inputType="email" />
+                    <Input label="Password" variant="floating" inputType="password" size="lg" />
+                </ComponentExample>
 
-				<ComponentExample
-					title="Prefix & suffix addons"
-					desc="Inline leading and trailing context labels share the focus ring seamlessly."
-					column={true}
-					code={`from "vexui" use { Input }
+                <ComponentExample
+                    title="Prefix & suffix addons"
+                    desc="Inline leading and trailing context labels share the focus ring seamlessly."
+                    column={true}
+                    code={`from "vexui" use { Input }
 
 <Input label="Website" prefix="https://" placeholder="vexui.dev" />
 <Input label="Username" prefix="@" suffix=".govex" placeholder="idevo" />
 <Input label="Budget" prefix="$" suffix="USD" inputType="number" placeholder="250" />`}
-				>
-					<Input label="Website" prefix="https://" placeholder="vexui.dev" />
-					<Input label="Username" prefix="@" suffix=".govex" placeholder="idevo" />
-					<Input label="Budget" prefix="$" suffix="USD" inputType="number" placeholder="250" />
-				</ComponentExample>
+                >
+                    <Input label="Website" prefix="https://" placeholder="vexui.dev" />
+                    <Input label="Username" prefix="@" suffix=".govex" placeholder="idevo" />
+                    <Input label="Budget" prefix="$" suffix="USD" inputType="number" placeholder="250" />
+                </ComponentExample>
 
-				<ComponentExample
-					title="Validation states"
-					desc="Semantic focus glows with an animated shake on error (respects prefers-reduced-motion)."
-					column={true}
-					code={`from "vexui" use { Input }
+                <ComponentExample
+                    title="Validation states"
+                    desc="Semantic focus glows with an animated shake on error (respects prefers-reduced-motion)."
+                    column={true}
+                    code={`from "vexui" use { Input }
 
 <Input label="Username" value="idevo" successText="This handle is available." />
 <Input label="API endpoint" value="http://legacy.local" status="warning" hint="Consider switching to HTTPS." />
 <Input label="Email" value="bad-email" errorText="Please enter a valid email address." />`}
-				>
-					<Input label="Username" value="idevo" successText="This handle is available." />
-					<Input label="API endpoint" value="http://legacy.local" status="warning" hint="Consider switching to HTTPS." />
-					<Input label="Email" value="bad-email" errorText="Please enter a valid email address." />
-				</ComponentExample>
+                >
+                    <Input label="Username" value="idevo" successText="This handle is available." />
+                    <Input label="API endpoint" value="http://legacy.local" status="warning" hint="Consider switching to HTTPS." />
+                    <Input label="Email" value="bad-email" errorText="Please enter a valid email address." />
+                </ComponentExample>
 
-				<ComponentExample
-					title="Sizes & disabled"
-					column={true}
-					code={`from "vexui" use { Input }
+                <ComponentExample
+                    title="Sizes & disabled"
+                    column={true}
+                    code={`from "vexui" use { Input }
 
 <Input label="Small" size="sm" placeholder="Small input" />
 <Input label="Medium" size="md" placeholder="Medium input (default)" />
 <Input label="Large" size="lg" placeholder="Large input" />
 <Input label="Disabled" value="Read only value" disabled={true} />`}
-				>
-					<Input label="Small" size="sm" placeholder="Small input" />
-					<Input label="Medium" size="md" placeholder="Medium input (default)" />
-					<Input label="Large" size="lg" placeholder="Large input" />
-					<Input label="Disabled" value="Read only value" disabled={true} />
-				</ComponentExample>
+                >
+                    <Input label="Small" size="sm" placeholder="Small input" />
+                    <Input label="Medium" size="md" placeholder="Medium input (default)" />
+                    <Input label="Large" size="lg" placeholder="Large input" />
+                    <Input label="Disabled" value="Read only value" disabled={true} />
+                </ComponentExample>
 
-				<ComponentExample
-					title="Password strength"
-					desc="Built-in show/hide toggle and live 4-segment password strength meter."
-					column={true}
-					code={`from "vexui" use { PasswordInput }
+                <ComponentExample
+                    title="Password strength"
+                    desc="Built-in show/hide toggle and live 4-segment password strength meter."
+                    column={true}
+                    code={`from "vexui" use { PasswordInput }
 
 <PasswordInput label="Create password" placeholder="8+ chars, upper, digit, symbol" />`}
-				>
-					<PasswordInput label="Create password" placeholder="8+ chars, upper, digit, symbol" />
-				</ComponentExample>
+                >
+                    <PasswordInput label="Create password" placeholder="8+ chars, upper, digit, symbol" />
+                </ComponentExample>
 
-				<ComponentExample
-					title="OTP code"
-					desc="Pop-animated digit cells backed by a transparent native one-time-code input."
-					code={`from "vexui" use { OTPInput }
+                <ComponentExample
+                    title="OTP code"
+                    desc="Pop-animated digit cells backed by a transparent native one-time-code input."
+                    code={`from "vexui" use { OTPInput }
 
 <OTPInput length={6} />`}
-				>
-					<OTPInput length={6} />
-				</ComponentExample>
+                >
+                    <OTPInput length={6} />
+                </ComponentExample>
 
-				<ComponentExample
-					title="Aurora & clearable search"
-					desc="Animated rainbow gradient border (AuroraInput) and pill search with live clear button."
-					column={true}
-					code={`from "vexui" use { AuroraInput, ClearableSearch }
+                <ComponentExample
+                    title="Aurora & clearable search"
+                    desc="Animated rainbow gradient border (AuroraInput) and pill search with live clear button."
+                    column={true}
+                    code={`from "vexui" use { AuroraInput, ClearableSearch }
 
 <AuroraInput placeholder="Ask anything..." />
 <ClearableSearch placeholder="Search components..." />`}
-				>
-					<AuroraInput placeholder="Ask anything..." />
-					<ClearableSearch placeholder="Search components..." />
-				</ComponentExample>
+                >
+                    <AuroraInput placeholder="Ask anything..." />
+                    <ClearableSearch placeholder="Search components..." />
+                </ComponentExample>
 
-				<ComponentExample
-					title="Stepper & tag input"
-					desc="Tactile numeric counter and Enter-to-add animated chip editor."
-					column={true}
-					code={`from "vexui" use { StepperInput, TagInput }
+                <ComponentExample
+                    title="Stepper & tag input"
+                    desc="Tactile numeric counter and Enter-to-add animated chip editor."
+                    column={true}
+                    code={`from "vexui" use { StepperInput, TagInput }
 
 <StepperInput initial={1} minVal={0} maxVal={10} />
 <TagInput placeholder="Add tag and press Enter" />`}
-				>
-					<StepperInput initial={1} minVal={0} maxVal={10} />
-					<TagInput placeholder="Add tag and press Enter" />
-				</ComponentExample>
+                >
+                    <StepperInput initial={1} minVal={0} maxVal={10} />
+                    <TagInput placeholder="Add tag and press Enter" />
+                </ComponentExample>
 
-				<ComponentExample
-					title="Counter textarea & glow slider"
-					desc="Live character progress bar and range slider with dynamic glow intensity."
-					column={true}
-					code={`from "vexui" use { CounterTextarea, GlowSlider }
+                <ComponentExample
+                    title="Counter textarea & glow slider"
+                    desc="Live character progress bar and range slider with dynamic glow intensity."
+                    column={true}
+                    code={`from "vexui" use { CounterTextarea, GlowSlider }
 
 <CounterTextarea placeholder="Write your bio..." maxLength={160} />
 <GlowSlider initial={40} minVal={0} maxVal={100} unit="%" />`}
-				>
-					<CounterTextarea placeholder="Write your bio..." maxLength={160} />
-					<GlowSlider initial={40} minVal={0} maxVal={100} unit="%" />
-				</ComponentExample>
-			</div>
-		</div>
-	)
+                >
+                    <CounterTextarea placeholder="Write your bio..." maxLength={160} />
+                    <GlowSlider initial={40} minVal={0} maxVal={100} unit="%" />
+                </ComponentExample>
+            </div>
+        </div>
+    )
 }

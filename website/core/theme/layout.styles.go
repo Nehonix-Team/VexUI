@@ -32,6 +32,17 @@ var defaultLayoutStyles = LayoutStyles{
 		Bg:            "#ffffff",
 		Color:         "#0f172a",
 		FontFamily:    "system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+		Rules: map[string]*styles.Style{
+			":has([data-docs-layout])": {
+				Lg: &styles.Style{
+					Height:   "100dvh",
+					Overflow: "hidden",
+				},
+			},
+			":has([data-docs-layout]) > [data-site-footer]": {
+				Display: "none",
+			},
+		},
 		Dark: &styles.Style{
 			Bg:    "#0b1120",
 			Color: "#f8fafc",
@@ -41,6 +52,9 @@ var defaultLayoutStyles = LayoutStyles{
 		Position:       "sticky",
 		Top:            "0",
 		ZIndex:         "30",
+		Height:         "60px",
+		BoxSizing:      "border-box",
+		FlexShrink:     "0",
 		Bg:             "rgba(255, 255, 255, 0.88)",
 		BackdropFilter: "blur(12px)",
 		BorderBottom:   "1px solid #e2e8f0",
@@ -51,8 +65,9 @@ var defaultLayoutStyles = LayoutStyles{
 	},
 	NavInner: styles.Style{
 		MaxWidth:       "1200px",
+		Height:         "100%",
 		Margin:         "0 auto",
-		Padding:        "12px 24px",
+		Padding:        "0 24px",
 		Display:        "flex",
 		AlignItems:     "center",
 		JustifyContent: "space-between",
@@ -200,7 +215,17 @@ var defaultLayoutStyles = LayoutStyles{
 		},
 	},
 	Main: styles.Style{
-		Flex: "1",
+		Flex:          "1",
+		MinHeight:     "0",
+		Display:       "flex",
+		FlexDirection: "column",
+		Rules: map[string]*styles.Style{
+			":has([data-docs-layout])": {
+				Lg: &styles.Style{
+					Overflow: "hidden",
+				},
+			},
+		},
 	},
 	Container: styles.Style{
 		MaxWidth:  "1200px",

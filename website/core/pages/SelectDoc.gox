@@ -1,0 +1,105 @@
+mod pages
+
+from "vexui" use { Select }
+from "ui" use { ComponentExample, PropsTable }
+import (
+	"govex/router"
+	"website/core/theme"
+	formstyles "github.com/Nehonix-Team/VexUI/theme/forms"
+)
+
+export component SelectDoc(nav *router.Nav) {
+	nav.SetTitle("Select")
+
+	props := []theme.PropDoc{
+		theme.Prop("label", "string", `""`, "Visible label above the field"),
+		theme.Prop("options", "[]SelectOption", "nil", `Build with formstyles.Opts("a", "b") or a list of SelectOption (fields Value, Label, Disabled)`),
+		theme.Prop("value", "string", `""`, "Selected value (controlled)"),
+		theme.Prop("placeholder", "string", `""`, "Disabled first entry shown while no value is selected"),
+		theme.Prop("variant", "string", `"bordered"`, "bordered, filled, ghost"),
+		theme.Prop("size", "string", `"md"`, "sm, md, lg"),
+		theme.Prop("status", "string", `""`, "success, warning, error"),
+		theme.Prop("hint / errorText", "string", `""`, "Helper text, or an error message (forces the error status)"),
+		theme.Prop("disabled / required", "bool", "false", "Native behaviour"),
+		theme.Prop("onChange", "func(string)", "nil", "Receives the selected value"),
+	}
+
+	state plan = ""
+	state country = "fr"
+	state size = "md"
+	onPlan := func(v string) { plan = v }
+	onCountry := func(v string) { country = v }
+	onSize := func(v string) { size = v }
+
+	derived planText = func() string {
+		if plan == "" {
+			return "nothing selected"
+		}
+		return plan
+	}()
+	plans := formstyles.Opts("starter", "pro", "enterprise")
+	countries := []formstyles.SelectOption{
+		{Value: "fr", Label: "France"},
+		{Value: "ci", Label: "Côte d'Ivoire"},
+		{Value: "us", Label: "United States"},
+		{Value: "xx", Label: "Unavailable", Disabled: true},
+	}
+
+    return (
+        <div style={theme.Site.Container}>
+            <div style={theme.Site.DocLayout}>
+                <div style={theme.Site.Breadcrumb}>
+                    <router.Link to="/components" style={theme.Site.CrumbLink}>Components</router.Link>
+                    <span>/</span>
+                    <span>Select</span>
+                </div>
+
+                <header style={theme.Site.DocHeader}>
+                    <h1 style={theme.Site.DocTitle}>Select</h1>
+                    <p style={theme.Site.DocLead}>
+						Accessible native select with typed options, three variants, three sizes, status colors and a built-in chevron — 100% govex/styles, zero JavaScript.
+                    </p>
+                </header>
+
+                <PropsTable caption="Select props" props={props} />
+
+                <ComponentExample
+                    title="Interactive select"
+                    column={true}
+                    code={`from "vexui" use { Select }
+
+state plan = ""
+onPlan := func(v string) { plan = v }
+
+<Select
+    label="Plan"
+    placeholder="Choose a plan"
+    options={formstyles.Opts("starter", "pro", "enterprise")}
+    value={plan}
+    onChange={onPlan}
+/>`}
+                >
+                    <Select label="Plan" placeholder="Choose a plan" options={plans} value={plan} onChange={onPlan} hint="Pick one to see the value below." />
+                    <span style={theme.Site.HeroMeta}>Current value: {planText}</span>
+                </ComponentExample>
+
+                <ComponentExample
+                    title="Variants, sizes and states"
+                    column={true}
+                    code={`<Select variant="filled" label="Country" options={countries} value={country} onChange={onCountry} />
+<Select variant="ghost" size="sm" ariaLabel="Size" options={formstyles.Opts("sm", "md", "lg")} value={size} onChange={onSize} />
+<Select label="Plan" status="success" options={plans} value="pro" />
+<Select label="Plan" errorText="Please choose a plan" placeholder="Choose a plan" options={plans} />
+<Select label="Plan" disabled={true} options={plans} value="starter" />`}
+                >
+                    <Select variant="filled" label="Country" options={countries} value={country} onChange={onCountry} />
+                    <Select variant="ghost" size="sm" ariaLabel="Size" options={formstyles.Opts("sm", "md", "lg")} value={size} onChange={onSize} />
+                    <Select label="Plan" status="success" options={plans} value="pro" />
+                    <Select label="Plan" errorText="Please choose a plan" placeholder="Choose a plan" options={plans} />
+                    <Select label="Plan" disabled={true} options={plans} value="starter" />
+                </ComponentExample>
+
+            </div>
+        </div>
+    )
+}

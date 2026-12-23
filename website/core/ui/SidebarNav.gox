@@ -68,6 +68,12 @@ export component SidebarNav() {
 					<router.Link to="/components/checkbox" style={theme.Site.SidebarLink} activeStyle={theme.Site.SidebarLinkActive}>
 						Checkbox
 					</router.Link>
+					<router.Link to="/components/select" style={theme.Site.SidebarLink} activeStyle={theme.Site.SidebarLinkActive}>
+						Select
+					</router.Link>
+					<router.Link to="/components/modal" style={theme.Site.SidebarLink} activeStyle={theme.Site.SidebarLinkActive}>
+						Modal
+					</router.Link>
 				</div>
 			</div>
 		</nav>

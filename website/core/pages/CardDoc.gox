@@ -1,7 +1,7 @@
 mod pages
 
 from "vexui" use { Badge, Button, Card, IntegrationCard }
-from "ui" use { ComponentExample }
+from "ui" use { ComponentExample, PropsTable }
 import (
 	"govex/router"
 	"website/core/theme"
@@ -9,6 +9,15 @@ import (
 
 export component CardDoc(nav *router.Nav) {
 	nav.SetTitle("Card")
+
+	props := []theme.PropDoc{
+		theme.Prop("title", "string", `""`, "Optional card heading"),
+		theme.Prop("subtitle", "string", `""`, "Optional muted subheading"),
+		theme.Prop("variant", "string", `"default"`, "default, glow (@property conic border), glass, interactive"),
+		theme.Prop("bordered", "bool", "true", "Adds a 1px border adapted to Light/Dark mode"),
+		theme.Prop("compact", "bool", "false", "Reduces internal padding"),
+		theme.Prop("shadow", "string", `"sm"`, "none, sm, md, lg"),
+	}
 
     return (
         <div style={theme.Site.Container}>
@@ -26,56 +35,7 @@ export component CardDoc(nav *router.Nav) {
                     </p>
                 </header>
 
-                <div style={theme.Site.TableWrap}>
-                    <table style={theme.Site.Table}>
-                        <thead>
-                            <tr>
-                                <th style={theme.Site.Th}>Prop</th>
-                                <th style={theme.Site.Th}>Type</th>
-                                <th style={theme.Site.Th}>Default</th>
-                                <th style={theme.Site.Th}>Description</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td style={theme.Site.Td}><code style={theme.Site.PropCode}>title</code></td>
-                                <td style={theme.Site.Td}>string</td>
-                                <td style={theme.Site.Td}>&quot;&quot;</td>
-                                <td style={theme.Site.Td}>Optional card heading</td>
-                            </tr>
-                            <tr>
-                                <td style={theme.Site.Td}><code style={theme.Site.PropCode}>subtitle</code></td>
-                                <td style={theme.Site.Td}>string</td>
-                                <td style={theme.Site.Td}>&quot;&quot;</td>
-                                <td style={theme.Site.Td}>Optional muted subheading</td>
-                            </tr>
-                            <tr>
-                                <td style={theme.Site.Td}><code style={theme.Site.PropCode}>variant</code></td>
-                                <td style={theme.Site.Td}>string</td>
-                                <td style={theme.Site.Td}>&quot;default&quot;</td>
-                                <td style={theme.Site.Td}>default, glow (@property conic border), glass, interactive</td>
-                            </tr>
-                            <tr>
-                                <td style={theme.Site.Td}><code style={theme.Site.PropCode}>bordered</code></td>
-                                <td style={theme.Site.Td}>bool</td>
-                                <td style={theme.Site.Td}>true</td>
-                                <td style={theme.Site.Td}>Adds a 1px border adapted to Light/Dark mode</td>
-                            </tr>
-                            <tr>
-                                <td style={theme.Site.Td}><code style={theme.Site.PropCode}>compact</code></td>
-                                <td style={theme.Site.Td}>bool</td>
-                                <td style={theme.Site.Td}>false</td>
-                                <td style={theme.Site.Td}>Reduces internal padding</td>
-                            </tr>
-                            <tr>
-                                <td style={theme.Site.Td}><code style={theme.Site.PropCode}>shadow</code></td>
-                                <td style={theme.Site.Td}>string</td>
-                                <td style={theme.Site.Td}>&quot;sm&quot;</td>
-                                <td style={theme.Site.Td}>none, sm, md, lg</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
+                <PropsTable caption="Card props" props={props} />
 
                 <ComponentExample
                     title="Default card"

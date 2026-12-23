@@ -1,0 +1,100 @@
+mod pages
+
+from "vexui" use { Modal, ModalFooter, Button }
+from "ui" use { ComponentExample, PropsTable }
+import (
+	"govex/router"
+	"website/core/theme"
+	
+)
+
+export component ModalDoc(nav *router.Nav) {
+	nav.SetTitle("Modal")
+
+	props := []theme.PropDoc{
+		theme.Prop("open", "bool", "false", "Controlled visibility. Nothing is rendered when false"),
+		theme.Prop("title / description", "string", `""`, "Heading (also the accessible name) and muted text under it"),
+		theme.Prop("size", "string", `"md"`, "sm, md, lg, xl, full"),
+		theme.Prop("blur", "bool", "true", "Blur the page behind the backdrop"),
+		theme.Prop("closeOnBackdrop", "bool", "true", "Clicking the backdrop calls onClose"),
+		theme.Prop("closable", "bool", "true", "Show the × button"),
+		theme.Prop("onClose", "func()", "nil", "Called from ×, backdrop click or the Escape key"),
+		theme.Prop("children", "Children", "nil", "Dialog body. End it with <ModalFooter> for right-aligned actions"),
+	}
+
+	state basic = false
+	state confirm = false
+	state deleted = 0
+	closeBasic := func() { basic = false }
+	closeConfirm := func() { confirm = false }
+	openBasic := func() { basic = true }
+	openConfirm := func() { confirm = true }
+	doDelete := func() {
+		deleted = deleted + 1
+		confirm = false
+	}
+
+
+    return (
+        <div style={theme.Site.Container}>
+            <div style={theme.Site.DocLayout}>
+                <div style={theme.Site.Breadcrumb}>
+                    <router.Link to="/components" style={theme.Site.CrumbLink}>Components</router.Link>
+                    <span>/</span>
+                    <span>Modal</span>
+                </div>
+
+                <header style={theme.Site.DocHeader}>
+                    <h1 style={theme.Site.DocTitle}>Modal</h1>
+                    <p style={theme.Site.DocLead}>
+						Accessible dialog with backdrop, Escape and click-outside closing, five sizes and an optional footer — 100% govex/styles, zero JavaScript.
+                    </p>
+                </header>
+
+                <PropsTable caption="Modal props" props={props} />
+
+                <ComponentExample
+                    title="Basic modal"
+                    column={true}
+                    code={`from "vexui" use { Modal, ModalFooter, Button }
+
+state open = false
+close := func() { open = false }
+
+<Button onClick={() => open = true}>Open</Button>
+<Modal open={open} title="Welcome" description="Built with govex/styles only." onClose={close}>
+    <p>Press Escape, click outside or use the × button to close.</p>
+</Modal>`}
+                >
+                    <Button onClick={openBasic}>Open modal</Button>
+                    <Modal open={basic} title="Welcome" description="Built with govex/styles only." onClose={closeBasic}>
+                        <p>Press Escape, click outside or use the × button to close.</p>
+                    </Modal>
+                </ComponentExample>
+
+                <ComponentExample
+                    title="Confirmation with footer actions"
+                    column={true}
+                    code={`<Modal open={confirm} title="Delete project?" size="sm" closeOnBackdrop={false} onClose={closeConfirm}>
+    This action cannot be undone.
+    <ModalFooter>
+        <Button variant="ghost" onClick={closeConfirm}>Cancel</Button>
+        <Button variant="danger" onClick={doDelete}>Delete</Button>
+    </ModalFooter>
+</Modal>`}
+                >
+                    <Button variant="danger" onClick={openConfirm}>Delete project</Button>
+                    <Modal open={confirm} title="Delete project?" size="sm" closeOnBackdrop={false} onClose={closeConfirm}>
+						This action cannot be undone.
+                        <ModalFooter>
+                            <Button variant="ghost" onClick={closeConfirm}>Cancel</Button>
+                            <Button variant="danger" onClick={doDelete}>Delete</Button>
+                        </ModalFooter>
+                    </Modal>
+                    <span style={theme.Site.HeroMeta}>Projects deleted: {deleted}</span>
+                </ComponentExample>
+
+            </div>
+        </div>
+    )
+}

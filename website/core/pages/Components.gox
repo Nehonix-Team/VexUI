@@ -1,7 +1,8 @@
 mod pages
 
-from "vexui" use { Button, Badge, Alert, Card, Input, Checkbox }
+from "vexui" use { Button, Badge, Alert, Card, Input, Checkbox, Select }
 import (
+	formstyles "github.com/Nehonix-Team/VexUI/theme/forms"
 	"govex/router"
 	"website/core/theme"
 )
@@ -83,6 +84,25 @@ export component Components(nav *router.Nav) {
 						<h2 style={theme.Site.CardLinkTitle}>Checkbox</h2>
 						<p style={theme.Site.CardLinkDesc}>
 							Accessible checkbox with 6 semantic variants, 3 sizes, and optional helper text.
+						</p>
+					</router.Link>
+					<router.Link to="/components/select" style={theme.Site.CardLink}>
+						<div style={theme.Site.PreviewBox}>
+							<Select ariaLabel="Plan" options={formstyles.Opts("starter", "pro")} value="pro" />
+						</div>
+						<h2 style={theme.Site.CardLinkTitle}>Select</h2>
+						<p style={theme.Site.CardLinkDesc}>
+							Native select with typed options, variants, sizes and status colors.
+						</p>
+					</router.Link>
+
+					<router.Link to="/components/modal" style={theme.Site.CardLink}>
+						<div style={theme.Site.PreviewBox}>
+							<Badge>Dialog</Badge>
+						</div>
+						<h2 style={theme.Site.CardLinkTitle}>Modal</h2>
+						<p style={theme.Site.CardLinkDesc}>
+							Accessible dialog with backdrop, Escape to close, sizes and footer actions.
 						</p>
 					</router.Link>
 				</div>
