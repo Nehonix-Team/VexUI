@@ -1,5 +1,6 @@
 mod input
 
+from "icons" use { Sparkles }
 import formstyles "github.com/Nehonix-Team/VexUI/theme/forms"
 
 /**
@@ -27,7 +28,9 @@ export component AuroraInput(
 	return (
 		<div style={formstyles.FxAurora()}>
 			<label style={formstyles.FxShell("12px")}>
-				<span aria-hidden="true">✨</span>
+				<span style={formstyles.FxIcon()} aria-hidden="true">
+					<Sparkles size={16} color="#8b5cf6" />
+				</span>
 				<input
 					type="text"
 					value={prompt}

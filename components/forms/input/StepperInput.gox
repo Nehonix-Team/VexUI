@@ -1,5 +1,6 @@
 mod input
 
+from "icons" use { Minus, Plus }
 import formstyles "github.com/Nehonix-Team/VexUI/theme/forms"
 
 /**
@@ -42,9 +43,13 @@ export component StepperInput(
 
 	return (
 		<div style={formstyles.FxShell("12px")}>
-			<button type="button" style={formstyles.FxButton()} aria-label="Decrease" onClick={dec}>−</button>
+			<button type="button" style={formstyles.FxButton()} aria-label="Decrease" onClick={dec}>
+				<Minus size={16} />
+			</button>
 			<output style={formstyles.FxStepperValue()} aria-label={ariaLabel}>{qty}</output>
-			<button type="button" style={formstyles.FxButton()} aria-label="Increase" onClick={inc}>+</button>
+			<button type="button" style={formstyles.FxButton()} aria-label="Increase" onClick={inc}>
+				<Plus size={16} />
+			</button>
 		</div>
 	)
 }

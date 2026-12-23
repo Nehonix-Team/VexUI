@@ -1,7 +1,7 @@
 package theme
 
 import (
-	"github.com/newoxanamerym/GoVex/pkg/styles"
+	"github.com/govex-go/govex/pkg/styles"
 )
 
 // SpinKeyframes defines the shared loading spinner rotation animation.

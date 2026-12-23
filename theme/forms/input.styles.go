@@ -2,7 +2,7 @@ package forms
 
 import (
 	"github.com/Nehonix-Team/VexUI/theme"
-	"github.com/newoxanamerym/GoVex/pkg/styles"
+	"github.com/govex-go/govex/pkg/styles"
 )
 
 // InputShellStyle builds the outer interactive container style for a VexUI Input.

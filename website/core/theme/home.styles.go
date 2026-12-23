@@ -1,6 +1,6 @@
 package theme
 
-import "github.com/newoxanamerym/GoVex/pkg/styles"
+import "github.com/govex-go/govex/pkg/styles"
 
 // ScrollRevealKeyframes fades and lifts sections into view as the user scrolls.
 var ScrollRevealKeyframes = styles.DefineKeyframes("vx-scroll-reveal", map[string]styles.Style{

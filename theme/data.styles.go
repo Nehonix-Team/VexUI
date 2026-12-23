@@ -1,6 +1,6 @@
 package theme
 
-import "github.com/newoxanamerym/GoVex/pkg/styles"
+import "github.com/govex-go/govex/pkg/styles"
 
 // BadgeStyle builds a typed govex/styles.Style for a VexUI Badge.
 //

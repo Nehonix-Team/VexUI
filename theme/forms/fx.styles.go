@@ -4,7 +4,7 @@ import (
 	"fmt"
 
 	"github.com/Nehonix-Team/VexUI/theme"
-	"github.com/newoxanamerym/GoVex/pkg/styles"
+	"github.com/govex-go/govex/pkg/styles"
 )
 
 const fxGrad = "linear-gradient(110deg,#3b82f6,#8b5cf6,#ec4899,#14b8a6,#3b82f6)"
@@ -102,20 +102,38 @@ func FxAurora() styles.Style {
 	}
 }
 
+// FxIcon styles leading decorative SVG icons inside Fx fields.
+func FxIcon() styles.Style {
+	t := theme.Active
+	return styles.Style{
+		Display:    "inline-flex",
+		AlignItems: "center",
+		Color:      t.Light.BaseMuted,
+		FlexShrink: "0",
+		Dark: &styles.Style{
+			Color: t.Dark.BaseMuted,
+		},
+	}
+}
+
 // FxButton styles compact action buttons inside Fx fields (show/hide, clear, +/-).
 func FxButton() styles.Style {
 	return styles.Style{
-		Border:     "none",
-		Bg:         "transparent",
-		Color:      styles.Var("vx-primary", "#6366f1"),
-		Cursor:     "pointer",
-		FontWeight: "700",
-		FontSize:   "0.85rem",
-		Padding:    "6px 8px",
-		Radius:     "8px",
-		Transition: "transform .12s ease, background .2s ease",
-		Hover:      &styles.Style{Bg: "rgba(99,102,241,.14)"},
-		Active:     &styles.Style{Transform: "scale(0.88)"},
+		Display:        "inline-flex",
+		AlignItems:     "center",
+		JustifyContent: "center",
+		Gap:            "5px",
+		Border:         "none",
+		Bg:             "transparent",
+		Color:          styles.Var("vx-primary", "#6366f1"),
+		Cursor:         "pointer",
+		FontWeight:     "700",
+		FontSize:       "0.85rem",
+		Padding:        "6px 8px",
+		Radius:         "8px",
+		Transition:     "transform .12s ease, background .2s ease",
+		Hover:          &styles.Style{Bg: "rgba(99,102,241,.14)"},
+		Active:         &styles.Style{Transform: "scale(0.88)"},
 	}
 }
 
@@ -219,12 +237,15 @@ func FxChip() styles.Style {
 // FxChipClose styles the remove button inside a tag chip.
 func FxChipClose() styles.Style {
 	return styles.Style{
-		Bg:      "transparent",
-		Border:  "none",
-		Color:   "#ffffff",
-		Cursor:  "pointer",
-		Padding: "2px 4px",
-		Radius:  "99px",
+		Display:        "inline-flex",
+		AlignItems:     "center",
+		JustifyContent: "center",
+		Bg:             "transparent",
+		Border:         "none",
+		Color:          "#ffffff",
+		Cursor:         "pointer",
+		Padding:        "2px",
+		Radius:         "99px",
 	}
 }
 

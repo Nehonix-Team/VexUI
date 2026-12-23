@@ -5,7 +5,7 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/newoxanamerym/GoVex/pkg/runtime"
+	"github.com/govex-go/govex/pkg/runtime"
 )
 
 var goxKeywords = map[string]bool{

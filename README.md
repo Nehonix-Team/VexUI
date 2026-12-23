@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <strong>Native, pure-Go UI components for <a href="https://github.com/newoxanamerym/GoVex">GoVex</a> — inspired by <a href="https://daisyui.com">daisyUI</a>, built 100% with <code>govex/styles</code>.</strong>
+  <strong>Native, pure-Go UI components for <a href="https://github.com/govex-go/govex">GoVex</a> — inspired by <a href="https://daisyui.com">daisyUI</a>, built 100% with <code>govex/styles</code>.</strong>
 </p>
 
 <p align="center">

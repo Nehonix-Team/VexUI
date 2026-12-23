@@ -1,6 +1,6 @@
 package theme
 
-import "github.com/newoxanamerym/GoVex/pkg/styles"
+import "github.com/govex-go/govex/pkg/styles"
 
 // AngleProperty registers a typed CSS Houdini @property --vx-angle for smooth
 // conic-gradient border rotations on glow buttons and cards.

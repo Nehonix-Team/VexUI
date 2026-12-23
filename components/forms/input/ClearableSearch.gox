@@ -1,5 +1,6 @@
 mod input
 
+from "icons" use { Search, X }
 import formstyles "github.com/Nehonix-Team/VexUI/theme/forms"
 
 /**
@@ -34,7 +35,9 @@ export component ClearableSearch(
 
 	return (
 		<label style={formstyles.FxShell("99px")}>
-			<span aria-hidden="true">🔍</span>
+			<span style={formstyles.FxIcon()} aria-hidden="true">
+				<Search size={16} />
+			</span>
 			<input
 				type="text"
 				value={query}
@@ -44,7 +47,9 @@ export component ClearableSearch(
 				aria-label={ariaLabel}
 			/>
 			@go(if query != "" {
-				<button type="button" style={formstyles.FxButton()} onClick={clearQuery} aria-label="Clear search">✕</button>
+				<button type="button" style={formstyles.FxButton()} onClick={clearQuery} aria-label="Clear search">
+					<X size={15} />
+				</button>
 			})
 		</label>
 	)

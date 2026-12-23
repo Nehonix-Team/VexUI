@@ -1,5 +1,6 @@
 mod input
 
+from "icons" use { X }
 import (
 	"strings"
 	formstyles "github.com/Nehonix-Team/VexUI/theme/forms"
@@ -46,7 +47,7 @@ export component TagInput(
 							aria-label={"Remove " + tag}
 							onClick={() => removeTag(i)}
 						>
-							✕
+							<X size={12} />
 						</button>
 					</span>
 				})

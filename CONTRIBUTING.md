@@ -2,7 +2,7 @@
 
 Thank you for your interest in contributing to **VexUI**!
 
-VexUI is an experimental, native UI component library for [GoVex](https://github.com/newoxanamerym/GoVex) built **100% with `govex/styles`**. Contributions are welcome across components, theme tokens, documentation, tests, accessibility audits, and reports on `govex/styles` limits.
+VexUI is an experimental, native UI component library for [GoVex](https://github.com/govex-go/govex) built **100% with `govex/styles`**. Contributions are welcome across components, theme tokens, documentation, tests, accessibility audits, and reports on `govex/styles` limits.
 
 ---
 
