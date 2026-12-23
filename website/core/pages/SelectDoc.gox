@@ -57,7 +57,7 @@ export component SelectDoc(nav *router.Nav) {
                 <header style={theme.Site.DocHeader}>
                     <h1 style={theme.Site.DocTitle}>Select</h1>
                     <p style={theme.Site.DocLead}>
-						Accessible native select with typed options, three variants, three sizes, status colors and a built-in chevron — 100% govex/styles, zero JavaScript.
+						Accessible native select with a modern customizable CSS base-select dropdown picker (animated options, checkmark, rotating chevron, Light/Dark & theme-reactive), plus graceful native fallback — 100% govex/styles, zero JavaScript.
                     </p>
                 </header>
 
