@@ -10,6 +10,7 @@ import (
 export component Hero() {
     return (
         <div style={theme.Site.HeroBackdrop}>
+            <div aria-hidden="true" style={theme.Site.HeroDots}></div>
             <div style={theme.Site.Container}>
                 <section style={theme.Site.HeroGrid}>
                     <div style={theme.Site.HeroLeft}>

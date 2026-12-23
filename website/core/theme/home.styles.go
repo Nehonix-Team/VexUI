@@ -47,6 +47,7 @@ type HomeStyles struct {
 	ScrollProgress styles.Style
 	HeroBackdrop   styles.Style
 	HeroGrid       styles.Style
+	HeroDots       styles.Style
 	HeroLeft       styles.Style
 	InstallPill    styles.Style
 	HeroTitle      styles.Style
@@ -121,7 +122,26 @@ var defaultHomeStyles = HomeStyles{
 			Bg: "radial-gradient(ellipse 80% 55% at 75% 20%, rgba(14, 165, 233, 0.16), transparent 65%), radial-gradient(ellipse 60% 45% at 15% 10%, rgba(20, 184, 166, 0.10), transparent 60%)",
 		},
 	},
+	HeroDots: styles.Style{
+		Position:           "absolute",
+		Inset:              "0",
+		ZIndex:             "0",
+		PointerEvents:      "none",
+		Bg:                 "radial-gradient(circle, rgba(2, 132, 199, 0.20) 1.1px, transparent 1.1px)",
+		BackgroundSize:     "18px 18px",
+		BackgroundPosition: "center center",
+		MaskImage:          "radial-gradient(ellipse 90% 80% at 60% 40%, #000 30%, transparent 100%)",
+		WebkitMaskImage:    "radial-gradient(ellipse 90% 80% at 60% 40%, #000 30%, transparent 100%)",
+		Dark: &styles.Style{
+			Bg: "radial-gradient(circle, rgba(56, 189, 248, 0.16) 1.1px, transparent 1.1px)",
+		},
+		ForcedColors: &styles.Style{
+			Display: "none",
+		},
+	},
 	HeroGrid: styles.Style{
+		Position:      "relative",
+		ZIndex:        "1",
 		Display:       "grid",
 		GridCols:      "1fr",
 		Gap:           "48px",
