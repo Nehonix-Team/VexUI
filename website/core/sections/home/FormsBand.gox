@@ -58,7 +58,7 @@ export component FormsBand() {
                             <GlowSlider initial={55} minVal={0} maxVal={100} unit="%" />
                             <div style={theme.Site.Row}>
                                 <Checkbox kind="switch-labeled" label="Live FX" variant="primary" checked={demoSwitch} onChange={toggleSwitch} />
-                                <Checkbox kind="ring" label="Ring" variant="secondary" checked={true} />
+                                <Checkbox kind="ring" label="Ring" variant="accent" checked={true} />
                                 <Checkbox kind="rounded" label="Soft" variant="accent" checked={true} />
                             </div>
                             <Checkbox

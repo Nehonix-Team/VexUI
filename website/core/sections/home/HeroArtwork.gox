@@ -1,0 +1,177 @@
+mod home
+
+from "icons" use { ArrowRight, CalendarDays, Check, Clock }
+import (
+	"govex/router"
+	"website/core/theme"
+)
+
+// HeroArtwork renders a hand-crafted, Light/Dark & multi-theme reactive vector/UI
+// composition (zero raster images, zero purple gradients) for the Hero right column.
+export component HeroArtwork() {
+	state mode = "range"
+
+	derived isRange = mode == "range"
+	derived rangeBtn = theme.HeroModeBtn(isRange)
+	derived sprintBtn = theme.HeroModeBtn(!isRange)
+	derived codeLine = func() string {
+		if isRange {
+			return `  Range: "Dec 9 – 14", Variant: "glass",`
+		}
+		return `  Focus: "Dec 23", QuickJump: 1900,`
+	}()
+
+	cellKind := func(day int) string {
+		if day < 1 {
+			return "muted"
+		}
+		if isRange {
+			switch {
+			case day == 9:
+				return "start"
+			case day == 14:
+				return "end"
+			case day > 9 && day < 14:
+				return "range"
+			case day == 23:
+				return "today"
+			}
+			return "normal"
+		}
+		if day == 23 {
+			return "today"
+		}
+		if day >= 16 && day <= 19 {
+			if day == 16 {
+				return "start"
+			}
+			if day == 19 {
+				return "end"
+			}
+			return "range"
+		}
+		return "normal"
+	}
+
+	setRange := func() { mode = "range" }
+	setSprint := func() { mode = "sprint" }
+
+    return (
+        <div style={theme.Site.HeroArtStage} aria-label="Interactive VexUI blueprint preview">
+            <div style={theme.Site.HeroArtGridOverlay} aria-hidden="true"></div>
+
+            <svg viewBox="0 0 520 440" fill="none" preserveAspectRatio="xMidYMid slice" style={theme.Site.HeroArtSvgOverlay} aria-hidden="true">
+                <path d="M 0 112 H 48 L 68 132 H 140" stroke="rgba(2, 132, 199, 0.28)" stroke-width="1.4" />
+                <path d="M 520 96 H 468 L 444 120 H 380" stroke="rgba(13, 148, 136, 0.28)" stroke-width="1.4" />
+                <path d="M 46 0 V 42 L 66 62" stroke="rgba(2, 132, 199, 0.20)" stroke-width="1.2" stroke-dasharray="3 5" />
+                <path d="M 476 440 V 392 L 452 368" stroke="rgba(13, 148, 136, 0.26)" stroke-width="1.2" stroke-dasharray="3 5" />
+                <circle cx="140" cy="132" r="3" fill="#0284c7" fill-opacity="0.55" />
+                <circle cx="380" cy="120" r="3" fill="#0d9488" fill-opacity="0.55" />
+                <circle cx="66" cy="62" r="2.5" fill="#0284c7" fill-opacity="0.45" />
+                <circle cx="452" cy="368" r="2.5" fill="#0d9488" fill-opacity="0.45" />
+                <path d="M 22 22 H 34 M 28 16 V 28" stroke="rgba(100, 116, 139, 0.35)" stroke-width="1.2" />
+                <path d="M 486 22 H 498 M 492 16 V 28" stroke="rgba(100, 116, 139, 0.35)" stroke-width="1.2" />
+                <path d="M 22 418 H 34 M 28 412 V 424" stroke="rgba(100, 116, 139, 0.35)" stroke-width="1.2" />
+            </svg>
+
+            <div style={theme.Site.HeroArtStack}>
+                <div style={theme.Site.HeroCodeCard}>
+                    <div style={theme.Site.HeroCodeHeader}>
+                        <div style={theme.Site.HeroWindowDots} aria-hidden="true">
+                            <span style={theme.HeroWindowDot("#0284c7")}></span>
+                            <span style={theme.HeroWindowDot("#0d9488")}></span>
+                            <span style={theme.HeroWindowDot("#f59e0b")}></span>
+                        </div>
+                        <span style={theme.Site.HeroCompileBadge}>
+                            <Check size={11} />
+                            <span>govex/styles · 0 KB JS</span>
+                        </span>
+                    </div>
+                    <pre style={theme.Site.HeroCodePre}><code>{"styles.Style{\n" + codeLine + "\n  Theme: Active, // Light & Dark\n}"}</code></pre>
+                </div>
+
+                <div style={theme.Site.HeroCalCard}>
+                    <div style={theme.Site.HeroCalHeader}>
+                        <span style={theme.Site.HeroCalTitle}>
+                            <CalendarDays size={15} color="#0284c7" />
+                            <span>December 2026</span>
+                        </span>
+                        <div style={theme.Site.HeroCalModeRow} role="group" aria-label="Preview mode">
+                            <button type="button" style={rangeBtn} aria-pressed={isRange} onClick={setRange}>Range</button>
+                            <button type="button" style={sprintBtn} aria-pressed={!isRange} onClick={setSprint}>Sprint</button>
+                        </div>
+                    </div>
+
+                    <div style={theme.Site.HeroCalWeekRow} aria-hidden="true">
+                        <span style={theme.Site.HeroCalWeekLbl}>Mo</span>
+                        <span style={theme.Site.HeroCalWeekLbl}>Tu</span>
+                        <span style={theme.Site.HeroCalWeekLbl}>We</span>
+                        <span style={theme.Site.HeroCalWeekLbl}>Th</span>
+                        <span style={theme.Site.HeroCalWeekLbl}>Fr</span>
+                        <span style={theme.Site.HeroCalWeekLbl}>Sa</span>
+                        <span style={theme.Site.HeroCalWeekLbl}>Su</span>
+                    </div>
+
+                    <div style={theme.Site.HeroCalMatrix} aria-hidden="true">
+                        <span style={theme.HeroCalCell("muted")}>30</span>
+                        <span style={theme.HeroCalCell(cellKind(1))}>1</span>
+                        <span style={theme.HeroCalCell(cellKind(2))}>2</span>
+                        <span style={theme.HeroCalCell(cellKind(3))}>3</span>
+                        <span style={theme.HeroCalCell(cellKind(4))}>4</span>
+                        <span style={theme.HeroCalCell(cellKind(5))}>5</span>
+                        <span style={theme.HeroCalCell(cellKind(6))}>6</span>
+                        <span style={theme.HeroCalCell(cellKind(7))}>7</span>
+                        <span style={theme.HeroCalCell(cellKind(8))}>8</span>
+                        <span style={theme.HeroCalCell(cellKind(9))}>9</span>
+                        <span style={theme.HeroCalCell(cellKind(10))}>10</span>
+                        <span style={theme.HeroCalCell(cellKind(11))}>11</span>
+                        <span style={theme.HeroCalCell(cellKind(12))}>12</span>
+                        <span style={theme.HeroCalCell(cellKind(13))}>13</span>
+                        <span style={theme.HeroCalCell(cellKind(14))}>14</span>
+                        <span style={theme.HeroCalCell(cellKind(15))}>15</span>
+                        <span style={theme.HeroCalCell(cellKind(16))}>16</span>
+                        <span style={theme.HeroCalCell(cellKind(17))}>17</span>
+                        <span style={theme.HeroCalCell(cellKind(18))}>18</span>
+                        <span style={theme.HeroCalCell(cellKind(19))}>19</span>
+                        <span style={theme.HeroCalCell(cellKind(20))}>20</span>
+                        <span style={theme.HeroCalCell(cellKind(21))}>21</span>
+                        <span style={theme.HeroCalCell(cellKind(22))}>22</span>
+                        <span style={theme.HeroCalCell(cellKind(23))}>23</span>
+                        <span style={theme.HeroCalCell(cellKind(24))}>24</span>
+                        <span style={theme.HeroCalCell(cellKind(25))}>25</span>
+                        <span style={theme.HeroCalCell(cellKind(26))}>26</span>
+                        <span style={theme.HeroCalCell(cellKind(27))}>27</span>
+                    </div>
+
+                    <div style={theme.Site.HeroAgendaRow}>
+                        <span style={theme.HeroAgendaPill("#0284c7")}>
+                            <Clock size={12} color="#0284c7" />
+                            <span>09:30 Design sync</span>
+                        </span>
+                        <span style={theme.HeroAgendaPill("#0d9488")}>
+                            <Check size={12} color="#0d9488" />
+                            <span>base-select ready</span>
+                        </span>
+                        <span style={theme.HeroAgendaPill("#d97706")}>
+                            <span>1900+ Birth dates</span>
+                        </span>
+                    </div>
+                </div>
+
+                <div style={theme.Site.HeroTokenBar}>
+                    <div style={theme.Site.HeroTokenSwatches} aria-label="Semantic color palette">
+                        <span style={theme.Dot("#2563eb")}></span>
+                        <span style={theme.Dot("#0284c7")}></span>
+                        <span style={theme.Dot("#0d9488")}></span>
+                        <span style={theme.Dot("#16a34a")}></span>
+                        <span style={theme.Dot("#d97706")}></span>
+                    </div>
+                    <router.Link to="/components/calendar" style={theme.Site.HeroCalLinkPill}>
+                        <span>6 Calendars</span>
+                        <ArrowRight size={12} />
+                    </router.Link>
+                </div>
+            </div>
+        </div>
+    )
+}

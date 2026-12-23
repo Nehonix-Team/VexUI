@@ -8,13 +8,15 @@ type Set struct {
 	HomeStyles
 	DocsStyles
 	SpotlightStyles
+	HeroArtworkStyles
 }
 
 // Site holds all shared styles for the VexUI public documentation website (100% govex/styles).
 var Site = Set{
-	LayoutStyles:    defaultLayoutStyles,
-	SidebarStyles:   defaultSidebarStyles,
-	HomeStyles:      defaultHomeStyles,
-	DocsStyles:      defaultDocsStyles,
-	SpotlightStyles: defaultSpotlightStyles,
+	LayoutStyles:      defaultLayoutStyles,
+	SidebarStyles:     defaultSidebarStyles,
+	HomeStyles:        defaultHomeStyles,
+	DocsStyles:        defaultDocsStyles,
+	SpotlightStyles:   defaultSpotlightStyles,
+	HeroArtworkStyles: defaultHeroArtworkStyles,
 }

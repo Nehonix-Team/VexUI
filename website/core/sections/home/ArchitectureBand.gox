@@ -39,7 +39,7 @@ export component ArchitectureBand() {
                             </p>
                         </Card>
                         <Card title="Tree-shakable" variant="interactive" compact={true}>
-                            <Layers size={20} color="#7c3aed" />
+                            <Layers size={20} color="#0284c7" />
                             <p style={theme.Site.CardLinkDesc}>
 								Import only what you need via entry.gox. Unused modules never enter your binary.
                             </p>

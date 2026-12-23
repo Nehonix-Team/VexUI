@@ -1,6 +1,6 @@
 mod pages
 
-from "home" use { Hero, Spotlight, DesignBand, FormsBand, ThemesBand, ArchitectureBand, ContributeCTA }
+from "home" use { Hero, CalendarsBand, Spotlight, DesignBand, FormsBand, ThemesBand, ArchitectureBand, ContributeCTA }
 import (
 	"govex/router"
 	"website/core/theme"
@@ -14,6 +14,7 @@ export component Home(nav *router.Nav) {
         <div>
             <div style={theme.Site.ScrollProgress} aria-hidden="true"></div>
             <Hero />
+            <CalendarsBand />
             <Spotlight />
             <DesignBand />
             <FormsBand />
