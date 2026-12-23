@@ -1,0 +1,43 @@
+mod home
+
+from "vexui" use { Badge }
+from "icons" use { ArrowRight, ExternalLink }
+import (
+	"govex/router"
+	"website/core/theme"
+)
+
+// ContributeCTA renders the closing open-source call-to-action banner.
+export component ContributeCTA() {
+    return (
+        <div style={theme.Site.Container}>
+            <section style={theme.Site.Band}>
+                <div style={theme.Site.CTABanner}>
+                    <div style={theme.Site.CTABannerInner}>
+                        <Badge variant="primary" size="sm">Open Source · MIT</Badge>
+                        <h2 style={theme.Site.CTABannerTitle}>Help build the native UI kit for GoVex</h2>
+                        <p style={theme.Site.CTABannerSub}>
+							Pick a good first issue — Select, Radio, Modal, Toast, Spinner, Tabs, or a new theme preset —
+							and ship your component straight to the showcase.
+                        </p>
+                        <div style={theme.Site.HeroCTAs}>
+                            <router.Link to="/components" style={theme.Site.CTAPrimary}>
+                                <span>Explore all components</span>
+                                <ArrowRight size={16} />
+                            </router.Link>
+                            <a
+                                href="https://github.com/Nehonix-Team/VexUI/issues"
+                                target="_blank"
+                                rel="noreferrer"
+                                style={theme.Site.CTASecondary}
+                            >
+                                <span>View open issues</span>
+                                <ExternalLink size={14} />
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    )
+}

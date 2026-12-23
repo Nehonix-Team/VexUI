@@ -1,0 +1,64 @@
+mod home
+
+from "vexui" use { Card }
+from "icons" use { Layers, Palette, ShieldCheck, Zap }
+import "website/core/theme"
+
+// ArchitectureBand renders the "Pure-Go Architecture" band with the feature bento grid.
+export component ArchitectureBand() {
+    return (
+        <section style={theme.Site.BandAlt}>
+            <div style={theme.Site.Container}>
+                <div style={theme.Site.SplitBand}>
+                    <div style={theme.Site.SplitText}>
+                        <span style={theme.Site.BandEyebrow}>
+                            <Layers size={13} />
+                            <span>Pure-Go Architecture</span>
+                        </span>
+                        <h2 style={theme.Site.BandTitle}>From modular .gox files to one native binary</h2>
+                        <p style={theme.Site.BandSub}>
+							Only the components you import are compiled into your application. No bundler,
+							no npm install, no CSS pipeline — just fast Go compilation and deterministic hashed styles.
+                        </p>
+                    </div>
+                    <div style={theme.Site.ArtworkFrame}>
+                        <img
+                            src="/artwork-architecture.jpg"
+                            alt="Illustration of modular UI tiles converging through a glass prism into one compact crystal binary"
+                            style={theme.Site.ArtworkImg}
+                        />
+                    </div>
+                </div>
+
+                <div style={theme.Site.Section}>
+                    <div style={theme.Site.FeatureBento}>
+                        <Card title="100% govex/styles" variant="interactive" compact={true}>
+                            <Zap size={20} color="#2563eb" />
+                            <p style={theme.Site.CardLinkDesc}>
+								Typed Go structs, @property Houdini animations, @starting-style, and scroll-driven timelines.
+                            </p>
+                        </Card>
+                        <Card title="Tree-shakable" variant="interactive" compact={true}>
+                            <Layers size={20} color="#7c3aed" />
+                            <p style={theme.Site.CardLinkDesc}>
+								Import only what you need via entry.gox. Unused modules never enter your binary.
+                            </p>
+                        </Card>
+                        <Card title="Accessible by default" variant="interactive" compact={true}>
+                            <ShieldCheck size={20} color="#16a34a" />
+                            <p style={theme.Site.CardLinkDesc}>
+								Proper roles, labels, focus-visible rings, and reduced-motion fallbacks with zero warnings.
+                            </p>
+                        </Card>
+                        <Card title="Theme-reactive" variant="interactive" compact={true}>
+                            <Palette size={20} color="#0d9488" />
+                            <p style={theme.Site.CardLinkDesc}>
+								Semantic CSS variables via styles.Var pair cleanly with GoVex&apos;s native body.dark mode.
+                            </p>
+                        </Card>
+                    </div>
+                </div>
+            </div>
+        </section>
+    )
+}

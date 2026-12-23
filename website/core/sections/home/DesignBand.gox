@@ -1,0 +1,32 @@
+mod home
+
+from "icons" use { Sparkles }
+import "website/core/theme"
+
+// DesignBand renders the "Design Language" editorial band with the hero artwork.
+export component DesignBand() {
+    return (
+        <div style={theme.Site.Container}>
+            <section style={theme.Site.Band}>
+                <div style={theme.Site.SplitText}>
+                    <span style={theme.Site.BandEyebrow}>
+                        <Sparkles size={13} />
+                        <span>Design Language</span>
+                    </span>
+                    <h2 style={theme.Site.BandTitle}>Crafted primitives that feel effortless</h2>
+                    <p style={theme.Site.BandSub}>
+						Buttons, badges, cards, alerts, inputs, and checkboxes share one cohesive
+						token scale — rounded geometry, crisp borders, balanced elevation, and subtle motion.
+                    </p>
+                </div>
+                <div style={theme.Site.HeroArtBanner}>
+                    <img
+                        src="/hero.jpg"
+                        alt="Illustration of VexUI buttons, pill badges, semantic color palette swatches, and status alert bar"
+                        style={theme.Site.HeroArtImg}
+                    />
+                </div>
+            </section>
+        </div>
+    )
+}

@@ -1,0 +1,56 @@
+mod home
+
+from "icons" use { Palette }
+import "website/core/theme"
+
+// ThemesBand renders the "Multi-Theme System" band with palette preset pills.
+export component ThemesBand() {
+    return (
+        <div style={theme.Site.Container}>
+            <section style={theme.Site.Band}>
+                <div style={theme.Site.SplitBandRev}>
+                    <div style={theme.Site.ArtworkFrame}>
+                        <img
+                            src="/artwork-themes.jpg"
+                            alt="Illustration comparing overlapping light mode palette swatches and dark mode UI controls"
+                            style={theme.Site.ArtworkImg}
+                        />
+                    </div>
+                    <div style={theme.Site.SplitText}>
+                        <span style={theme.Site.BandEyebrow}>
+                            <Palette size={13} />
+                            <span>Multi-Theme System</span>
+                        </span>
+                        <h2 style={theme.Site.BandTitle}>One codebase, instant themes &amp; dark mode</h2>
+                        <p style={theme.Site.BandSub}>
+							Built on GoVex&apos;s native DefineTheme and CSS custom properties. Switch palettes
+							between Default, Ocean, Sunset, Emerald, and Cyberpunk — combined with crisp Light &amp; Dark modes.
+                        </p>
+                        <div style={theme.Site.ThemePillRow}>
+                            <span style={theme.Site.ThemeDot}>
+                                <span style={theme.Dot("#2563eb")}></span>
+                                <span>Default</span>
+                            </span>
+                            <span style={theme.Site.ThemeDot}>
+                                <span style={theme.Dot("#0284c7")}></span>
+                                <span>Ocean</span>
+                            </span>
+                            <span style={theme.Site.ThemeDot}>
+                                <span style={theme.Dot("#ea580c")}></span>
+                                <span>Sunset</span>
+                            </span>
+                            <span style={theme.Site.ThemeDot}>
+                                <span style={theme.Dot("#059669")}></span>
+                                <span>Emerald</span>
+                            </span>
+                            <span style={theme.Site.ThemeDot}>
+                                <span style={theme.Dot("#db2777")}></span>
+                                <span>Cyberpunk</span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    )
+}

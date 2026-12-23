@@ -1,0 +1,120 @@
+mod home
+
+from "vexui" use { Alert, Badge, Button, Card }
+from "icons" use { ArrowRight, Terminal }
+import (
+	"govex/router"
+	"website/core/theme"
+)
+
+// Hero renders the home page hero: headline, install pill, CTAs, stats and live preview board.
+export component Hero() {
+    return (
+        <div style={theme.Site.HeroBackdrop}>
+            <div style={theme.Site.Container}>
+                <section style={theme.Site.HeroGrid}>
+                    <div style={theme.Site.HeroLeft}>
+                        <code style={theme.Site.InstallPill}>
+                            <Terminal size={14} />
+                            <span>govex add github.com/Nehonix-Team/VexUI</span>
+                        </code>
+
+                        <h1 style={theme.Site.HeroTitle}>
+							Faster, cleaner,
+                            <br />
+                            <span style={theme.Site.HeroTitleGrad}>pure-Go UI</span>
+                            <br />
+                            <span style={theme.Site.HeroTitleMuted}>for GoVex apps</span>
+                        </h1>
+
+                        <p style={theme.Site.HeroSub}>
+							A daisyUI-inspired component library built 100% with typed Go styles.
+							Scroll-driven animations, Houdini @property glows, multi-theme presets,
+							and zero Node.js tooling.
+                        </p>
+
+                        <div style={theme.Site.HeroCTAs}>
+                            <router.Link to="/components" style={theme.Site.CTAPrimary}>
+                                <span>Browse components</span>
+                                <ArrowRight size={16} />
+                            </router.Link>
+                            <router.Link to="/docs" style={theme.Site.CTASecondary}>
+								Quick start
+                            </router.Link>
+                        </div>
+
+                        <div style={theme.Site.StatsRow}>
+                            <div style={theme.Site.StatItem}>
+                                <span style={theme.Site.StatValue}>15+</span>
+                                <span style={theme.Site.StatLabel}>UI components</span>
+                            </div>
+                            <div style={theme.Site.StatItem}>
+                                <span style={theme.Site.StatValue}>5</span>
+                                <span style={theme.Site.StatLabel}>Color themes</span>
+                            </div>
+                            <div style={theme.Site.StatItem}>
+                                <span style={theme.Site.StatValue}>0 KB</span>
+                                <span style={theme.Site.StatLabel}>JS framework</span>
+                            </div>
+                            <div style={theme.Site.StatItem}>
+                                <span style={theme.Site.StatValue}>0</span>
+                                <span style={theme.Site.StatLabel}>Check warnings</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style={theme.Site.ShowcaseWrap} aria-label="Live VexUI preview board">
+                        <div style={theme.Site.ShowcaseBoard}>
+                            <Card title="Design system" subtitle="Live components powered by govex/styles" variant="glass" compact={true} shadow="md">
+                                <div style={theme.Site.Row}>
+                                    <Button variant="primary" size="sm">Primary</Button>
+                                    <Button variant="shimmer" size="sm">Shimmer</Button>
+                                    <Button variant="glow" size="sm">Glow</Button>
+                                    <Button variant="outline" size="sm">Outline</Button>
+                                </div>
+                                <div style={theme.Site.Row}>
+                                    <Badge variant="primary" size="sm">typed</Badge>
+                                    <Badge variant="secondary" size="sm">@property</Badge>
+                                    <Badge variant="success" size="sm">zero-js</Badge>
+                                    <Badge variant="outline" size="sm">MIT</Badge>
+                                </div>
+                                <Alert kind="info">
+									Switch the palette or Dark mode in the top bar to watch everything react live.
+                                </Alert>
+                            </Card>
+
+                            <Card title="Semantic colors" compact={true} shadow="sm">
+                                <div style={theme.Site.SwatchGrid}>
+                                    <div style={theme.Site.SwatchTile}>
+                                        <div style={theme.Swatch("#2563eb")}></div>
+                                        <span style={theme.Site.SwatchLabel}>primary</span>
+                                    </div>
+                                    <div style={theme.Site.SwatchTile}>
+                                        <div style={theme.Swatch("#7c3aed")}></div>
+                                        <span style={theme.Site.SwatchLabel}>secondary</span>
+                                    </div>
+                                    <div style={theme.Site.SwatchTile}>
+                                        <div style={theme.Swatch("#0d9488")}></div>
+                                        <span style={theme.Site.SwatchLabel}>accent</span>
+                                    </div>
+                                    <div style={theme.Site.SwatchTile}>
+                                        <div style={theme.Swatch("#0284c7")}></div>
+                                        <span style={theme.Site.SwatchLabel}>info</span>
+                                    </div>
+                                    <div style={theme.Site.SwatchTile}>
+                                        <div style={theme.Swatch("#16a34a")}></div>
+                                        <span style={theme.Site.SwatchLabel}>success</span>
+                                    </div>
+                                    <div style={theme.Site.SwatchTile}>
+                                        <div style={theme.Swatch("#d97706")}></div>
+                                        <span style={theme.Site.SwatchLabel}>warning</span>
+                                    </div>
+                                </div>
+                            </Card>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+    )
+}
