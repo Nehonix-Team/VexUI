@@ -1,49 +1,46 @@
 mod pages
 
-from "vexui" use {
-	Button, Badge, Alert, Card,
-	Checkbox,
-	AuroraInput, PasswordInput, OTPInput, ClearableSearch,
-}
-from "ui" use { CodeBlock }
-from "icons" use {
-	ArrowRight, Code, ExternalLink, Layers, Palette,
-	Rocket, ShieldCheck, SlidersHorizontal, Sparkles, Terminal, Zap,
-}
+from "vexui" use { Button, Badge, Alert, Card, Checkbox, AuroraInput, PasswordInput, OTPInput, GlowSlider }
+from "icons" use { ArrowRight, ExternalLink, Layers, Palette, ShieldCheck, Sparkles, Terminal, Zap }
 import (
 	"govex/router"
-	"github.com/newoxanamerym/GoVex/pkg/styles"
 	"website/core/theme"
 )
 
 export component Home(nav *router.Nav) {
 	nav.SetTitle("Pure-Go UI components for GoVex")
 
+	state demoSwitch = true
+	state demoCard = true
+
+	toggleSwitch := func(_ string) { demoSwitch = !demoSwitch }
+	toggleCard := func(_ string) { demoCard = !demoCard }
+
 	return (
 		<div>
-			<section style={theme.Site.HeroSection}>
+			<div style={theme.Site.ScrollProgress} aria-hidden="true"></div>
+
+			<div style={theme.Site.HeroBackdrop}>
 				<div style={theme.Site.Container}>
-					<div style={theme.Site.HeroGrid}>
+					<section style={theme.Site.HeroGrid}>
 						<div style={theme.Site.HeroLeft}>
-							<div style={theme.Site.HeroBadgeRow}>
-								<code style={theme.Site.InstallPill}>
-									<Terminal size={14} />
-									<span>govex add github.com/Nehonix-Team/VexUI</span>
-								</code>
-								<Badge variant="primary" size="sm">v0.1</Badge>
-							</div>
+							<code style={theme.Site.InstallPill}>
+								<Terminal size={14} />
+								<span>govex add github.com/Nehonix-Team/VexUI</span>
+							</code>
 
 							<h1 style={theme.Site.HeroTitle}>
-								Craft{" "}
-								<span style={theme.Site.HeroTitleAccent}>modern UIs</span>
+								Faster, cleaner,
 								<br />
-								<span style={theme.Site.HeroTitleMuted}>100% in GoVex Go</span>
+								<span style={theme.Site.HeroTitleGrad}>pure-Go UI</span>
+								<br />
+								<span style={theme.Site.HeroTitleMuted}>for GoVex apps</span>
 							</h1>
 
 							<p style={theme.Site.HeroSub}>
-								A native, daisyUI-inspired component library built purely with{" "}
-								<code>govex/styles</code>. Real CSS Houdini animations, multi-theme
-								palettes, dark mode, and accessible forms — zero Tailwind, zero Node.js.
+								A daisyUI-inspired component library built 100% with typed Go styles.
+								Scroll-driven animations, Houdini @property glows, multi-theme presets,
+								and zero Node.js tooling.
 							</p>
 
 							<div style={theme.Site.HeroCTAs}>
@@ -52,37 +49,160 @@ export component Home(nav *router.Nav) {
 									<ArrowRight size={16} />
 								</router.Link>
 								<router.Link to="/docs" style={theme.Site.CTASecondary}>
-									<Code size={15} />
-									<span>Quick start</span>
+									Quick start
 								</router.Link>
 							</div>
 
-							<div style={theme.Site.StatsStrip}>
+							<div style={theme.Site.StatsRow}>
 								<div style={theme.Site.StatItem}>
-									<span style={theme.Site.StatValue}>15</span>
-									<span style={theme.Site.StatLabel}>Components</span>
+									<span style={theme.Site.StatValue}>15+</span>
+									<span style={theme.Site.StatLabel}>UI components</span>
 								</div>
 								<div style={theme.Site.StatItem}>
 									<span style={theme.Site.StatValue}>5</span>
-									<span style={theme.Site.StatLabel}>Live themes</span>
+									<span style={theme.Site.StatLabel}>Color themes</span>
 								</div>
 								<div style={theme.Site.StatItem}>
-									<span style={theme.Site.StatValue}>9</span>
-									<span style={theme.Site.StatLabel}>Checkbox kinds</span>
+									<span style={theme.Site.StatValue}>0 KB</span>
+									<span style={theme.Site.StatLabel}>JS framework</span>
 								</div>
 								<div style={theme.Site.StatItem}>
 									<span style={theme.Site.StatValue}>0</span>
-									<span style={theme.Site.StatLabel}>Node deps</span>
+									<span style={theme.Site.StatLabel}>Check warnings</span>
 								</div>
 							</div>
 						</div>
 
-						<div style={theme.Site.ArtworkGlow}>
-							<div style={theme.Site.ArtworkFrame}>
-								<img
-									src="/hero.jpg"
-									alt="VexUI floating cards showcasing buttons, badges, semantic color tokens, and alerts"
-									style={theme.Site.ArtworkImg}
+						<div style={theme.Site.ShowcaseWrap} aria-label="Live VexUI preview board">
+							<div style={theme.Site.ShowcaseBoard}>
+								<Card title="Design system" subtitle="Live components powered by govex/styles" variant="glass" compact={true} shadow="md">
+									<div style={theme.Site.Row}>
+										<Button variant="primary" size="sm">Primary</Button>
+										<Button variant="shimmer" size="sm">Shimmer</Button>
+										<Button variant="glow" size="sm">Glow</Button>
+										<Button variant="outline" size="sm">Outline</Button>
+									</div>
+									<div style={theme.Site.Row}>
+										<Badge variant="primary" size="sm">typed</Badge>
+										<Badge variant="secondary" size="sm">@property</Badge>
+										<Badge variant="success" size="sm">zero-js</Badge>
+										<Badge variant="outline" size="sm">MIT</Badge>
+									</div>
+									<Alert kind="info">
+										Switch the palette or Dark mode in the top bar to watch everything react live.
+									</Alert>
+								</Card>
+
+								<Card title="Semantic colors" compact={true} shadow="sm">
+									<div style={theme.Site.SwatchGrid}>
+										<div style={theme.Site.SwatchTile}>
+											<div style={theme.Swatch("#2563eb")}></div>
+											<span style={theme.Site.SwatchLabel}>primary</span>
+										</div>
+										<div style={theme.Site.SwatchTile}>
+											<div style={theme.Swatch("#7c3aed")}></div>
+											<span style={theme.Site.SwatchLabel}>secondary</span>
+										</div>
+										<div style={theme.Site.SwatchTile}>
+											<div style={theme.Swatch("#0d9488")}></div>
+											<span style={theme.Site.SwatchLabel}>accent</span>
+										</div>
+										<div style={theme.Site.SwatchTile}>
+											<div style={theme.Swatch("#0284c7")}></div>
+											<span style={theme.Site.SwatchLabel}>info</span>
+										</div>
+										<div style={theme.Site.SwatchTile}>
+											<div style={theme.Swatch("#16a34a")}></div>
+											<span style={theme.Site.SwatchLabel}>success</span>
+										</div>
+										<div style={theme.Site.SwatchTile}>
+											<div style={theme.Swatch("#d97706")}></div>
+											<span style={theme.Site.SwatchLabel}>warning</span>
+										</div>
+									</div>
+								</Card>
+							</div>
+						</div>
+					</section>
+				</div>
+			</div>
+
+			<div style={theme.Site.Container}>
+				<section style={theme.Site.Band}>
+					<div style={theme.Site.SplitText}>
+						<span style={theme.Site.BandEyebrow}>
+							<Sparkles size={13} />
+							<span>Design Language</span>
+						</span>
+						<h2 style={theme.Site.BandTitle}>Crafted primitives that feel effortless</h2>
+						<p style={theme.Site.BandSub}>
+							Buttons, badges, cards, alerts, inputs, and checkboxes share one cohesive
+							token scale — rounded geometry, crisp borders, balanced elevation, and subtle motion.
+						</p>
+					</div>
+					<div style={theme.Site.HeroArtBanner}>
+						<img
+							src="/hero.jpg"
+							alt="Illustration of VexUI buttons, pill badges, semantic color palette swatches, and status alert bar"
+							style={theme.Site.HeroArtImg}
+						/>
+					</div>
+				</section>
+			</div>
+
+			<section style={theme.Site.BandAlt}>
+				<div style={theme.Site.Container}>
+					<div style={theme.Site.SplitBand}>
+						<div style={theme.Site.SplitText}>
+							<span style={theme.Site.BandEyebrow}>
+								<Zap size={13} />
+								<span>Interactive Forms &amp; FX</span>
+							</span>
+							<h2 style={theme.Site.BandTitle}>Modern inputs with micro-animations</h2>
+							<p style={theme.Site.BandSub}>
+								Try the live controls below: rainbow aurora borders, spring OTP digit cells,
+								password strength meters, glowing sliders, labeled ON/OFF switches, and selectable cards.
+							</p>
+							<div style={theme.Site.Row}>
+								<router.Link to="/components/input" style={theme.Site.CTASecondary}>
+									Explore Inputs
+								</router.Link>
+								<router.Link to="/components/checkbox" style={theme.Site.CTASecondary}>
+									Explore Checkboxes
+								</router.Link>
+							</div>
+						</div>
+						<div style={theme.Site.ArtworkFrame}>
+							<img
+								src="/artwork-components.jpg"
+								alt="Illustration of animated aurora input, OTP digit boxes, password strength meter, switches, and checkbox"
+								style={theme.Site.ArtworkImg}
+							/>
+						</div>
+					</div>
+
+					<div style={theme.Site.PlaygroundBox}>
+						<div style={theme.Site.PlaygroundGrid}>
+							<div style={theme.Site.Col}>
+								<AuroraInput placeholder="Ask anything..." />
+								<PasswordInput label="Password strength" placeholder="Try upper, digit & symbol" />
+								<OTPInput length={6} />
+							</div>
+							<div style={theme.Site.Col}>
+								<GlowSlider initial={55} minVal={0} maxVal={100} unit="%" />
+								<div style={theme.Site.Row}>
+									<Checkbox kind="switch-labeled" label="Live FX" variant="primary" checked={demoSwitch} onChange={toggleSwitch} />
+									<Checkbox kind="ring" label="Ring" variant="secondary" checked={true} />
+									<Checkbox kind="rounded" label="Soft" variant="accent" checked={true} />
+								</div>
+								<Checkbox
+									kind="card"
+									label="Interactive selectable card"
+									badge="Pure Go"
+									hint="Highlights smoothly using CSS :has(input:checked)."
+									variant="primary"
+									checked={demoCard}
+									onChange={toggleCard}
 								/>
 							</div>
 						</div>
@@ -91,207 +211,131 @@ export component Home(nav *router.Nav) {
 			</section>
 
 			<div style={theme.Site.Container}>
-				<section style={theme.Site.RevealSection}>
-					<div style={theme.Site.SectionHead}>
-						<span style={theme.Site.SectionEyebrow}>
-							<Sparkles size={14} />
-							<span>Live interactive bento</span>
-						</span>
-						<h2 style={theme.Site.SectionTitle}>Try the real components right here</h2>
-						<p style={theme.Site.SectionSub}>
-							Switch themes in the top navbar — every button, badge, input, and border updates live.
-						</p>
-					</div>
-
-					<div style={theme.Site.BentoGrid}>
-						<Card
-							variant="glow"
-							title="Animated Actions"
-							subtitle="CSS Houdini @property conic borders, shimmer sweeps & flowing gradients"
-						>
-							<div style={theme.Site.Row}>
-								<Button variant="gradient" size="sm">Gradient</Button>
-								<Button variant="shimmer" size="sm">Shimmer</Button>
-								<Button variant="glow" size="sm">Glow Border</Button>
-							</div>
-							<div style={theme.Site.Row}>
-								<Button variant="primary" size="sm">Primary</Button>
-								<Button variant="secondary" size="sm">Secondary</Button>
-								<Button variant="accent" size="sm">Accent</Button>
-								<Button variant="outline" size="sm">Outline</Button>
-							</div>
-						</Card>
-
-						<Card
-							variant="glass"
-							title="Semantic Color System"
-							subtitle="Reactive CSS custom properties compiled by govex/styles"
-						>
-							<div style={theme.Site.SwatchGrid}>
-								<div style={theme.Site.SwatchTile}>
-									<div style={theme.Swatch(styles.Var("vx-primary", "#2563eb"))}></div>
-									<span style={theme.Site.SwatchLabel}>primary</span>
-								</div>
-								<div style={theme.Site.SwatchTile}>
-									<div style={theme.Swatch(styles.Var("vx-secondary", "#7c3aed"))}></div>
-									<span style={theme.Site.SwatchLabel}>secondary</span>
-								</div>
-								<div style={theme.Site.SwatchTile}>
-									<div style={theme.Swatch(styles.Var("vx-accent", "#0d9488"))}></div>
-									<span style={theme.Site.SwatchLabel}>accent</span>
-								</div>
-								<div style={theme.Site.SwatchTile}>
-									<div style={theme.Swatch("#0284c7")}></div>
-									<span style={theme.Site.SwatchLabel}>info</span>
-								</div>
-								<div style={theme.Site.SwatchTile}>
-									<div style={theme.Swatch("#16a34a")}></div>
-									<span style={theme.Site.SwatchLabel}>success</span>
-								</div>
-								<div style={theme.Site.SwatchTile}>
-									<div style={theme.Swatch("#d97706")}></div>
-									<span style={theme.Site.SwatchLabel}>warning</span>
-								</div>
-							</div>
-						</Card>
-
-						<Card
-							variant="interactive"
-							title="Expressive Form Controls"
-							subtitle="Aurora borders, strength meter, OTP boxes & clearable search"
-						>
-							<div style={theme.Site.Col}>
-								<AuroraInput placeholder="Ask anything with AuroraInput..." />
-								<PasswordInput placeholder="Try typing a strong password..." />
-								<ClearableSearch placeholder="Search components..." />
-							</div>
-						</Card>
-
-						<Card
-							variant="interactive"
-							title="Tactile Checkboxes & OTP"
-							subtitle="Spring check-pop, ON/OFF switch, donut ring & 6-digit OTP"
-						>
-							<div style={theme.Site.Col}>
-								<div style={theme.Site.Row}>
-									<Checkbox kind="switch-labeled" label="Power" variant="success" checked={true} />
-									<Checkbox kind="ring" label="Ring" variant="primary" checked={true} />
-									<Checkbox kind="rounded" label="Soft" variant="secondary" checked={true} />
-									<Checkbox kind="circle" label="Circle" variant="accent" checked={true} />
-								</div>
-								<OTPInput length={6} />
-								<Alert kind="success" title="Zero JS required">
-									Every animation respects prefers-reduced-motion natively.
-								</Alert>
-							</div>
-						</Card>
-					</div>
-				</section>
-
-				<section style={theme.Site.RevealSection}>
-					<div style={theme.Site.SplitShowcase}>
-						<div style={theme.Site.Col}>
-							<span style={theme.Site.SectionEyebrow}>
-								<SlidersHorizontal size={14} />
-								<span>Clean developer experience</span>
-							</span>
-							<h2 style={theme.Site.SectionTitle}>Ship a single binary. Zero tooling.</h2>
-							<ul style={theme.Site.BulletList}>
-								<li style={theme.Site.BulletItem}>
-									<span style={theme.Site.BulletIcon}><Zap size={14} /></span>
-									<span>Import only the components you use — GoVex tree-shakes everything else automatically.</span>
-								</li>
-								<li style={theme.Site.BulletItem}>
-									<span style={theme.Site.BulletIcon}><Palette size={14} /></span>
-									<span>Instant <code>[data-theme]</code> switching plus native <code>ctx.Dark()</code> / <code>ctx.ToggleDark()</code>.</span>
-								</li>
-								<li style={theme.Site.BulletItem}>
-									<span style={theme.Site.BulletIcon}><ShieldCheck size={14} /></span>
-									<span>Accessible defaults passing <code>govex check</code> with zero errors and zero warnings.</span>
-								</li>
-							</ul>
+				<section style={theme.Site.Band}>
+					<div style={theme.Site.SplitBandRev}>
+						<div style={theme.Site.ArtworkFrame}>
+							<img
+								src="/artwork-themes.jpg"
+								alt="Illustration comparing overlapping light mode palette swatches and dark mode UI controls"
+								style={theme.Site.ArtworkImg}
+							/>
 						</div>
-
-						<CodeBlock
-							lang="gox"
-							code={`mod pages
-
-from "vexui" use { Card, Button, PasswordInput, Badge }
-
-export component Signup() {
-    return (
-        <Card variant="glow" title="Create account">
-            <Badge variant="primary" size="sm">100% Go</Badge>
-            <PasswordInput label="Password" />
-            <Button variant="shimmer" fullWidth={true}>
-                Get started
-            </Button>
-        </Card>
-    )
-}`}
-						/>
+						<div style={theme.Site.SplitText}>
+							<span style={theme.Site.BandEyebrow}>
+								<Palette size={13} />
+								<span>Multi-Theme System</span>
+							</span>
+							<h2 style={theme.Site.BandTitle}>One codebase, instant themes &amp; dark mode</h2>
+							<p style={theme.Site.BandSub}>
+								Built on GoVex&apos;s native DefineTheme and CSS custom properties. Switch palettes
+								between Default, Ocean, Sunset, Emerald, and Cyberpunk — combined with crisp Light &amp; Dark modes.
+							</p>
+							<div style={theme.Site.ThemePillRow}>
+								<span style={theme.Site.ThemeDot}>
+									<span style={theme.Dot("#2563eb")}></span>
+									<span>Default</span>
+								</span>
+								<span style={theme.Site.ThemeDot}>
+									<span style={theme.Dot("#0284c7")}></span>
+									<span>Ocean</span>
+								</span>
+								<span style={theme.Site.ThemeDot}>
+									<span style={theme.Dot("#ea580c")}></span>
+									<span>Sunset</span>
+								</span>
+								<span style={theme.Site.ThemeDot}>
+									<span style={theme.Dot("#059669")}></span>
+									<span>Emerald</span>
+								</span>
+								<span style={theme.Site.ThemeDot}>
+									<span style={theme.Dot("#db2777")}></span>
+									<span>Cyberpunk</span>
+								</span>
+							</div>
+						</div>
 					</div>
 				</section>
+			</div>
 
-				<section style={theme.Site.RevealSection}>
-					<div style={theme.Site.SectionHead}>
-						<span style={theme.Site.SectionEyebrow}>
-							<Layers size={14} />
-							<span>Why VexUI</span>
-						</span>
-						<h2 style={theme.Site.SectionTitle}>Built for GoVex from day one</h2>
+			<section style={theme.Site.BandAlt}>
+				<div style={theme.Site.Container}>
+					<div style={theme.Site.SplitBand}>
+						<div style={theme.Site.SplitText}>
+							<span style={theme.Site.BandEyebrow}>
+								<Layers size={13} />
+								<span>Pure-Go Architecture</span>
+							</span>
+							<h2 style={theme.Site.BandTitle}>From modular .gox files to one native binary</h2>
+							<p style={theme.Site.BandSub}>
+								Only the components you import are compiled into your application. No bundler,
+								no npm install, no CSS pipeline — just fast Go compilation and deterministic hashed styles.
+							</p>
+						</div>
+						<div style={theme.Site.ArtworkFrame}>
+							<img
+								src="/artwork-architecture.jpg"
+								alt="Illustration of modular UI tiles converging through a glass prism into one compact crystal binary"
+								style={theme.Site.ArtworkImg}
+							/>
+						</div>
 					</div>
 
-					<div style={theme.Site.FeatureGrid}>
-						<Card variant="interactive" title="100% govex/styles" compact={true}>
-							<Zap size={20} color="#2563eb" />
-							<p style={theme.Site.CardLinkDesc}>
-								Typed Go structs, deterministic hashed classes, @property Houdini, and @starting-style.
-							</p>
-						</Card>
-						<Card variant="interactive" title="Tree-shakable" compact={true}>
-							<Layers size={20} color="#7c3aed" />
-							<p style={theme.Site.CardLinkDesc}>
-								Modular packages under entry.gox so unused components never bloat your binary.
-							</p>
-						</Card>
-						<Card variant="interactive" title="Accessible by default" compact={true}>
-							<ShieldCheck size={20} color="#16a34a" />
-							<p style={theme.Site.CardLinkDesc}>
-								Proper ARIA roles, focus-visible rings, labels, and reduced-motion support baked in.
-							</p>
-						</Card>
-						<Card variant="interactive" title="Multi-theme ready" compact={true}>
-							<Palette size={20} color="#0d9488" />
-							<p style={theme.Site.CardLinkDesc}>
-								5 built-in palettes (Ocean, Sunset, Emerald, Cyberpunk) paired with Light &amp; Dark mode.
-							</p>
-						</Card>
+					<div style={theme.Site.Section}>
+						<div style={theme.Site.FeatureBento}>
+							<Card title="100% govex/styles" variant="interactive" compact={true}>
+								<Zap size={20} color="#2563eb" />
+								<p style={theme.Site.CardLinkDesc}>
+									Typed Go structs, @property Houdini animations, @starting-style, and scroll-driven timelines.
+								</p>
+							</Card>
+							<Card title="Tree-shakable" variant="interactive" compact={true}>
+								<Layers size={20} color="#7c3aed" />
+								<p style={theme.Site.CardLinkDesc}>
+									Import only what you need via entry.gox. Unused modules never enter your binary.
+								</p>
+							</Card>
+							<Card title="Accessible by default" variant="interactive" compact={true}>
+								<ShieldCheck size={20} color="#16a34a" />
+								<p style={theme.Site.CardLinkDesc}>
+									Proper roles, labels, focus-visible rings, and reduced-motion fallbacks with zero warnings.
+								</p>
+							</Card>
+							<Card title="Theme-reactive" variant="interactive" compact={true}>
+								<Palette size={20} color="#0d9488" />
+								<p style={theme.Site.CardLinkDesc}>
+									Semantic CSS variables via styles.Var pair cleanly with GoVex&apos;s native body.dark mode.
+								</p>
+							</Card>
+						</div>
 					</div>
-				</section>
+				</div>
+			</section>
 
-				<section style={theme.Site.RevealSection}>
-					<div style={theme.Site.CtaBanner}>
-						<Rocket size={28} color="#93c5fd" />
-						<h2 style={theme.Site.CtaBannerTitle}>Help shape the native GoVex UI kit</h2>
-						<p style={theme.Site.CtaBannerSub}>
-							8 contributor-friendly feature issues are open — pick a component like Modal,
-							Toast, Tabs, or Select and ship your first PR today.
-						</p>
-						<div style={theme.Site.CtaBannerRow}>
-							<router.Link to="/components" style={theme.Site.CtaLightBtn}>
-								<span>Explore components</span>
-								<ArrowRight size={15} />
-							</router.Link>
-							<a
-								href="https://github.com/Nehonix-Team/VexUI/issues"
-								target="_blank"
-								rel="noreferrer"
-								style={theme.Site.CtaGhostBtn}
-							>
-								<span>View open issues</span>
-								<ExternalLink size={14} />
-							</a>
+			<div style={theme.Site.Container}>
+				<section style={theme.Site.Band}>
+					<div style={theme.Site.CTABanner}>
+						<div style={theme.Site.CTABannerInner}>
+							<Badge variant="primary" size="sm">Open Source · MIT</Badge>
+							<h2 style={theme.Site.CTABannerTitle}>Help build the native UI kit for GoVex</h2>
+							<p style={theme.Site.CTABannerSub}>
+								Pick a good first issue — Select, Radio, Modal, Toast, Spinner, Tabs, or a new theme preset —
+								and ship your component straight to the showcase.
+							</p>
+							<div style={theme.Site.HeroCTAs}>
+								<router.Link to="/components" style={theme.Site.CTAPrimary}>
+									<span>Explore all components</span>
+									<ArrowRight size={16} />
+								</router.Link>
+								<a
+									href="https://github.com/Nehonix-Team/VexUI/issues"
+									target="_blank"
+									rel="noreferrer"
+									style={theme.Site.CTASecondary}
+								>
+									<span>View open issues</span>
+									<ExternalLink size={14} />
+								</a>
+							</div>
 						</div>
 					</div>
 				</section>
