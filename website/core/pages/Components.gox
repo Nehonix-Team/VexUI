@@ -1,6 +1,6 @@
 mod pages
 
-from "vexui" use { Button, Badge, Alert, Card, Input, Checkbox, Select }
+from "vexui" use { Button, Badge, Alert, Card, Input, Checkbox, Select, DatePicker }
 import (
 	formstyles "github.com/Nehonix-Team/VexUI/theme/forms"
 	"govex/router"
@@ -10,103 +10,113 @@ import (
 export component Components(nav *router.Nav) {
 	nav.SetTitle("Components")
 
-	return (
-		<div style={theme.Site.Container}>
-			<div style={theme.Site.DocLayout}>
-				<header style={theme.Site.DocHeader}>
-					<h1 style={theme.Site.DocTitle}>All VexUI Components</h1>
-					<p style={theme.Site.DocLead}>
+    return (
+        <div style={theme.Site.Container}>
+            <div style={theme.Site.DocLayout}>
+                <header style={theme.Site.DocHeader}>
+                    <h1 style={theme.Site.DocTitle}>All VexUI Components</h1>
+                    <p style={theme.Site.DocLead}>
 						6 MVP components with live previews that automatically adapt to Light and Dark mode.
-					</p>
-				</header>
+                    </p>
+                </header>
 
-				<div style={theme.Site.ComponentGrid}>
-					<router.Link to="/components/button" style={theme.Site.CardLink}>
-						<div style={theme.Site.PreviewBox}>
-							<Button variant="primary" size="sm">Primary</Button>
-							<Button variant="outline" size="sm">Outline</Button>
-						</div>
-						<h2 style={theme.Site.CardLinkTitle}>Button</h2>
-						<p style={theme.Site.CardLinkDesc}>
+                <div style={theme.Site.ComponentGrid}>
+                    <router.Link to="/components/button" style={theme.Site.CardLink}>
+                        <div style={theme.Site.PreviewBox}>
+                            <Button variant="primary" size="sm">Primary</Button>
+                            <Button variant="outline" size="sm">Outline</Button>
+                        </div>
+                        <h2 style={theme.Site.CardLinkTitle}>Button</h2>
+                        <p style={theme.Site.CardLinkDesc}>
 							Action button with 6 variants, 3 sizes, disabled and loading spinner states.
-						</p>
-					</router.Link>
+                        </p>
+                    </router.Link>
 
-					<router.Link to="/components/badge" style={theme.Site.CardLink}>
-						<div style={theme.Site.PreviewBox}>
-							<Badge variant="primary">Primary</Badge>
-							<Badge variant="success">Success</Badge>
-							<Badge variant="outline">Outline</Badge>
-						</div>
-						<h2 style={theme.Site.CardLinkTitle}>Badge</h2>
-						<p style={theme.Site.CardLinkDesc}>
+                    <router.Link to="/components/badge" style={theme.Site.CardLink}>
+                        <div style={theme.Site.PreviewBox}>
+                            <Badge variant="primary">Primary</Badge>
+                            <Badge variant="success">Success</Badge>
+                            <Badge variant="outline">Outline</Badge>
+                        </div>
+                        <h2 style={theme.Site.CardLinkTitle}>Badge</h2>
+                        <p style={theme.Site.CardLinkDesc}>
 							Compact status and category pills in 9 semantic variants and 3 sizes.
-						</p>
-					</router.Link>
+                        </p>
+                    </router.Link>
 
-					<router.Link to="/components/alert" style={theme.Site.CardLink}>
-						<div style={theme.Site.PreviewBox}>
-							<Alert kind="info" title="Heads up">Status banner with ARIA roles.</Alert>
-						</div>
-						<h2 style={theme.Site.CardLinkTitle}>Alert</h2>
-						<p style={theme.Site.CardLinkDesc}>
+                    <router.Link to="/components/alert" style={theme.Site.CardLink}>
+                        <div style={theme.Site.PreviewBox}>
+                            <Alert kind="info" title="Heads up">Status banner with ARIA roles.</Alert>
+                        </div>
+                        <h2 style={theme.Site.CardLinkTitle}>Alert</h2>
+                        <p style={theme.Site.CardLinkDesc}>
 							Accessible info, success, warning, and error banners with optional titles.
-						</p>
-					</router.Link>
+                        </p>
+                    </router.Link>
 
-					<router.Link to="/components/card" style={theme.Site.CardLink}>
-						<div style={theme.Site.PreviewBox}>
-							<Card title="Surface" subtitle="Card container" compact={true} shadow="md">
-								<Badge variant="accent" size="sm">bordered</Badge>
-							</Card>
-						</div>
-						<h2 style={theme.Site.CardLinkTitle}>Card</h2>
-						<p style={theme.Site.CardLinkDesc}>
+                    <router.Link to="/components/card" style={theme.Site.CardLink}>
+                        <div style={theme.Site.PreviewBox}>
+                            <Card title="Surface" subtitle="Card container" compact={true} shadow="md">
+                                <Badge variant="accent" size="sm">bordered</Badge>
+                            </Card>
+                        </div>
+                        <h2 style={theme.Site.CardLinkTitle}>Card</h2>
+                        <p style={theme.Site.CardLinkDesc}>
 							Flexible surface container with optional header, border, padding, and shadow levels.
-						</p>
-					</router.Link>
+                        </p>
+                    </router.Link>
 
-					<router.Link to="/components/input" style={theme.Site.CardLink}>
-						<div style={theme.Site.PreviewBox}>
-							<Input label="Email" placeholder="you@example.com" size="sm" />
-						</div>
-						<h2 style={theme.Site.CardLinkTitle}>Input</h2>
-						<p style={theme.Site.CardLinkDesc}>
+                    <router.Link to="/components/input" style={theme.Site.CardLink}>
+                        <div style={theme.Site.PreviewBox}>
+                            <Input label="Email" placeholder="you@example.com" size="sm" />
+                        </div>
+                        <h2 style={theme.Site.CardLinkTitle}>Input</h2>
+                        <p style={theme.Site.CardLinkDesc}>
 							Accessible labeled text input with focus ring, sizes, hint, and error states.
-						</p>
-					</router.Link>
+                        </p>
+                    </router.Link>
 
-					<router.Link to="/components/checkbox" style={theme.Site.CardLink}>
-						<div style={theme.Site.PreviewBox}>
-							<Checkbox label="Primary" variant="primary" checked={true} />
-							<Checkbox label="Accent" variant="accent" checked={true} />
-						</div>
-						<h2 style={theme.Site.CardLinkTitle}>Checkbox</h2>
-						<p style={theme.Site.CardLinkDesc}>
+                    <router.Link to="/components/checkbox" style={theme.Site.CardLink}>
+                        <div style={theme.Site.PreviewBox}>
+                            <Checkbox label="Primary" variant="primary" checked={true} />
+                            <Checkbox label="Accent" variant="accent" checked={true} />
+                        </div>
+                        <h2 style={theme.Site.CardLinkTitle}>Checkbox</h2>
+                        <p style={theme.Site.CardLinkDesc}>
 							Accessible checkbox with 6 semantic variants, 3 sizes, and optional helper text.
-						</p>
-					</router.Link>
-					<router.Link to="/components/select" style={theme.Site.CardLink}>
-						<div style={theme.Site.PreviewBox}>
-							<Select ariaLabel="Plan" options={formstyles.Opts("starter", "pro")} value="pro" />
-						</div>
-						<h2 style={theme.Site.CardLinkTitle}>Select</h2>
-						<p style={theme.Site.CardLinkDesc}>
+                        </p>
+                    </router.Link>
+                    <router.Link to="/components/select" style={theme.Site.CardLink}>
+                        <div style={theme.Site.PreviewBox}>
+                            <Select ariaLabel="Plan" options={formstyles.Opts("starter", "pro")} value="pro" />
+                        </div>
+                        <h2 style={theme.Site.CardLinkTitle}>Select</h2>
+                        <p style={theme.Site.CardLinkDesc}>
 							Native select with typed options, variants, sizes and status colors.
-						</p>
-					</router.Link>
+                        </p>
+                    </router.Link>
 
-					<router.Link to="/components/modal" style={theme.Site.CardLink}>
-						<div style={theme.Site.PreviewBox}>
-							<Badge>Dialog</Badge>
-						</div>
-						<h2 style={theme.Site.CardLinkTitle}>Modal</h2>
-						<p style={theme.Site.CardLinkDesc}>
+                    <router.Link to="/components/modal" style={theme.Site.CardLink}>
+                        <div style={theme.Site.PreviewBox}>
+                            <Badge>Dialog</Badge>
+                        </div>
+                        <h2 style={theme.Site.CardLinkTitle}>Modal</h2>
+                        <p style={theme.Site.CardLinkDesc}>
 							Accessible dialog with backdrop, Escape to close, sizes and footer actions.
-						</p>
-					</router.Link>
-				</div>
-			</div>
-		</div>
-	)
+                        </p>
+                    </router.Link>
+
+                    <router.Link to="/components/calendar" style={theme.Site.CardLink}>
+                        <div style={theme.Site.PreviewBox}>
+                            <DatePicker ariaLabel="Date preview" placeholder="Pick a date" />
+                        </div>
+                        <h2 style={theme.Site.CardLinkTitle}>Calendar</h2>
+                        <p style={theme.Site.CardLinkDesc}>
+							Six modern calendars: month, range, date picker popover, week slots, events agenda and heatmap.
+                        </p>
+                    </router.Link>
+                </div>
+            </div>
+        </div>
+    )
 }

@@ -1,0 +1,157 @@
+mod calendar
+
+from "icons" use { CalendarDays, Check, ChevronLeft, ChevronRight, Clock }
+import (
+	"strconv"
+	formstyles "github.com/Nehonix-Team/VexUI/theme/forms"
+)
+
+/**
+ * WeekCalendar renders a compact horizontal 7-day strip with optional time-slot booking pills.
+ *
+ * Props:
+ *   - value: selected ISO date ("YYYY-MM-DD"); defaults to today
+ *   - selectedSlot: initially selected time slot (e.g. "10:30")
+ *   - slots: optional slice of time slot labels (defaults to 09:00..17:30)
+ *   - showSlots: displays the time-slot grid below the week strip (default true)
+ *   - mondayFirst: starts weeks on Monday when true (default)
+ *   - minDate / maxDate: optional selectable bounds
+ *   - variant: "default", "elevated", "glass", "minimal"
+ *   - ariaLabel: accessible label for the widget
+ *   - onChange: optional callback receiving selected ISO date
+ *   - onSlotChange: optional callback receiving (isoDate, slot)
+ */
+export component WeekCalendar(
+	value string = "",
+	selectedSlot string = "",
+	slots []string = nil,
+	showSlots bool = true,
+	mondayFirst bool = true,
+	minDate string = "",
+	maxDate string = "",
+	variant string = "default",
+	ariaLabel string = "Weekly calendar",
+	onChange func(string) = nil,
+	onSlotChange func(string, string) = nil,
+) {
+	initialDate := value
+	if initialDate == "" {
+		initialDate = formstyles.TodayISO()
+	}
+	state selected = initialDate
+	state anchor = initialDate
+	state slot = selectedSlot
+
+	derived weekDays = formstyles.BuildWeekStrip(anchor, mondayFirst, minDate, maxDate)
+	derived rangeTitle = formstyles.WeekRangeTitle(weekDays)
+	derived activeSlots = func() []string {
+		if len(slots) > 0 {
+			return slots
+		}
+		return formstyles.DefaultTimeSlots()
+	}()
+	derived dayLabel = formstyles.FormatLongDate(selected)
+	derived slotSummary = func() string {
+		if slot == "" {
+			return "Select a time slot"
+		}
+		return dayLabel + " at " + slot
+	}()
+
+	prevWeek := func() {
+		anchor = formstyles.AddDaysISO(anchor, -7)
+	}
+	nextWeek := func() {
+		anchor = formstyles.AddDaysISO(anchor, 7)
+	}
+	goToday := func() {
+		today := formstyles.TodayISO()
+		anchor = today
+		selected = today
+		if onChange != nil {
+			onChange(today)
+		}
+	}
+	pickDay := func(iso string, disabled bool) {
+		if disabled {
+			return
+		}
+		selected = iso
+		if onChange != nil {
+			onChange(iso)
+		}
+	}
+	pickSlot := func(s string) {
+		slot = s
+		if onSlotChange != nil {
+			onSlotChange(selected, s)
+		}
+	}
+
+    return (
+        <section aria-label={ariaLabel} style={formstyles.WeekCalendarCardStyle(variant)}>
+            <header style={formstyles.CalendarHeaderStyle()}>
+                <div style={formstyles.DatePickerTriggerLeftStyle()}>
+                    <CalendarDays size={16} />
+                    <h3 style={formstyles.CalendarTitleStyle("md")}>{rangeTitle}</h3>
+                </div>
+                <div style={formstyles.CalendarNavGroupStyle()}>
+                    <button type="button" style={formstyles.CalendarTodayBtnStyle()} onClick={goToday}>
+						Today
+                    </button>
+                    <button type="button" aria-label="Previous week" style={formstyles.CalendarNavBtnStyle()} onClick={prevWeek}>
+                        <ChevronLeft size={15} />
+                    </button>
+                    <button type="button" aria-label="Next week" style={formstyles.CalendarNavBtnStyle()} onClick={nextWeek}>
+                        <ChevronRight size={15} />
+                    </button>
+                </div>
+            </header>
+
+            <div role="group" aria-label={rangeTitle} style={formstyles.WeekStripGridStyle()}>
+                @go(for _, wd := range weekDays {
+                        <button
+                            type="button"
+                            key={wd.ISO}
+                            disabled={wd.Disabled}
+                            aria-label={wd.AriaLabel}
+                            aria-pressed={wd.ISO == selected}
+                            style={formstyles.WeekDayBtnStyle(wd.ISO == selected, wd.IsToday, wd.Disabled)}
+                            onClick={() => pickDay(wd.ISO, wd.Disabled)}
+                        >
+                            <span style={formstyles.WeekDayLabelStyle(wd.ISO == selected)}>{wd.WeekdayShort}</span>
+                            <span style={formstyles.WeekDayNumberStyle(wd.ISO == selected)}>{strconv.Itoa(wd.DayNum)}</span>
+                        </button>
+				})
+            </div>
+
+            @go(if showSlots {
+                    <div style={formstyles.WeekSlotsSectionStyle()}>
+                        <div style={formstyles.WeekSlotsHeaderStyle()}>
+                            <span style={formstyles.DatePickerTriggerLeftStyle()}>
+                                <Clock size={14} />
+                                <span>{dayLabel}</span>
+                            </span>
+                            <span>{slotSummary}</span>
+                        </div>
+                        <div role="group" aria-label="Available time slots" style={formstyles.WeekSlotsGridStyle()}>
+                            @go(for _, s := range activeSlots {
+                                    <button
+                                        type="button"
+                                        key={s}
+                                        aria-pressed={s == slot}
+                                        style={formstyles.WeekSlotBtnStyle(s == slot)}
+                                        onClick={() => pickSlot(s)}
+                                    >
+                                        @go(if s == slot {
+                                                <Check size={12} />
+								})
+                                        <span>{s}</span>
+                                    </button>
+						})
+                        </div>
+                    </div>
+			})
+        </section>
+    )
+}

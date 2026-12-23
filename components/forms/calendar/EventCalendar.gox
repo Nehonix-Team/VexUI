@@ -1,0 +1,144 @@
+mod calendar
+
+from "icons" use { CalendarDays, ChevronLeft, ChevronRight, Clock }
+import (
+	"strconv"
+	formstyles "github.com/Nehonix-Team/VexUI/theme/forms"
+)
+
+/**
+ * EventCalendar pairs a monthly grid featuring colored event indicator dots with a
+ * live daily agenda pane showing all events scheduled for the selected date.
+ *
+ * Props:
+ *   - value: initial selected ISO date ("YYYY-MM-DD"); defaults to today
+ *   - events: slice of formstyles.CalendarEvent entries
+ *   - mondayFirst: starts weeks on Monday when true (default)
+ *   - variant: "default", "elevated", "glass", "minimal"
+ *   - ariaLabel: accessible label for the widget
+ *   - onChange: optional callback invoked with the newly selected ISO date
+ */
+export component EventCalendar(
+	value string = "",
+	events []formstyles.CalendarEvent = nil,
+	mondayFirst bool = true,
+	variant string = "default",
+	ariaLabel string = "Event calendar",
+	onChange func(string) = nil,
+) {
+	initialDate := value
+	if initialDate == "" {
+		initialDate = formstyles.TodayISO()
+	}
+	initY, initM := formstyles.ResolveInitialMonth(initialDate)
+	state selected = initialDate
+	state viewYear = initY
+	state viewMonth = initM
+
+	derived title = formstyles.MonthTitle(viewYear, viewMonth)
+	derived headers = formstyles.WeekdayHeaders(mondayFirst)
+	derived days = formstyles.BuildMonthGrid(viewYear, viewMonth, mondayFirst, "", "")
+	derived dayEvents = formstyles.EventsForDate(events, selected)
+	derived dayHeading = formstyles.FormatLongDate(selected)
+	derived countLabel = func() string {
+		if len(dayEvents) == 1 {
+			return "1 event"
+		}
+		return strconv.Itoa(len(dayEvents)) + " events"
+	}()
+
+	prevMonth := func() {
+		viewYear, viewMonth = formstyles.StepMonth(viewYear, viewMonth, -1)
+	}
+	nextMonth := func() {
+		viewYear, viewMonth = formstyles.StepMonth(viewYear, viewMonth, 1)
+	}
+	pickDate := func(iso string) {
+		selected = iso
+		viewYear, viewMonth = formstyles.ResolveInitialMonth(iso)
+		if onChange != nil {
+			onChange(iso)
+		}
+	}
+
+    return (
+        <section aria-label={ariaLabel} style={formstyles.EventCalendarCardStyle(variant)}>
+            <div>
+                <header style={formstyles.CalendarHeaderStyle()}>
+                    <h3 style={formstyles.CalendarTitleStyle("md")}>{title}</h3>
+                    <div style={formstyles.CalendarNavGroupStyle()}>
+                        <button type="button" aria-label="Previous month" style={formstyles.CalendarNavBtnStyle()} onClick={prevMonth}>
+                            <ChevronLeft size={15} />
+                        </button>
+                        <button type="button" aria-label="Next month" style={formstyles.CalendarNavBtnStyle()} onClick={nextMonth}>
+                            <ChevronRight size={15} />
+                        </button>
+                    </div>
+                </header>
+
+                <div style={formstyles.CalendarWeekdaysGridStyle()} aria-hidden="true">
+                    @go(for _, h := range headers {
+                            <span style={formstyles.CalendarWeekdayCellStyle("sm")}>{h}</span>
+					})
+                </div>
+                <div role="grid" aria-label={title} style={formstyles.CalendarDaysGridStyle(false)}>
+                    @go(for _, d := range days {
+                            <button
+                                type="button"
+                                key={d.ISO}
+                                aria-label={d.AriaLabel}
+                                aria-pressed={d.ISO == selected}
+                                style={formstyles.CalendarDayBtnStyle(formstyles.CalendarDayVisual{
+								Size:     "md",
+								InMonth:  d.InMonth,
+								IsToday:  d.IsToday,
+								Selected: d.ISO == selected,
+							})}
+                                onClick={() => pickDate(d.ISO)}
+                            >
+                                <span>{strconv.Itoa(d.Day)}</span>
+                                @go(if len(formstyles.EventColorsForDate(events, d.ISO, 3)) > 0 {
+                                        <span style={formstyles.CalendarDotsRowStyle()} aria-hidden="true">
+                                            @go(for _, col := range formstyles.EventColorsForDate(events, d.ISO, 3) {
+                                                    <span style={formstyles.CalendarDotStyle(col, d.ISO == selected)}></span>
+									})
+                                        </span>
+							})
+                            </button>
+					})
+                </div>
+            </div>
+
+            <aside aria-label="Daily agenda" style={formstyles.EventAgendaPaneStyle()}>
+                <div style={formstyles.EventAgendaHeaderStyle()}>
+                    <h4 style={formstyles.CalendarTitleStyle("sm")}>{dayHeading}</h4>
+                    <span style={formstyles.EventAgendaCountStyle()}>{countLabel}</span>
+                </div>
+
+                @go(if len(dayEvents) == 0 {
+                        <div style={formstyles.EventEmptyStateStyle()}>
+                            <CalendarDays size={22} color="#94a3b8" />
+                            <span>No events scheduled</span>
+                        </div>
+				} else {
+                        <div style={formstyles.EventAgendaListStyle()}>
+                            @go(for _, ev := range dayEvents {
+                                    <article style={formstyles.EventItemCardStyle(formstyles.ResolveEventColor(ev.Color))}>
+                                        @go(if ev.Time != "" {
+                                                <span style={formstyles.EventItemTimeStyle()}>
+                                                    <Clock size={12} />
+                                                    <span>{ev.Time}</span>
+                                                </span>
+								})
+                                        <h5 style={formstyles.EventItemTitleStyle()}>{ev.Title}</h5>
+                                        @go(if ev.Tag != "" {
+                                                <span style={formstyles.EventItemTagStyle(formstyles.ResolveEventColor(ev.Color))}>{ev.Tag}</span>
+								})
+                                    </article>
+						})
+                        </div>
+				})
+            </aside>
+        </section>
+    )
+}
