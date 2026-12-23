@@ -1,4 +1,5 @@
 
 map {
     vexui    -> local "../../"
+    ui       -> "./core/ui"
 }

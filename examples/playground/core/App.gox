@@ -1,6 +1,8 @@
 mod app
 
-from "vexui" use { Button, Badge, Alert, Card }
+from "vexui" use { Button, Badge, Alert, Card, Toaster }
+from "ui" use {PositionSwitcher}
+
 import "govex/styles"
 
 var Page = styles.Style{
@@ -33,64 +35,67 @@ export component App() {
 	toggleLoading := func() { loading = !loading }
 	toggleTheme := func() { ctx.ToggleDark(true) }
 
-	return (
-		<main style={Page}>
-			<header style={Row}>
-				<h1>VexUI Playground</h1>
-				<Badge variant="primary" size="sm">100% govex/styles</Badge>
-				<Button variant="outline" size="sm" onClick={toggleTheme}>
+    return (
+        <main style={Page}>
+            <header style={Row}>
+                <h1>VexUI Playground</h1>
+                <Badge variant="primary" size="sm">100% govex/styles</Badge>
+                <Button variant="outline" size="sm" onClick={toggleTheme}>
 					Toggle Dark Mode
-				</Button>
-			</header>
+                </Button>
+            </header>
 
-			<Card title="Buttons" subtitle="Variants, sizes, and states">
-				<div style={Row}>
-					<Button variant="primary" onClick={inc}>Primary</Button>
-					<Button variant="secondary" onClick={inc}>Secondary</Button>
-					<Button variant="accent" onClick={inc}>Accent</Button>
-					<Button variant="outline" onClick={inc}>Outline</Button>
-					<Button variant="ghost" onClick={inc}>Ghost</Button>
-					<Button variant="danger" onClick={inc}>Danger</Button>
-				</div>
-				<div style={Row}>
-					<Button size="sm">Small</Button>
-					<Button size="md">Medium</Button>
-					<Button size="lg">Large</Button>
-					<Button disabled={true}>Disabled</Button>
-					<Button loading={loading} onClick={toggleLoading}>
-						{loadingLabel}
-					</Button>
-				</div>
-				<p>Clicks: {clicks}</p>
-			</Card>
+            <Card title="Buttons" subtitle="Variants, sizes, and states">
+                <div style={Row}>
+                    <Button variant="primary" onClick={inc}>Primary</Button>
+                    <Button variant="secondary" onClick={inc}>Secondary</Button>
+                    <Button variant="accent" onClick={inc}>Accent</Button>
+                    <Button variant="outline" onClick={inc}>Outline</Button>
+                    <Button variant="ghost" onClick={inc}>Ghost</Button>
+                    <Button variant="danger" onClick={inc}>Danger</Button>
+                </div>
+                <div style={Row}>
+                    <Button size="sm">Small</Button>
+                    <Button size="md">Medium</Button>
+                    <Button size="lg">Large</Button>
+                    <Button disabled={true}>Disabled</Button>
+                    <Button loading={loading} onClick={toggleLoading}>
+                        {loadingLabel}
+                    </Button>
+                </div>
+                <p>Clicks: {clicks}</p>
+            </Card>
 
-			<Card title="Badges" subtitle="Semantic pills and sizes">
-				<div style={Row}>
-					<Badge>Default</Badge>
-					<Badge variant="primary">Primary</Badge>
-					<Badge variant="secondary">Secondary</Badge>
-					<Badge variant="accent">Accent</Badge>
-					<Badge variant="info">Info</Badge>
-					<Badge variant="success">Success</Badge>
-					<Badge variant="warning">Warning</Badge>
-					<Badge variant="error">Error</Badge>
-					<Badge variant="outline">Outline</Badge>
-				</div>
-				<div style={Row}>
-					<Badge variant="primary" size="sm">Small</Badge>
-					<Badge variant="primary" size="md">Medium</Badge>
-					<Badge variant="primary" size="lg">Large</Badge>
-				</div>
-			</Card>
+            <Card title="Badges" subtitle="Semantic pills and sizes">
+                <div style={Row}>
+                    <Badge>Default</Badge>
+                    <Badge variant="primary">Primary</Badge>
+                    <Badge variant="secondary">Secondary</Badge>
+                    <Badge variant="accent">Accent</Badge>
+                    <Badge variant="info">Info</Badge>
+                    <Badge variant="success">Success</Badge>
+                    <Badge variant="warning">Warning</Badge>
+                    <Badge variant="error">Error</Badge>
+                    <Badge variant="outline">Outline</Badge>
+                </div>
+                <div style={Row}>
+                    <Badge variant="primary" size="sm">Small</Badge>
+                    <Badge variant="primary" size="md">Medium</Badge>
+                    <Badge variant="primary" size="lg">Large</Badge>
+                </div>
+            </Card>
 
-			<Card title="Alerts" subtitle="Accessible status and feedback banners">
-				<div style={Col}>
-					<Alert kind="info" title="Info">Built entirely with typed Go styles.</Alert>
-					<Alert kind="success" title="Success">Zero warnings from govex check.</Alert>
-					<Alert kind="warning" title="Warning">Toggle dark mode to preview theme adaptation.</Alert>
-					<Alert kind="error" title="Error">Something went wrong — please try again.</Alert>
-				</div>
-			</Card>
-		</main>
-	)
+            <Card title="Alerts" subtitle="Accessible status and feedback banners">
+                <div style={Col}>
+                    <Alert kind="info" title="Info">Built entirely with typed Go styles.</Alert>
+                    <Alert kind="success" title="Success">Zero warnings from govex check.</Alert>
+                    <Alert kind="warning" title="Warning">Toggle dark mode to preview theme adaptation.</Alert>
+                    <Alert kind="error" title="Error">Something went wrong — please try again.</Alert>
+                </div>
+            </Card>
+
+            <PositionSwitcher />
+            <Toaster />
+        </main>
+    )
 }

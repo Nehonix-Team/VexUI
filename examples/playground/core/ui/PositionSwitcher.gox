@@ -1,0 +1,21 @@
+mod ui
+
+from "vexui" use { Button }
+import "vexui/toast"
+
+export component PositionSwitcher() {
+    flow toasts = toast.Store
+
+	moveTo := func(pos string) {
+		toasts.Actions.SetPosition(pos)
+		toasts.Actions.Info("Position updated", "Stack anchored to "+pos+".")
+	}
+
+    return (
+        <div>
+            <Button onClick={() => moveTo("top-right")}>top-right</Button>
+            <Button onClick={() => moveTo("top-center")}>top-center</Button>
+            <Button onClick={() => moveTo("bottom-right")}>bottom-right</Button>
+        </div>
+    )
+}

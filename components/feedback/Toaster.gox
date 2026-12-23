@@ -9,7 +9,7 @@ import (
 
 /**
  * Toaster renders the fixed non-blocking toast notification stack bound to the
- * session-isolated theme.Toasts flow.
+ * session-isolated toast.Store (`import "vexui/toast"`).
  *
  * Mount <Toaster /> once inside your root layout so toasts persist across routes.
  * Auto-dismiss timers pause automatically while the pointer hovers or keyboard focus

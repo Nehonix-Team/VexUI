@@ -8,7 +8,7 @@ import "vexui/theme"
  * button, dismiss button, and @starting-style / exit transitions.
  *
  * For stacked app-wide notifications with auto-dismiss, mount <Toaster /> once in
- * your layout and trigger notifications through theme.Toasts.Actions.
+ * your layout and trigger notifications through toast.Store (`import "vexui/toast"`).
  */
 export component Toast(
 	kind string = "info",
