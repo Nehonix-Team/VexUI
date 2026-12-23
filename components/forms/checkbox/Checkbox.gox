@@ -1,6 +1,6 @@
 mod checkbox
 
-import formstyles "github.com/Nehonix-Team/VexUI/theme/forms"
+import formstyles "vexui/theme/forms"
 
 /**
  * Checkbox renders a custom animated checkbox, outline, circle, ring, well-rounded box,

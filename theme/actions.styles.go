@@ -157,7 +157,7 @@ func ButtonStyle(variant, size string, fullWidth bool) styles.Style {
 		}
 	case "gradient":
 		variantStyle = styles.Style{
-			Bg:             "linear-gradient(120deg, " + primary + ", " + secondary + ", " + accent + ", " + primary + ")",
+			Bg:             "linear-gradient(120deg, " + primary + ", #0284c7, " + accent + ", " + primary + ")",
 			BackgroundSize: "240% 240%",
 			Color:          "#ffffff",
 			FontWeight:     t.Typography.WeightBold,
@@ -174,7 +174,7 @@ func ButtonStyle(variant, size string, fullWidth bool) styles.Style {
 		variantStyle = styles.Style{
 			Position:   "relative",
 			Overflow:   "hidden",
-			Bg:         "linear-gradient(135deg, " + primary + ", " + secondary + ")",
+			Bg:         "linear-gradient(135deg, " + primary + ", #0284c7)",
 			Color:      "#ffffff",
 			FontWeight: t.Typography.WeightBold,
 			Shadow:     "0 6px 18px rgba(37, 99, 235, 0.25)",
@@ -201,7 +201,7 @@ func ButtonStyle(variant, size string, fullWidth bool) styles.Style {
 	case "glow":
 		// True CSS Houdini @property --vx-angle rotating conic-gradient border
 		variantStyle = styles.Style{
-			Bg:         "linear-gradient(" + t.Light.Base100 + ", " + t.Light.Base100 + ") padding-box, conic-gradient(from var(--vx-angle), " + primary + ", " + secondary + ", " + accent + ", " + primary + ") border-box",
+			Bg:         "linear-gradient(" + t.Light.Base100 + ", " + t.Light.Base100 + ") padding-box, conic-gradient(from var(--vx-angle), " + primary + ", #0284c7, " + accent + ", " + primary + ") border-box",
 			Color:      t.Light.BaseContent,
 			Border:     "2px solid transparent",
 			FontWeight: t.Typography.WeightBold,
@@ -214,7 +214,7 @@ func ButtonStyle(variant, size string, fullWidth bool) styles.Style {
 				Shadow:    "0 8px 24px rgba(37, 99, 235, 0.28)",
 			},
 			Dark: &styles.Style{
-				Bg:    "linear-gradient(" + t.Dark.Base200 + ", " + t.Dark.Base200 + ") padding-box, conic-gradient(from var(--vx-angle), " + primary + ", " + secondary + ", " + accent + ", " + primary + ") border-box",
+				Bg:    "linear-gradient(" + t.Dark.Base200 + ", " + t.Dark.Base200 + ") padding-box, conic-gradient(from var(--vx-angle), " + primary + ", #0ea5e9, " + accent + ", " + primary + ") border-box",
 				Color: t.Dark.BaseContent,
 			},
 		}

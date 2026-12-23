@@ -1,6 +1,6 @@
 mod selectbox
 
-import formstyles "github.com/Nehonix-Team/VexUI/theme/forms"
+import formstyles "vexui/theme/forms"
 
 /**
  * Select renders an accessible native <select> styled 100% with govex/styles.

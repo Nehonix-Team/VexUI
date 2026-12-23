@@ -7,7 +7,7 @@ import (
 	"github.com/govex-go/govex/pkg/styles"
 )
 
-const fxGrad = "linear-gradient(110deg,#3b82f6,#8b5cf6,#ec4899,#14b8a6,#3b82f6)"
+const fxGrad = "linear-gradient(110deg, #2563eb, #0284c7, #0d9488, #0ea5e9, #2563eb)"
 
 // FxFlowKeyframes animates the horizontal gradient flow on aurora borders and chips.
 var FxFlowKeyframes = styles.DefineKeyframes("vexui-flow", map[string]styles.Style{
@@ -75,7 +75,7 @@ func FxShell(radius string) styles.Style {
 		Rules: map[string]*styles.Style{
 			":focus-within": {
 				BorderColor: styles.Var("vx-primary", t.Light.Primary),
-				Shadow:      "0 0 0 3px rgba(99,102,241,.30), 0 10px 28px -12px #6366f1",
+				Shadow:      "0 0 0 3px rgba(37, 99, 235, 0.22), 0 10px 26px -12px rgba(2, 132, 199, 0.40)",
 				Transform:   "translateY(-1px)",
 			},
 		},
@@ -125,15 +125,19 @@ func FxButton() styles.Style {
 		Gap:            "5px",
 		Border:         "none",
 		Bg:             "transparent",
-		Color:          styles.Var("vx-primary", "#6366f1"),
+		Color:          styles.Var("vx-primary", "#2563eb"),
 		Cursor:         "pointer",
 		FontWeight:     "700",
 		FontSize:       "0.85rem",
 		Padding:        "6px 8px",
 		Radius:         "8px",
 		Transition:     "transform .12s ease, background .2s ease",
-		Hover:          &styles.Style{Bg: "rgba(99,102,241,.14)"},
+		Hover:          &styles.Style{Bg: "rgba(37, 99, 235, 0.12)"},
 		Active:         &styles.Style{Transform: "scale(0.88)"},
+		Dark: &styles.Style{
+			Color: "#60a5fa",
+			Hover: &styles.Style{Bg: "rgba(56, 189, 248, 0.16)"},
+		},
 	}
 }
 
@@ -204,33 +208,42 @@ func FxCell(filled, next bool) styles.Style {
 		},
 	}
 	if filled {
-		s.Border = "2px solid " + styles.Var("vx-secondary", "#8b5cf6")
+		s.Border = "2px solid " + styles.Var("vx-primary", "#2563eb")
 		s.Animation = "vexui-fx-pop .25s ease"
 		s.Keyframe = &FxPopKeyframes
 		s.ReducedMotion = styles.ReducedMotionNone()
 	}
 	if next {
-		s.Shadow = "0 0 0 4px rgba(139,92,246,.25)"
+		s.Shadow = "0 0 0 4px rgba(37, 99, 235, 0.22)"
 	}
 	return s
 }
 
-// FxChip styles an animated tag chip inside TagInput.
+// FxChip styles an animated tag chip inside TagInput (Light/Dark reactive, zero purple gradient).
 func FxChip() styles.Style {
+	t := theme.Active
+	primaryL := styles.Var("vx-primary", t.Light.Primary)
+	primaryD := styles.Var("vx-primary", t.Dark.Primary)
 	return styles.Style{
-		Display:        "inline-flex",
-		AlignItems:     "center",
-		Gap:            "4px",
-		Padding:        "2px 6px 2px 12px",
-		Radius:         "99px",
-		Bg:             fxGrad,
-		BackgroundSize: "300% 100%",
-		Color:          "#ffffff",
-		FontSize:       "0.8rem",
-		FontWeight:     "600",
-		Animation:      "vexui-fx-pop .25s ease",
-		Keyframe:       &FxPopKeyframes,
-		ReducedMotion:  styles.ReducedMotionNone(),
+		Display:       "inline-flex",
+		AlignItems:    "center",
+		Gap:           "5px",
+		Padding:       "3px 7px 3px 11px",
+		Radius:        "9999px",
+		Bg:            "color-mix(in srgb, " + primaryL + " 12%, #eff6ff)",
+		Border:        "1px solid color-mix(in srgb, " + primaryL + " 28%, #bfdbfe)",
+		Color:         primaryL,
+		FontSize:      "0.8rem",
+		FontWeight:    "600",
+		LineHeight:    "1.35",
+		Animation:     "vexui-fx-pop .22s ease",
+		Keyframe:      &FxPopKeyframes,
+		ReducedMotion: styles.ReducedMotionNone(),
+		Dark: &styles.Style{
+			Bg:     "color-mix(in srgb, " + primaryD + " 20%, rgba(14, 165, 233, 0.12))",
+			Border: "1px solid color-mix(in srgb, " + primaryD + " 38%, rgba(56, 189, 248, 0.32))",
+			Color:  "#bae6fd",
+		},
 	}
 }
 
@@ -242,10 +255,21 @@ func FxChipClose() styles.Style {
 		JustifyContent: "center",
 		Bg:             "transparent",
 		Border:         "none",
-		Color:          "#ffffff",
+		Color:          "inherit",
+		Opacity:        "0.75",
 		Cursor:         "pointer",
 		Padding:        "2px",
-		Radius:         "99px",
+		Radius:         "9999px",
+		Hover: &styles.Style{
+			Opacity: "1",
+			Bg:      "rgba(37, 99, 235, 0.15)",
+		},
+		Dark: &styles.Style{
+			Hover: &styles.Style{
+				Opacity: "1",
+				Bg:      "rgba(56, 189, 248, 0.22)",
+			},
+		},
 	}
 }
 
@@ -282,7 +306,7 @@ func FxCounterBar(count, maxLen int) styles.Style {
 	if pct < 0 {
 		pct = 0
 	}
-	color := styles.Var("vx-primary", "#6366f1")
+	color := styles.Var("vx-primary", "#2563eb")
 	if pct >= 100 {
 		color = theme.Active.Light.Error
 	} else if pct >= 85 {
@@ -302,7 +326,10 @@ func FxSliderValue() styles.Style {
 	return styles.Style{
 		FontSize:   "1.75rem",
 		FontWeight: "700",
-		Color:      styles.Var("vx-secondary", "#8b5cf6"),
+		Color:      styles.Var("vx-accent", "#0d9488"),
+		Dark: &styles.Style{
+			Color: "#2dd4bf",
+		},
 	}
 }
 
@@ -317,8 +344,8 @@ func FxSliderInput(level int) styles.Style {
 	}
 	return styles.Style{
 		Width:       "100%",
-		AccentColor: styles.Var("vx-secondary", "#8b5cf6"),
+		AccentColor: styles.Var("vx-accent", "#0d9488"),
 		Cursor:      "pointer",
-		Filter:      fmt.Sprintf("drop-shadow(0 0 %dpx #8b5cf6)", glow),
+		Filter:      fmt.Sprintf("drop-shadow(0 0 %dpx rgba(13, 148, 136, 0.65))", glow),
 	}
 }

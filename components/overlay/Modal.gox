@@ -1,7 +1,7 @@
 mod overlay
 
 import (
-	"github.com/Nehonix-Team/VexUI/theme"
+	"vexui/theme"
 	"govex/runtime"
 )
 

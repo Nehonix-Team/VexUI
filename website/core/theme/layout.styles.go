@@ -101,7 +101,7 @@ var defaultLayoutStyles = LayoutStyles{
 		Display:        "inline-flex",
 		AlignItems:     "center",
 		JustifyContent: "center",
-		Bg:             "linear-gradient(135deg, #2563eb, #7c3aed)",
+		Bg:             "linear-gradient(135deg, #2563eb, #0284c7)",
 		Color:          "#ffffff",
 		FontWeight:     "800",
 		FontSize:       "0.95rem",

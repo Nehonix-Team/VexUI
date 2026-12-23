@@ -1,7 +1,7 @@
 mod input
 
 from "icons" use { Search, X }
-import formstyles "github.com/Nehonix-Team/VexUI/theme/forms"
+import formstyles "vexui/theme/forms"
 
 /**
  * ClearableSearch renders a pill-shaped search input with an inline clear button

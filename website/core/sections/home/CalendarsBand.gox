@@ -3,7 +3,7 @@ mod home
 from "vexui" use { Calendar, DatePicker, HeatmapCalendar, WeekCalendar }
 from "icons" use { ArrowRight, CalendarDays, Check, Clock }
 import (
-	formstyles "github.com/Nehonix-Team/VexUI/theme/forms"
+	formstyles "vexui/theme/forms"
 	"govex/router"
 	"website/core/theme"
 )

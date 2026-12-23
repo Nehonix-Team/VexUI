@@ -2,7 +2,7 @@ mod calendar
 
 import (
 	"fmt"
-	formstyles "github.com/Nehonix-Team/VexUI/theme/forms"
+	formstyles "vexui/theme/forms"
 )
 
 /**

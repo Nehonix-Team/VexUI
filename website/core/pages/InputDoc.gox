@@ -1,8 +1,9 @@
 mod pages
 
-from "vexui" use { Input, PasswordInput, OTPInput, AuroraInput, ClearableSearch, StepperInput, TagInput, CounterTextarea, GlowSlider }
+from "vexui" use { Input, PasswordInput, OTPInput, AuroraInput, ClearableSearch, StepperInput, TagInput, CounterTextarea, GlowSlider, SearchableSelect, MultiSelect }
 from "ui" use { ComponentExample, PropsTable }
 import (
+	formstyles "vexui/theme/forms"
 	"govex/router"
 	"website/core/theme"
 )
@@ -26,6 +27,22 @@ export component InputDoc(nav *router.Nav) {
 
 	state email = ""
 	onEmailInput := func(v string) { email = v }
+	state assignee = "alice"
+	state labels = []string{"frontend", "a11y"}
+	onAssignee := func(v string) { assignee = v }
+	onLabels := func(v []string) { labels = v }
+	members := []formstyles.SelectOption{
+		{Value: "alice", Label: "Alice Martin", Description: "Design Systems", Badge: "Lead"},
+		{Value: "youssouf", Label: "Youssouf Koné", Description: "Platform Engineering", Badge: "Core"},
+		{Value: "claire", Label: "Claire Dubois", Description: "Product QA", Badge: "QA"},
+		{Value: "kenji", Label: "Kenji Sato", Description: "Developer Experience", Badge: "DX"},
+	}
+	issueLabels := []formstyles.SelectOption{
+		{Value: "frontend", Label: "Frontend", Badge: "UI"},
+		{Value: "backend", Label: "Backend", Badge: "Go"},
+		{Value: "a11y", Label: "Accessibility", Badge: "ARIA"},
+		{Value: "perf", Label: "Performance", Badge: "CWV"},
+	}
 
     return (
         <div style={theme.Site.Container}>
@@ -212,6 +229,19 @@ onEmail := func(v string) { email = v }
                 >
                     <CounterTextarea placeholder="Write your bio..." maxLength={160} />
                     <GlowSlider initial={40} minVal={0} maxVal={100} unit="%" />
+                </ComponentExample>
+
+                <ComponentExample
+                    title="Searchable dropdowns (Combobox & MultiSelect)"
+                    desc="Rich searchable inputs with keyboard navigation, badges, and removable tag chips."
+                    column={true}
+                    code={`from "vexui" use { SearchableSelect, MultiSelect }
+
+<SearchableSelect label="Assignee" options={members} value={assignee} onChange={onAssignee} />
+<MultiSelect label="Labels" options={issueLabels} values={labels} onChange={onLabels} />`}
+                >
+                    <SearchableSelect label="Assignee" options={members} value={assignee} onChange={onAssignee} />
+                    <MultiSelect label="Labels" options={issueLabels} values={labels} onChange={onLabels} />
                 </ComponentExample>
             </div>
         </div>

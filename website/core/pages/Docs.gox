@@ -10,64 +10,69 @@ import (
 export component Docs(nav *router.Nav) {
 	nav.SetTitle("Docs")
 
-	return (
-		<div style={theme.Site.Container}>
-			<div style={theme.Site.DocLayout}>
-				<header style={theme.Site.DocHeader}>
-					<h1 style={theme.Site.DocTitle}>Getting Started</h1>
-					<p style={theme.Site.DocLead}>
+    return (
+        <div style={theme.Site.Container}>
+            <div style={theme.Site.DocLayout}>
+                <header style={theme.Site.DocHeader}>
+                    <h1 style={theme.Site.DocTitle}>Getting Started</h1>
+                    <p style={theme.Site.DocLead}>
 						Install VexUI as a native GoVex extension, import only the components you need,
 						and ship a single binary with zero Node.js tooling.
-					</p>
-				</header>
+                    </p>
+                </header>
 
-				<Card title="1. Install via govex add">
-					<p style={theme.Site.CardLinkDesc}>
+                <Card title="1. Install via govex add">
+                    <p style={theme.Site.CardLinkDesc}>
 						Install the latest tagged release directly into your GoVex project:
-					</p>
-					<CodeBlock lang="sh" code="govex add github.com/Nehonix-Team/VexUI" />
-					<Alert kind="info" title="Local development">
+                    </p>
+                    <CodeBlock lang="sh" code="govex add github.com/Nehonix-Team/VexUI" />
+                    <Alert kind="info" title="Local development">
 						While contributing or testing a local checkout, use a local alias in your app&apos;s _mod.gox and run with --allow-local-ext.
-					</Alert>
-					<CodeBlock lang="gox" code={`map {
+                    </Alert>
+                    <CodeBlock lang="gox" code={`map {
     vexui -> local "../VexUI/"
 }`} />
-				</Card>
+                </Card>
 
-				<Card title="2. Import components">
-					<p style={theme.Site.CardLinkDesc}>
-						VexUI uses GoVex import-level tree-shaking through entry.gox.
-					</p>
-					<CodeBlock lang="gox" code={`mod pages
+                <Card title="2. Import components & Go helpers">
+                    <p style={theme.Site.CardLinkDesc}>
+						Use from &quot;vexui&quot; use &#123; ... &#125; for UI components and import &quot;vexui/...&quot; (e.g. &quot;vexui/toast&quot;) for pure-Go flows and helpers.
+                    </p>
+                    <CodeBlock lang="gox" code={`mod pages
 
 from "vexui" use { Button, Badge, Alert, Card }
+import "vexui/toast"
 
 export component Home() {
+    flow toasts = toast.Store
+
     return (
         <Card title="Hello VexUI" subtitle="100% govex/styles">
             <Badge variant="primary">v0.1</Badge>
             <Alert kind="success">Ready to ship.</Alert>
-            <Button variant="primary">Get started</Button>
+            <Button variant="primary" onClick={() => toasts.Actions.Success("Welcome", "VexUI is ready.")}>
+                Get started
+            </Button>
         </Card>
     )
 }`} />
-				</Card>
+                </Card>
 
-				<Card title="3. Dark mode & theming">
-					<p style={theme.Site.CardLinkDesc}>
+                <Card title="3. Dark mode & theming">
+                    <p style={theme.Site.CardLinkDesc}>
 						All VexUI components pair Light and Dark palettes via govex/styles (body.dark).
 						Use GoVex&apos;s built-in context helpers (ctx.Dark, ctx.SetDark, ctx.ToggleDark) —
 						which also work directly with VexUI&apos;s Button:
-					</p>
-					<CodeBlock lang="gox" code={`from "vexui" use { Button }
+                    </p>
+                    <CodeBlock lang="gox" code={`from "vexui" use { Button }
 
 toggleTheme := func() { ctx.ToggleDark(true) }
 
 <Button variant="outline" size="sm" onClick={toggleTheme}>
     Toggle Theme
 </Button>`} />
-				</Card>
-			</div>
-		</div>
-	)
+                </Card>
+            </div>
+        </div>
+    )
 }

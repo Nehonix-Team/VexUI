@@ -1,0 +1,242 @@
+mod pages
+
+from "vexui" use { Button, Toast, Alert }
+from "ui" use { ComponentExample, PropsTable }
+import (
+	formstyles "vexui/theme/forms"
+	"vexui/toast"
+	"govex/router"
+	"website/core/theme"
+)
+
+export component ToastDoc(nav *router.Nav) {
+	nav.SetTitle("Toast")
+
+	// Bind the per-session toast flow exposed by "vexui/toast".
+	flow toasts = toast.Store
+
+	storeApi := []theme.PropDoc{
+		theme.Prop("toast.Store", "*flow.ActionFlow[toast.State, toast.Actions]", "per-session", `Bind in any component with: flow toasts = toast.Store (import "vexui/toast")`),
+		theme.Prop("toasts.Actions.Info(title, desc)", "func(string, string) int", "4500ms", "Pushes an info toast and returns its ID"),
+		theme.Prop("toasts.Actions.Success(title, desc)", "func(string, string) int", "4500ms", "Pushes a success toast and returns its ID"),
+		theme.Prop("toasts.Actions.Warning(title, desc)", "func(string, string) int", "5500ms", "Pushes a warning toast and returns its ID"),
+		theme.Prop("toasts.Actions.Error(title, desc)", "func(string, string) int", "6500ms", "Pushes an error toast (role=alert) and returns its ID"),
+		theme.Prop("toasts.Actions.Push(toast.Input{...})", "func(toast.Input) int", "custom", "Full control: Kind, Title, Description, ActionLabel, ActionTag, DurationMs, Persistent, HideClose"),
+		theme.Prop("toasts.Actions.Dismiss(id) / Clear()", "func(int) / func()", "—", "Removes a specific toast by ID or clears the session queue"),
+		theme.Prop("toasts.Actions.SetPosition(pos)", "func(string)", `"bottom-right"`, "Updates the active <Toaster /> corner for the current session"),
+	}
+
+	toasterProps := []theme.PropDoc{
+		theme.Prop("position", "string", `"" (uses toast.Store)`, "Optional static override: top-right, top-left, top-center, bottom-right, bottom-left, bottom-center"),
+		theme.Prop("onAction", "func(string, toast.Item)", "nil", "Callback invoked with (item.ActionTag, item) when a toast's inline action button is clicked"),
+	}
+
+	toastProps := []theme.PropDoc{
+		theme.Prop("kind", "string", `"info"`, "info, success, warning, error"),
+		theme.Prop("title / description", "string", `""`, "Headline and optional supporting copy"),
+		theme.Prop("actionLabel", "string", `""`, "Optional inline button label (triggers onAction)"),
+		theme.Prop("closable", "bool", "true", "Displays the keyboard-focusable dismiss button"),
+		theme.Prop("onAction / onClose", "func()", "nil", "Callbacks when using <Toast /> as a standalone card"),
+	}
+
+	positions := formstyles.Opts("bottom-right", "top-right", "bottom-left", "top-left", "bottom-center", "top-center")
+
+    return (
+        <div style={theme.Site.Container}>
+            <div style={theme.Site.DocLayout}>
+                <div style={theme.Site.Breadcrumb}>
+                    <router.Link to="/components" style={theme.Site.CrumbLink}>Components</router.Link>
+                    <span>/</span>
+                    <span>Toast</span>
+                </div>
+
+                <header style={theme.Site.DocHeader}>
+                    <h1 style={theme.Site.DocTitle}>Toast</h1>
+                    <p style={theme.Site.DocLead}>
+						Non-blocking stackable notifications powered by a per-session GoVex flow (toast.Store), pause-on-hover/focus auto-dismiss timers, polite aria-live announcements, and @starting-style / exit transitions.
+                    </p>
+                </header>
+
+                <Alert kind="info" title="How Toaster and toast.Store work together">
+					1. Mount &lt;Toaster /&gt; (from "vexui") once in your root layout so the notification viewport persists across page navigations.
+					2. In any page or component that triggers notifications, import the pure-Go package "vexui/toast" and bind its per-session flow with: flow toasts = toast.Store.
+                </Alert>
+
+                <ComponentExample
+                    title="1. Setup: mount Toaster once & bind toast.Store"
+                    desc="GoVex rewrites extension Go imports automatically: use from &quot;vexui&quot; use { Toaster } for components and import &quot;vexui/toast&quot; for the Go flow store."
+                    column={true}
+                    code={`// Step A — Root layout (e.g. core/layouts/Main.gox)
+mod layouts
+
+from "vexui" use { Toaster }
+import "govex/router"
+
+export component Main() {
+    return (
+        <div>
+            <main><router.Outlet /></main>
+            <Toaster />
+        </div>
+    )
+}
+
+// Step B — Any page or component (e.g. core/pages/Settings.gox)
+mod pages
+
+from "vexui" use { Button }
+import "vexui/toast"
+
+export component Settings() {
+    flow toasts = toast.Store
+
+    save := func() {
+        toasts.Actions.Success("Settings saved", "Your preferences are live.")
+    }
+
+    return <Button onClick={save}>Save changes</Button>
+}`}
+                >
+                    <Button variant="primary" onClick={() => toasts.Actions.Success("Settings saved", "Triggered via toast.Store -> rendered by <Toaster /> in Main.gox.")}>
+						Try Step B (Save changes)
+                    </Button>
+                </ComponentExample>
+
+                <PropsTable caption="toast.Store (flow) API — import vexui/toast" props={storeApi} />
+                <PropsTable caption="Toaster component props — from vexui use { Toaster }" props={toasterProps} />
+                <PropsTable caption="Standalone Toast card props — from vexui use { Toast }" props={toastProps} />
+
+                <ComponentExample
+                    title="2. Live notifications (variants, action & persistent)"
+                    desc="Hover or focus any active toast to pause its auto-dismiss timer."
+                    code={`mod pages
+
+from "vexui" use { Button }
+import "vexui/toast"
+
+export component NotifyDemo() {
+    flow toasts = toast.Store
+
+    return (
+        <div>
+            <Button onClick={() => toasts.Actions.Info("Sync started", "Pulling latest workspace changes.")}>Info</Button>
+            <Button onClick={() => toasts.Actions.Success("Deployment live", "Build #412 is serving traffic.")}>Success</Button>
+            <Button onClick={() => toasts.Actions.Warning("Rate limit near", "85% of monthly API quota reached.")}>Warning</Button>
+            <Button onClick={() => toasts.Actions.Error("Upload failed", "Connection reset while saving asset.")}>Error</Button>
+
+            <Button onClick={() => toasts.Actions.Push(toast.Input{
+                Kind:        "info",
+                Title:       "Draft archived",
+                Description: "You can restore it within 30 days.",
+                ActionLabel: "Undo",
+                ActionTag:   "undo-archive",
+                DurationMs:  7000,
+            })}>With action</Button>
+
+            <Button onClick={() => toasts.Actions.Push(toast.Input{
+                Kind:        "warning",
+                Title:       "Manual review required",
+                Description: "This toast stays visible until dismissed.",
+                Persistent:  true,
+            })}>Persistent</Button>
+
+            <Button onClick={() => toasts.Actions.Clear()}>Clear all</Button>
+        </div>
+    )
+}`}
+                >
+                    <Button variant="outline" onClick={() => toasts.Actions.Info("Sync started", "Pulling latest workspace changes.")}>
+						Info
+                    </Button>
+                    <Button variant="accent" onClick={() => toasts.Actions.Success("Deployment live", "Build #412 is serving traffic.")}>
+						Success
+                    </Button>
+                    <Button variant="outline" onClick={() => toasts.Actions.Warning("Rate limit near", "85% of monthly API quota reached.")}>
+						Warning
+                    </Button>
+                    <Button variant="danger" onClick={() => toasts.Actions.Error("Upload failed", "Connection reset while saving asset.")}>
+						Error
+                    </Button>
+                    <Button variant="primary" onClick={() => toasts.Actions.Push(toast.Input{
+						Kind:        "info",
+						Title:       "Draft archived",
+						Description: "You can restore it within 30 days.",
+						ActionLabel: "Undo",
+						ActionTag:   "undo-archive",
+						DurationMs:  7000,
+					})}>
+						With action
+                    </Button>
+                    <Button variant="ghost" onClick={() => toasts.Actions.Push(toast.Input{
+						Kind:        "warning",
+						Title:       "Manual review required",
+						Description: "This toast stays visible until dismissed.",
+						Persistent:  true,
+					})}>
+						Persistent
+                    </Button>
+                    <Button variant="ghost" onClick={() => toasts.Actions.Clear()}>
+						Clear all
+                    </Button>
+                </ComponentExample>
+
+                <ComponentExample
+                    title="3. Viewport position"
+                    desc="Reposition the active toast stack dynamically per session via toasts.Actions.SetPosition, or pass a static position prop to <Toaster position=&quot;top-right&quot; />."
+                    code={`mod pages
+
+from "vexui" use { Button }
+import "vexui/toast"
+
+export component PositionSwitcher() {
+    flow toasts = toast.Store
+
+    moveTo := func(pos string) {
+        toasts.Actions.SetPosition(pos)
+        toasts.Actions.Info("Position updated", "Stack anchored to " + pos + ".")
+    }
+
+    return (
+        <div>
+            <Button onClick={() => moveTo("top-right")}>top-right</Button>
+            <Button onClick={() => moveTo("top-center")}>top-center</Button>
+            <Button onClick={() => moveTo("bottom-right")}>bottom-right</Button>
+        </div>
+    )
+}`}
+                >
+                    @go(for _, p := range positions {
+						pos := p.Value
+						variant := "outline"
+						if toasts.Data.Position == pos {
+							variant = "primary"
+						}
+                            <Button key={pos} size="sm" variant={variant} onClick={() => {
+							toasts.Actions.SetPosition(pos)
+							toasts.Actions.Info("Position updated", "Stack anchored to "+pos+".")
+						}}>
+                                {pos}
+                            </Button>
+					})
+                </ComponentExample>
+
+                <ComponentExample
+                    title="4. Standalone toast cards"
+                    desc="Use <Toast /> directly when embedding inline notification previews without the global flow queue."
+                    column={true}
+                    code={`from "vexui" use { Toast }
+
+<Toast kind="info" title="Heads up" description="Shortcuts are enabled." />
+<Toast kind="success" title="Saved" description="All changes persisted." />
+<Toast kind="warning" title="Expiring soon" description="Token rotates in 24h." />
+<Toast kind="error" title="Request blocked" description="Verify your API permissions." actionLabel="Retry" />`}
+                >
+                    <Toast kind="info" title="Heads up" description="Keyboard shortcuts are enabled in this workspace." />
+                    <Toast kind="success" title="Saved" description="All changes have been persisted." />
+                    <Toast kind="warning" title="Expiring soon" description="Your personal access token rotates in 24 hours." />
+                    <Toast kind="error" title="Request blocked" description="Verify your API permissions and try again." actionLabel="Retry" />
+                </ComponentExample>
+            </div>
+        </div>
+    )
+}

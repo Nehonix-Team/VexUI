@@ -1,6 +1,6 @@
 mod ui
 
-from "icons" use { LayoutGrid, MousePointerClick, TextCursorInput }
+from "icons" use { Bell, LayoutGrid, MousePointerClick, TextCursorInput }
 import (
 	"govex/router"
 	"website/core/theme"
@@ -74,8 +74,20 @@ export component SidebarNav() {
                     <router.Link to="/components/calendar" style={theme.Site.SidebarLink} activeStyle={theme.Site.SidebarLinkActive}>
 						Calendar
                     </router.Link>
+                </div>
+
+                <div style={theme.Site.SidebarDivider} aria-hidden="true"></div>
+
+                <div style={theme.Site.SidebarGroup}>
+                    <h3 style={theme.Site.SidebarHeading}>
+                        <Bell size={14} />
+                        <span>Feedback & Overlay</span>
+                    </h3>
                     <router.Link to="/components/modal" style={theme.Site.SidebarLink} activeStyle={theme.Site.SidebarLinkActive}>
-						Modal
+						Modal & Dialogs
+                    </router.Link>
+                    <router.Link to="/components/toast" style={theme.Site.SidebarLink} activeStyle={theme.Site.SidebarLinkActive}>
+						Toast
                     </router.Link>
                 </div>
             </div>

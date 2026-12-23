@@ -1,6 +1,6 @@
 mod layouts
 
-from "vexui" use { Button }
+from "vexui" use { Button, Toaster }
 from "icons" use { BookOpen, ExternalLink, LayoutGrid, Moon, Sun }
 import (
 	"govex/router"
@@ -96,6 +96,7 @@ export component Main() {
                     <span>MIT License · Nehonix-Team</span>
                 </div>
             </footer>
+            <Toaster />
         </div>
     )
 }

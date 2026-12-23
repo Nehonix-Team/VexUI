@@ -1,8 +1,8 @@
 mod pages
 
-from "vexui" use { Button, Badge, Alert, Card, Input, Checkbox, Select, DatePicker }
+from "vexui" use { Button, Badge, Alert, Card, Input, Checkbox, Select, DatePicker, Toast }
 import (
-	formstyles "github.com/Nehonix-Team/VexUI/theme/forms"
+	formstyles "vexui/theme/forms"
 	"govex/router"
 	"website/core/theme"
 )
@@ -16,7 +16,7 @@ export component Components(nav *router.Nav) {
                 <header style={theme.Site.DocHeader}>
                     <h1 style={theme.Site.DocTitle}>All VexUI Components</h1>
                     <p style={theme.Site.DocLead}>
-						6 MVP components with live previews that automatically adapt to Light and Dark mode.
+						Modern pure-Go components with live previews that automatically adapt to Light and Dark mode.
                     </p>
                 </header>
 
@@ -90,9 +90,9 @@ export component Components(nav *router.Nav) {
                         <div style={theme.Site.PreviewBox}>
                             <Select ariaLabel="Plan" options={formstyles.Opts("starter", "pro")} value="pro" />
                         </div>
-                        <h2 style={theme.Site.CardLinkTitle}>Select</h2>
+                        <h2 style={theme.Site.CardLinkTitle}>Select & Combobox</h2>
                         <p style={theme.Site.CardLinkDesc}>
-							Native select with typed options, variants, sizes and status colors.
+							Native base-select picker, searchable single-select combobox, and tag-based MultiSelect.
                         </p>
                     </router.Link>
 
@@ -100,9 +100,19 @@ export component Components(nav *router.Nav) {
                         <div style={theme.Site.PreviewBox}>
                             <Badge>Dialog</Badge>
                         </div>
-                        <h2 style={theme.Site.CardLinkTitle}>Modal</h2>
+                        <h2 style={theme.Site.CardLinkTitle}>Modal & Dialogs</h2>
                         <p style={theme.Site.CardLinkDesc}>
-							Accessible dialog with backdrop, Escape to close, sizes and footer actions.
+							Modal, ConfirmDialog, PromptDialog form modal, and right/left/bottom DrawerModal sheets.
+                        </p>
+                    </router.Link>
+
+                    <router.Link to="/components/toast" style={theme.Site.CardLink}>
+                        <div style={theme.Site.PreviewBox}>
+                            <Toast kind="success" title="Saved" closable={false} />
+                        </div>
+                        <h2 style={theme.Site.CardLinkTitle}>Toast</h2>
+                        <p style={theme.Site.CardLinkDesc}>
+							Stackable notifications with semantic kinds, action buttons, pause-on-hover timers, and live regions.
                         </p>
                     </router.Link>
 

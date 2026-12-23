@@ -4,7 +4,7 @@ from "icons" use { Calendar, Mail, MessageSquare, FileText, CreditCard, Folder, 
 import (
 	"fmt"
 	"strconv"
-	"github.com/Nehonix-Team/VexUI/theme"
+	"vexui/theme"
 )
 
 /**

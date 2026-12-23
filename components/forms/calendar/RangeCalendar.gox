@@ -4,7 +4,7 @@ from "icons" use { CalendarRange, ChevronLeft, ChevronRight }
 import (
 	"fmt"
 	"strconv"
-	formstyles "github.com/Nehonix-Team/VexUI/theme/forms"
+	formstyles "vexui/theme/forms"
 )
 
 /**

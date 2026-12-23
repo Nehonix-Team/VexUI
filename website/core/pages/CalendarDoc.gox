@@ -4,7 +4,7 @@ from "vexui" use { Calendar, RangeCalendar, DatePicker, WeekCalendar, EventCalen
 from "ui" use { ComponentExample, PropsTable }
 import (
 	"fmt"
-	formstyles "github.com/Nehonix-Team/VexUI/theme/forms"
+	formstyles "vexui/theme/forms"
 	"govex/router"
 	"website/core/theme"
 )

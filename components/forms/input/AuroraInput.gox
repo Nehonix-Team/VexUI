@@ -1,7 +1,7 @@
 mod input
 
 from "icons" use { Sparkles }
-import formstyles "github.com/Nehonix-Team/VexUI/theme/forms"
+import formstyles "vexui/theme/forms"
 
 /**
  * AuroraInput wraps a text field inside an animated rainbow gradient border.

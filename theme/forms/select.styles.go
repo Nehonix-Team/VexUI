@@ -5,11 +5,13 @@ import (
 	"github.com/govex-go/govex/pkg/styles"
 )
 
-// SelectOption describes one entry of a VexUI Select.
+// SelectOption describes one entry of a VexUI Select, SearchableSelect, or MultiSelect.
 type SelectOption struct {
-	Value    string
-	Label    string
-	Disabled bool
+	Value       string
+	Label       string
+	Description string
+	Badge       string
+	Disabled    bool
 }
 
 // Opts builds a []SelectOption from plain strings (value == label).

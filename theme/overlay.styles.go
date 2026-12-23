@@ -31,16 +31,22 @@ func ModalRootStyle() styles.Style {
 // ModalBackdropStyle is the dimmed full-screen close button behind the panel.
 func ModalBackdropStyle(blur bool) styles.Style {
 	s := styles.Style{
-		Position:      "absolute",
-		Inset:         "0",
-		Width:         "100%",
-		Height:        "100%",
-		Padding:       "0",
-		Border:        "none",
-		Bg:            "rgba(15, 23, 42, 0.55)",
-		Cursor:        "default",
-		Keyframe:      &ModalFadeKeyframes,
-		Animation:     "vexui-modal-fade 0.18s ease-out",
+		Position:  "absolute",
+		Inset:     "0",
+		Width:     "100%",
+		Height:    "100%",
+		Padding:   "0",
+		Border:    "none",
+		Bg:        "rgba(15, 23, 42, 0.55)",
+		Cursor:    "default",
+		Keyframe:  &ModalFadeKeyframes,
+		Animation: "vexui-modal-fade 0.18s ease-out",
+		MotionSafe: &styles.Style{
+			Transition: "opacity 0.18s ease-out",
+		},
+		Exit: &styles.Style{
+			Opacity: "0",
+		},
 		ReducedMotion: styles.ReducedMotionNone(),
 	}
 	if blur {
@@ -80,6 +86,13 @@ func ModalPanelStyle(size string) styles.Style {
 		Overflow:      "hidden",
 		Keyframe:      &ModalPopKeyframes,
 		Animation:     "vexui-modal-pop 0.2s cubic-bezier(0.16, 1, 0.3, 1)",
+		MotionSafe: &styles.Style{
+			Transition: "opacity 0.16s ease-out, transform 0.16s ease-out",
+		},
+		Exit: &styles.Style{
+			Opacity:   "0",
+			Transform: "translateY(8px) scale(0.97)",
+		},
 		Dark: &styles.Style{
 			Bg:     t.Dark.Base100,
 			Color:  t.Dark.BaseContent,
@@ -143,7 +156,13 @@ func ModalCloseStyle() styles.Style {
 func ModalBodyStyle() styles.Style {
 	t := Active
 	return styles.Style{
-		Padding: "8px 24px 20px", OverflowY: "auto", FontSize: t.Typography.TextSM, LineHeight: "1.6",
+		Padding:    "8px 24px 20px",
+		OverflowY:  "auto",
+		FontSize:   t.Typography.TextSM,
+		LineHeight: "1.6",
+		Extra: map[string]string{
+			"overscroll-behavior": "contain",
+		},
 	}
 }
 

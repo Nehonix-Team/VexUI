@@ -3,7 +3,7 @@ mod calendar
 from "icons" use { CalendarDays, Check, ChevronLeft, ChevronRight, Clock }
 import (
 	"strconv"
-	formstyles "github.com/Nehonix-Team/VexUI/theme/forms"
+	formstyles "vexui/theme/forms"
 )
 
 /**
