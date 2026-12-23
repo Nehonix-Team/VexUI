@@ -135,10 +135,13 @@ func InitialTraceDash(connected bool) string {
 var TandemHaloAngleProperty = styles.DefineProperty("--vx-tandem-angle", "<angle>", "0deg", false)
 
 // TandemHaloSpinKeyframes rotates --vx-tandem-angle smoothly from 0deg to 360deg.
-var TandemHaloSpinKeyframes = styles.DefineKeyframes("vexui-tandem-halo-spin", map[string]styles.Style{
-	"from": {Extra: map[string]string{"--vx-tandem-angle": "0deg"}},
-	"to":   {Extra: map[string]string{"--vx-tandem-angle": "360deg"}},
-})
+var TandemHaloSpinKeyframes = styles.DefineKeyframes(
+	"vexui-tandem-halo-spin",
+	map[string]styles.Style{
+		"from": {Extra: map[string]string{"--vx-tandem-angle": "0deg"}},
+		"to":   {Extra: map[string]string{"--vx-tandem-angle": "360deg"}},
+	},
+)
 
 // IntegrationCardStyle returns the outer white card container style.
 func IntegrationCardStyle() styles.Style {
@@ -175,7 +178,7 @@ func IntegrationStageStyle() styles.Style {
 		Bg:        "linear-gradient(180deg, #fafcff 0%, #f3f7ff 56%, #e3edff 100%)",
 		Border:    "1px solid rgba(63, 123, 255, 0.09)",
 		BoxSizing: "border-box",
-		Extra:     map[string]string{"isolation": "isolate"},
+		Isolation: "isolate",
 		Dark: &styles.Style{
 			Bg:     "linear-gradient(180deg, #0f172a 0%, #131f38 56%, #18294a 100%)",
 			Border: "1px solid rgba(96, 165, 250, 0.14)",
@@ -193,10 +196,8 @@ func IntegrationDotGridStyle() styles.Style {
 		Bg:                 "radial-gradient(circle, rgba(63, 123, 255, 0.24) 1.15px, transparent 1.15px)",
 		BackgroundSize:     "16px 16px",
 		BackgroundPosition: "center center",
-		Extra: map[string]string{
-			"mask-image":         "radial-gradient(ellipse 70% 68% at 50% 50%, #000 32%, transparent 100%)",
-			"-webkit-mask-image": "radial-gradient(ellipse 70% 68% at 50% 50%, #000 32%, transparent 100%)",
-		},
+		MaskImage:          "radial-gradient(ellipse 70% 68% at 50% 50%, #000 32%, transparent 100%)",
+		WebkitMaskImage:    "radial-gradient(ellipse 70% 68% at 50% 50%, #000 32%, transparent 100%)",
 	}
 }
 
@@ -251,20 +252,27 @@ func IntegrationToolTileStyle(connected bool) styles.Style {
 		Cursor:         "pointer",
 		Opacity:        opacity,
 		BoxSizing:      "border-box",
-		Transition:     "transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease, border-color 0.18s ease",
+		Transition:     "box-shadow 0.18s ease, opacity 0.18s ease, border-color 0.18s ease",
 		Hover: &styles.Style{
-			Transform: "translateY(-2px)",
-			Shadow:    "0 8px 18px rgba(15, 23, 42, 0.10)",
-			Opacity:   "1",
+			Shadow:  "0 8px 18px rgba(15, 23, 42, 0.10)",
+			Opacity: "1",
 		},
 		FocusVisible: &styles.Style{
 			Outline:       "2.5px solid #2563eb",
 			OutlineOffset: "3px",
 			Opacity:       "1",
 		},
-		ReducedMotion: &styles.Style{
-			Transition: "none",
-			Hover:      &styles.Style{Transform: "none"},
+		MotionSafe: &styles.Style{
+			Transition: "transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease, border-color 0.18s ease",
+			Hover: &styles.Style{
+				Transform: "translateY(-2px)",
+			},
+		},
+		ForcedColors: &styles.Style{
+			FocusVisible: &styles.Style{
+				Outline:       "2.5px solid CanvasText",
+				OutlineOffset: "3px",
+			},
 		},
 		Dark: &styles.Style{
 			Bg:     "#1e293b",
@@ -306,6 +314,7 @@ func IntegrationPlusBadgeStyle() styles.Style {
 
 // IntegrationHaloStyle returns the independent sibling conic-gradient halo placed behind
 // the product tile (never a ::before pseudo-element with negative z-index).
+// Rotation opts in via MotionSafe (@media (prefers-reduced-motion: no-preference)).
 func IntegrationHaloStyle() styles.Style {
 	return styles.Style{
 		Position:      "absolute",
@@ -320,11 +329,10 @@ func IntegrationHaloStyle() styles.Style {
 		Bg:            "conic-gradient(from var(--vx-tandem-angle), #3f7bff, #f0932b, #8b5cf6, #10a37f, #e2557a, #3f7bff)",
 		Filter:        "blur(10px)",
 		Opacity:       "0.5",
-		Animation:     "vexui-tandem-halo-spin 9s linear infinite",
 		Property:      &TandemHaloAngleProperty,
 		Keyframe:      &TandemHaloSpinKeyframes,
-		ReducedMotion: &styles.Style{
-			Animation: "none",
+		MotionSafe: &styles.Style{
+			Animation: "vexui-tandem-halo-spin 9s linear infinite",
 		},
 	}
 }
@@ -366,7 +374,11 @@ func IntegrationProductTileStyle() styles.Style {
 }
 
 // IntegrationCaptionStyle returns the hover/focus caption bar rendered beneath the product tile.
-func IntegrationCaptionStyle() styles.Style {
+func IntegrationCaptionStyle(visible bool) styles.Style {
+	opacity := "0"
+	if visible {
+		opacity = "1"
+	}
 	return styles.Style{
 		Position:      "absolute",
 		Bottom:        "6px",
@@ -382,9 +394,10 @@ func IntegrationCaptionStyle() styles.Style {
 		WhiteSpace:    "nowrap",
 		Overflow:      "hidden",
 		TextOverflow:  "ellipsis",
-		Opacity:       "0",
-		Transition:    "opacity 0.16s ease",
-		ReducedMotion: &styles.Style{Transition: "none"},
+		Opacity:       opacity,
+		MotionSafe: &styles.Style{
+			Transition: "opacity 0.16s ease",
+		},
 		Dark: &styles.Style{
 			Color: "#cbd5e1",
 		},
@@ -482,18 +495,25 @@ func IntegrationPillLinkStyle() styles.Style {
 		FontSize:       "13.5px",
 		FontWeight:     "550",
 		TextDecoration: "none",
-		Transition:     "background 0.15s ease, transform 0.15s ease",
+		Transition:     "background 0.15s ease",
 		Hover: &styles.Style{
-			Bg:        "#262b34",
-			Transform: "translateY(-1px)",
+			Bg: "#262b34",
 		},
 		FocusVisible: &styles.Style{
 			Outline:       "2.5px solid #2563eb",
 			OutlineOffset: "3px",
 		},
-		ReducedMotion: &styles.Style{
-			Transition: "none",
-			Hover:      &styles.Style{Transform: "none"},
+		MotionSafe: &styles.Style{
+			Transition: "background 0.15s ease, transform 0.15s ease",
+			Hover: &styles.Style{
+				Transform: "translateY(-1px)",
+			},
+		},
+		ForcedColors: &styles.Style{
+			FocusVisible: &styles.Style{
+				Outline:       "2.5px solid CanvasText",
+				OutlineOffset: "3px",
+			},
 		},
 		Dark: &styles.Style{
 			Bg:    "#f8fafc",
@@ -520,9 +540,11 @@ func IntegrationSrOnlyStyle() styles.Style {
 	}
 }
 
-// IntegrationCardScript returns the scoped browser JavaScript hook registered via
-// ctx.ClientEffectKey for dynamic SVG trace routing, hover/focus highlighting,
+// IntegrationCardScript returns the scoped browser JavaScript hook registered in the
+// component constructor via ctx.ClientEffectKey for dynamic SVG trace routing,
 // progressive draw-in animations, light packets, arrival pulses, and visibility gating.
+// Hover/focus selection and caption text are driven natively by GoVex state; SVG/pulse/hub
+// nodes are protected from WebSocket DOM morphing via data-gox-ignore.
 func IntegrationCardScript(cardID string) string {
 	return fmt.Sprintf(`(() => {
   const card = document.getElementById(%q);
@@ -532,8 +554,7 @@ func IntegrationCardScript(cardID string) string {
   const packetLayer = card.querySelector("[data-tandem-packets]");
   const pulseLayer = card.querySelector("[data-tandem-pulses]");
   const hub = card.querySelector("[data-tandem-hub]");
-  const caption = card.querySelector("[data-tandem-caption]");
-  if (!stage || !svg || !packetLayer || !pulseLayer || !hub || !caption) return;
+  if (!stage || !svg || !packetLayer || !pulseLayer || !hub) return;
 
   const SVG_NS = "http://www.w3.org/2000/svg";
   const DEFAULT_TRACE_COLOR = "#d7dbe3";
@@ -548,9 +569,7 @@ func IntegrationCardScript(cardID string) string {
   let rafId = 0;
   let lastTs = 0;
   let isVisible = true;
-  let hoveredIdx = -1;
-  let focusedIdx = -1;
-  let isInternal = false;
+  let lastActiveIdx = -1;
 
   const motionQuery = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
   let reducedMotion = motionQuery ? motionQuery.matches : false;
@@ -559,7 +578,6 @@ func IntegrationCardScript(cardID string) string {
   const getPaths = () => Array.from(svg.querySelectorAll("[data-trace-idx]"));
 
   const count = getButtons().length;
-  const pathData = new Array(count).fill("");
   const pathLengths = new Array(count).fill(0);
   const prevConnected = getButtons().map((b) => b.getAttribute("data-connected") === "true");
   const drawAnims = new Map();
@@ -568,10 +586,14 @@ func IntegrationCardScript(cardID string) string {
   let pulses = [];
   let hubGlowUntil = 0;
   let hubGlowColor = "";
-  let cachedViewBox = "";
 
   const randomBetween = (min, max) => min + Math.random() * (max - min);
-  const selectedIndex = () => (hoveredIdx !== -1 ? hoveredIdx : focusedIdx);
+  const selectedIndex = () => {
+    const raw = card.getAttribute("data-active-idx");
+    if (raw === null || raw === "") return -1;
+    const n = Number(raw);
+    return Number.isInteger(n) ? n : -1;
+  };
 
   const scheduleNext = (idx, now, immediate) => {
     if (immediate) {
@@ -584,75 +606,32 @@ func IntegrationCardScript(cardID string) string {
     nextSpawn[idx] = now + randomBetween(minMs, maxMs);
   };
 
-  const withInternal = (fn) => {
-    isInternal = true;
-    try {
-      fn();
-    } finally {
-      isInternal = false;
-    }
-  };
-
   const applyTraceStyles = () => {
     const sel = selectedIndex();
     const btns = getButtons();
     const paths = getPaths();
-    withInternal(() => {
-      if (cachedViewBox && svg.getAttribute("viewBox") !== cachedViewBox) {
-        svg.setAttribute("viewBox", cachedViewBox);
-      }
-      paths.forEach((p, i) => {
-        const btn = btns[i];
-        if (!btn) return;
-        const d = pathData[i];
-        if (d && p.getAttribute("d") !== d) {
-          p.setAttribute("d", d);
-        }
-        const connected = btn.getAttribute("data-connected") === "true";
-        const color = btn.getAttribute("data-color") || DEFAULT_TRACE_COLOR;
-        const drawing = drawAnims.has(i);
-        if (sel === i) {
-          p.setAttribute("stroke", color);
-          p.setAttribute("stroke-width", "2");
-          p.style.opacity = "1";
-        } else if (sel !== -1) {
-          p.setAttribute("stroke", DEFAULT_TRACE_COLOR);
-          p.setAttribute("stroke-width", "1.6");
-          p.style.opacity = "0.35";
-        } else {
-          p.setAttribute("stroke", DEFAULT_TRACE_COLOR);
-          p.setAttribute("stroke-width", "1.6");
-          p.style.opacity = "1";
-        }
-        if (!drawing) {
-          if (connected) {
-            if (p.getAttribute("stroke-dasharray") !== "none") {
-              p.setAttribute("stroke-dasharray", "none");
-            }
-            if (p.getAttribute("stroke-dashoffset") !== "0") {
-              p.setAttribute("stroke-dashoffset", "0");
-            }
-          } else {
-            if (p.getAttribute("stroke-dasharray") !== "3 5") {
-              p.setAttribute("stroke-dasharray", "3 5");
-            }
-            if (p.getAttribute("stroke-dashoffset") !== "0") {
-              p.setAttribute("stroke-dashoffset", "0");
-            }
-          }
-        }
-      });
-
-      if (sel !== -1 && btns[sel]) {
-        const b = btns[sel];
-        const connected = b.getAttribute("data-connected") === "true";
-        const text = connected
-          ? b.getAttribute("data-caption-connected") || ""
-          : b.getAttribute("data-caption-disconnected") || "";
-        caption.textContent = text;
-        caption.style.opacity = text ? "1" : "0";
+    paths.forEach((p, i) => {
+      const btn = btns[i];
+      if (!btn) return;
+      const connected = btn.getAttribute("data-connected") === "true";
+      const color = btn.getAttribute("data-color") || DEFAULT_TRACE_COLOR;
+      const drawing = drawAnims.has(i);
+      if (sel === i) {
+        p.setAttribute("stroke", color);
+        p.setAttribute("stroke-width", "2");
+        p.style.opacity = "1";
+      } else if (sel !== -1) {
+        p.setAttribute("stroke", DEFAULT_TRACE_COLOR);
+        p.setAttribute("stroke-width", "1.6");
+        p.style.opacity = "0.35";
       } else {
-        caption.style.opacity = "0";
+        p.setAttribute("stroke", DEFAULT_TRACE_COLOR);
+        p.setAttribute("stroke-width", "1.6");
+        p.style.opacity = "1";
+      }
+      if (!drawing) {
+        p.setAttribute("stroke-dasharray", connected ? "none" : "3 5");
+        p.setAttribute("stroke-dashoffset", "0");
       }
     });
   };
@@ -664,54 +643,50 @@ func IntegrationCardScript(cardID string) string {
     const btns = getButtons();
     const paths = getPaths();
     const n = btns.length;
-    cachedViewBox = "0 0 " + stageRect.width.toFixed(1) + " " + stageRect.height.toFixed(1);
     const hubCenterX = hubRect.left - stageRect.left + hubRect.width / 2;
     const hubTop = hubRect.top - stageRect.top;
 
-    withInternal(() => {
-      svg.setAttribute("viewBox", cachedViewBox);
-      btns.forEach((btn, i) => {
-        const p = paths[i];
-        if (!p) return;
-        const r = btn.getBoundingClientRect();
-        const xStart = r.left - stageRect.left + r.width / 2;
-        const yStart = r.bottom - stageRect.top;
-        const offsetFromCenter = i - (n - 1) / 2;
-        const xEnd = hubCenterX + offsetFromCenter * 12;
-        const yEnd = hubTop;
-        const tier = Math.floor(Math.abs(offsetFromCenter));
-        const yTurn = yStart + 26 + tier * 13;
-        const dx = xEnd - xStart;
+    svg.setAttribute("viewBox", "0 0 " + stageRect.width.toFixed(1) + " " + stageRect.height.toFixed(1));
+    btns.forEach((btn, i) => {
+      const p = paths[i];
+      if (!p) return;
+      const r = btn.getBoundingClientRect();
+      const xStart = r.left - stageRect.left + r.width / 2;
+      const yStart = r.bottom - stageRect.top;
+      const offsetFromCenter = i - (n - 1) / 2;
+      const xEnd = hubCenterX + offsetFromCenter * 12;
+      const yEnd = hubTop;
+      const tier = Math.floor(Math.abs(offsetFromCenter));
+      const yTurn = yStart + 26 + tier * 13;
+      const dx = xEnd - xStart;
 
-        let d;
-        if (Math.abs(dx) < 0.5) {
-          d = "M " + xStart.toFixed(2) + " " + yStart.toFixed(2) +
-              " L " + xEnd.toFixed(2) + " " + yEnd.toFixed(2);
-        } else {
-          const dir = dx > 0 ? 1 : -1;
-          const availY1 = Math.max(0, yTurn - yStart);
-          const availY2 = Math.max(0, yEnd - yTurn);
-          const rad = Math.max(0, Math.min(10, Math.abs(dx) / 2, availY1 / 2, availY2 / 2));
-          d = "M " + xStart.toFixed(2) + " " + yStart.toFixed(2) +
-              " L " + xStart.toFixed(2) + " " + (yTurn - rad).toFixed(2) +
-              " Q " + xStart.toFixed(2) + " " + yTurn.toFixed(2) + " " + (xStart + dir * rad).toFixed(2) + " " + yTurn.toFixed(2) +
-              " L " + (xEnd - dir * rad).toFixed(2) + " " + yTurn.toFixed(2) +
-              " Q " + xEnd.toFixed(2) + " " + yTurn.toFixed(2) + " " + xEnd.toFixed(2) + " " + (yTurn + rad).toFixed(2) +
-              " L " + xEnd.toFixed(2) + " " + yEnd.toFixed(2);
-        }
-        pathData[i] = d;
-        p.setAttribute("d", d);
-        try {
-          pathLengths[i] = p.getTotalLength();
-        } catch {
-          pathLengths[i] = 0;
-        }
-        const activeDraw = drawAnims.get(i);
-        if (activeDraw) {
-          activeDraw.len = pathLengths[i];
-          p.setAttribute("stroke-dasharray", String(pathLengths[i]));
-        }
-      });
+      let d;
+      if (Math.abs(dx) < 0.5) {
+        d = "M " + xStart.toFixed(2) + " " + yStart.toFixed(2) +
+            " L " + xEnd.toFixed(2) + " " + yEnd.toFixed(2);
+      } else {
+        const dir = dx > 0 ? 1 : -1;
+        const availY1 = Math.max(0, yTurn - yStart);
+        const availY2 = Math.max(0, yEnd - yTurn);
+        const rad = Math.max(0, Math.min(10, Math.abs(dx) / 2, availY1 / 2, availY2 / 2));
+        d = "M " + xStart.toFixed(2) + " " + yStart.toFixed(2) +
+            " L " + xStart.toFixed(2) + " " + (yTurn - rad).toFixed(2) +
+            " Q " + xStart.toFixed(2) + " " + yTurn.toFixed(2) + " " + (xStart + dir * rad).toFixed(2) + " " + yTurn.toFixed(2) +
+            " L " + (xEnd - dir * rad).toFixed(2) + " " + yTurn.toFixed(2) +
+            " Q " + xEnd.toFixed(2) + " " + yTurn.toFixed(2) + " " + xEnd.toFixed(2) + " " + (yTurn + rad).toFixed(2) +
+            " L " + xEnd.toFixed(2) + " " + yEnd.toFixed(2);
+      }
+      p.setAttribute("d", d);
+      try {
+        pathLengths[i] = p.getTotalLength();
+      } catch {
+        pathLengths[i] = 0;
+      }
+      const activeDraw = drawAnims.get(i);
+      if (activeDraw) {
+        activeDraw.len = pathLengths[i];
+        p.setAttribute("stroke-dasharray", String(pathLengths[i]));
+      }
     });
 
     applyTraceStyles();
@@ -804,10 +779,20 @@ func IntegrationCardScript(cardID string) string {
     });
   };
 
-  const syncConnectionChanges = () => {
+  const syncStateFromDOM = () => {
     const now = performance.now();
     const btns = getButtons();
     const paths = getPaths();
+
+    const sel = selectedIndex();
+    if (sel !== lastActiveIdx) {
+      lastActiveIdx = sel;
+      if (sel >= 0 && btns[sel] && btns[sel].getAttribute("data-connected") === "true" && !drawAnims.has(sel)) {
+        if (nextSpawn[sel] > now + 450) {
+          nextSpawn[sel] = now + 180;
+        }
+      }
+    }
 
     btns.forEach((btn, i) => {
       const connected = btn.getAttribute("data-connected") === "true";
@@ -819,32 +804,26 @@ func IntegrationCardScript(cardID string) string {
       if (connected) {
         if (reducedMotion) {
           drawAnims.delete(i);
-          withInternal(() => {
-            if (p) {
-              p.setAttribute("stroke-dasharray", "none");
-              p.setAttribute("stroke-dashoffset", "0");
-            }
-          });
+          if (p) {
+            p.setAttribute("stroke-dasharray", "none");
+            p.setAttribute("stroke-dashoffset", "0");
+          }
         } else {
           const len = pathLengths[i] || 140;
           drawAnims.set(i, { start: now, duration: DRAW_DURATION, len });
-          withInternal(() => {
-            if (p) {
-              p.setAttribute("stroke-dasharray", String(len));
-              p.setAttribute("stroke-dashoffset", String(len));
-            }
-          });
+          if (p) {
+            p.setAttribute("stroke-dasharray", String(len));
+            p.setAttribute("stroke-dashoffset", String(len));
+          }
           ensureLoop();
         }
       } else {
         drawAnims.delete(i);
         removePacketsForTool(i);
-        withInternal(() => {
-          if (p) {
-            p.setAttribute("stroke-dasharray", "3 5");
-            p.setAttribute("stroke-dashoffset", "0");
-          }
-        });
+        if (p) {
+          p.setAttribute("stroke-dasharray", "3 5");
+          p.setAttribute("stroke-dashoffset", "0");
+        }
       }
     });
 
@@ -873,29 +852,25 @@ func IntegrationCardScript(cardID string) string {
     const paths = getPaths();
     const sel = selectedIndex();
 
-    // 1. Progressive trace draw-in animations (0.9s)
     if (drawAnims.size > 0) {
-      withInternal(() => {
-        for (const [idx, anim] of Array.from(drawAnims.entries())) {
-          const p = paths[idx];
-          const progress = Math.min(1, (now - anim.start) / anim.duration);
-          const eased = 1 - Math.pow(1 - progress, 3);
-          if (progress >= 1) {
-            drawAnims.delete(idx);
-            if (p) {
-              p.setAttribute("stroke-dasharray", "none");
-              p.setAttribute("stroke-dashoffset", "0");
-            }
-            spawnPacket(idx, now, true);
-            scheduleNext(idx, now, false);
-          } else if (p) {
-            p.setAttribute("stroke-dashoffset", (anim.len * (1 - eased)).toFixed(2));
+      for (const [idx, anim] of Array.from(drawAnims.entries())) {
+        const p = paths[idx];
+        const progress = Math.min(1, (now - anim.start) / anim.duration);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        if (progress >= 1) {
+          drawAnims.delete(idx);
+          if (p) {
+            p.setAttribute("stroke-dasharray", "none");
+            p.setAttribute("stroke-dashoffset", "0");
           }
+          spawnPacket(idx, now, true);
+          scheduleNext(idx, now, false);
+        } else if (p) {
+          p.setAttribute("stroke-dashoffset", (anim.len * (1 - eased)).toFixed(2));
         }
-      });
+      }
     }
 
-    // 2. Spawn scheduled packets for connected tools
     btns.forEach((btn, idx) => {
       if (btn.getAttribute("data-connected") !== "true") return;
       if (drawAnims.has(idx)) return;
@@ -909,7 +884,6 @@ func IntegrationCardScript(cardID string) string {
       }
     });
 
-    // 3. Advance active packets along routed SVG paths using getPointAtLength
     const alivePackets = [];
     for (const pkt of packets) {
       const path = paths[pkt.toolIdx];
@@ -952,7 +926,6 @@ func IntegrationCardScript(cardID string) string {
     }
     packets = alivePackets;
 
-    // 4. Advance arrival pulse rings
     const alivePulses = [];
     for (const pl of pulses) {
       const progress = Math.min(1, (now - pl.start) / pl.duration);
@@ -969,7 +942,6 @@ func IntegrationCardScript(cardID string) string {
     }
     pulses = alivePulses;
 
-    // 5. Subtle hub glow on packet arrival
     if (hubGlowUntil > now) {
       const remain = (hubGlowUntil - now) / HUB_GLOW_DURATION;
       hub.style.boxShadow =
@@ -991,56 +963,6 @@ func IntegrationCardScript(cardID string) string {
       rafId = requestAnimationFrame(tick);
     }
   };
-
-  // Delegated hover & keyboard focus selection (survives morphRoot patches)
-  const onPointerOver = (e) => {
-    const btn = e.target && e.target.closest ? e.target.closest("[data-tool-idx]") : null;
-    if (!btn || !card.contains(btn)) return;
-    const idx = Number(btn.getAttribute("data-tool-idx"));
-    if (Number.isInteger(idx) && idx !== hoveredIdx) {
-      hoveredIdx = idx;
-      applyTraceStyles();
-      if (btn.getAttribute("data-connected") === "true" && !drawAnims.has(idx)) {
-        const now = performance.now();
-        if (nextSpawn[idx] > now + 450) {
-          nextSpawn[idx] = now + 180;
-        }
-      }
-    }
-  };
-  const onPointerOut = (e) => {
-    const btn = e.target && e.target.closest ? e.target.closest("[data-tool-idx]") : null;
-    if (!btn || !card.contains(btn)) return;
-    if (e.relatedTarget && btn.contains(e.relatedTarget)) return;
-    const nextBtn = e.relatedTarget && e.relatedTarget.closest ? e.relatedTarget.closest("[data-tool-idx]") : null;
-    if (!nextBtn || !card.contains(nextBtn)) {
-      hoveredIdx = -1;
-      applyTraceStyles();
-    }
-  };
-  const onFocusIn = (e) => {
-    const btn = e.target && e.target.closest ? e.target.closest("[data-tool-idx]") : null;
-    if (!btn || !card.contains(btn)) return;
-    const idx = Number(btn.getAttribute("data-tool-idx"));
-    if (Number.isInteger(idx)) {
-      focusedIdx = idx;
-      applyTraceStyles();
-    }
-  };
-  const onFocusOut = (e) => {
-    const btn = e.target && e.target.closest ? e.target.closest("[data-tool-idx]") : null;
-    if (!btn || !card.contains(btn)) return;
-    const nextBtn = e.relatedTarget && e.relatedTarget.closest ? e.relatedTarget.closest("[data-tool-idx]") : null;
-    if (!nextBtn || !card.contains(nextBtn)) {
-      focusedIdx = -1;
-      applyTraceStyles();
-    }
-  };
-
-  card.addEventListener("pointerover", onPointerOver);
-  card.addEventListener("pointerout", onPointerOut);
-  card.addEventListener("focusin", onFocusIn);
-  card.addEventListener("focusout", onFocusOut);
 
   const onVisibilityChange = () => {
     if (shouldRun()) ensureLoop();
@@ -1083,17 +1005,15 @@ func IntegrationCardScript(cardID string) string {
   if (intersectionObserver) intersectionObserver.observe(card);
 
   const mutationObserver = new MutationObserver(() => {
-    if (isInternal || disposed) return;
-    syncConnectionChanges();
-    applyTraceStyles();
+    if (disposed) return;
+    syncStateFromDOM();
   });
   mutationObserver.observe(card, {
     subtree: true,
     attributes: true,
-    attributeFilter: ["data-connected", "d", "viewBox", "stroke-dasharray", "stroke-dashoffset"],
+    attributeFilter: ["data-active-idx", "data-connected"],
   });
 
-  // Initial measurement and staggered start
   computeRoutes();
   const initNow = performance.now();
   getButtons().forEach((btn, idx) => {
@@ -1113,10 +1033,6 @@ func IntegrationCardScript(cardID string) string {
     stopLoop();
     clearAllPacketsAndPulses();
     drawAnims.clear();
-    card.removeEventListener("pointerover", onPointerOver);
-    card.removeEventListener("pointerout", onPointerOut);
-    card.removeEventListener("focusin", onFocusIn);
-    card.removeEventListener("focusout", onFocusOut);
     document.removeEventListener("visibilitychange", onVisibilityChange);
     window.removeEventListener("resize", onResize);
     if (motionQuery && motionQuery.removeEventListener) {

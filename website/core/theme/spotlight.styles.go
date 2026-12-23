@@ -29,7 +29,7 @@ var defaultSpotlightStyles = SpotlightStyles{
 		Padding:        "32px 12px",
 		Radius:         "28px",
 		Bg:             "radial-gradient(120% 90% at 50% 0%, rgba(63, 123, 255, 0.10) 0%, rgba(139, 92, 246, 0.06) 42%, transparent 72%)",
-		Extra:          map[string]string{"isolation": "isolate"},
+		Isolation:      "isolate",
 		Md:             &styles.Style{Padding: "40px 28px"},
 		Dark: &styles.Style{
 			Bg: "radial-gradient(120% 90% at 50% 0%, rgba(59, 130, 246, 0.16) 0%, rgba(139, 92, 246, 0.10) 42%, transparent 72%)",

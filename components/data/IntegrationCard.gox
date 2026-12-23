@@ -30,12 +30,29 @@ export component IntegrationCard(
 	tools := theme.DefaultTandemTools()
 	state cardID = theme.NextIntegrationCardID()
 	state connected = theme.DefaultTandemConnected()
+	state hovered = -1
+	state focused = -1
 	state announcement = ""
 
-	derived effectJS = theme.IntegrationCardScript(cardID)
-	derived fxBound = func() bool { ctx.ClientEffectKey(cardID, effectJS); return true }()
+	ctx.ClientEffectKey(cardID, theme.IntegrationCardScript(cardID))
+
 	derived connectedCount = theme.CountConnected(connected)
 	derived statusText = fmt.Sprintf("%d of %d connected", connectedCount, len(tools))
+	derived activeIdx = func() int {
+		if hovered >= 0 {
+			return hovered
+		}
+		return focused
+	}()
+	derived captionText = func() string {
+		if activeIdx < 0 || activeIdx >= len(tools) || activeIdx >= len(connected) {
+			return ""
+		}
+		if connected[activeIdx] {
+			return tools[activeIdx].ConnectedCaption
+		}
+		return tools[activeIdx].DisconnectedCaption
+	}()
 
 	toggleTool := func(idx int) {
 		if idx < 0 || idx >= len(tools) || idx >= len(connected) {
@@ -55,11 +72,16 @@ export component IntegrationCard(
 	}
 
     return (
-        <article id={cardID} data-integration-card="true" style={theme.IntegrationCardStyle()}>
+        <article
+            id={cardID}
+            data-integration-card="true"
+            data-active-idx={strconv.Itoa(activeIdx)}
+            style={theme.IntegrationCardStyle()}
+        >
             <div data-tandem-stage="true" style={theme.IntegrationStageStyle()}>
                 <div style={theme.IntegrationDotGridStyle()} aria-hidden="true"></div>
 
-                <svg data-tandem-svg="true" style={theme.IntegrationSvgStyle()} aria-hidden="true">
+                <svg data-tandem-svg="true" data-gox-ignore style={theme.IntegrationSvgStyle()} aria-hidden="true">
                     @go(for i := range tools {
                             <path
                                 data-trace-idx={strconv.Itoa(i)}
@@ -75,9 +97,9 @@ export component IntegrationCard(
                 </svg>
 
                 <div style={theme.IntegrationHaloStyle()} aria-hidden="true"></div>
-                <div data-tandem-pulses="true" style={theme.IntegrationPulseLayerStyle()} aria-hidden="true"></div>
+                <div data-tandem-pulses="true" data-gox-ignore style={theme.IntegrationPulseLayerStyle()} aria-hidden="true"></div>
 
-                <div data-tandem-hub="true" style={theme.IntegrationProductTileStyle()} aria-hidden="true">
+                <div data-tandem-hub="true" data-gox-ignore style={theme.IntegrationProductTileStyle()} aria-hidden="true">
                     <svg width="40" height="40" viewBox="0 0 40 40" fill="none" aria-hidden="true">
                         <circle cx="15" cy="20" r="8.5" stroke="#ffffff" stroke-width="2.6" />
                         <circle cx="25" cy="20" r="8.5" stroke="#93c5fd" stroke-width="2.6" />
@@ -95,9 +117,11 @@ export component IntegrationCard(
                                 data-connected={strconv.FormatBool(connected[i])}
                                 data-color={tool.Color}
                                 data-bidi={strconv.FormatBool(tool.Bidi)}
-                                data-caption-connected={tool.ConnectedCaption}
-                                data-caption-disconnected={tool.DisconnectedCaption}
                                 style={theme.IntegrationToolTileStyle(connected[i])}
+                                onPointerEnter={() => hovered = i}
+                                onPointerLeave={() => { if hovered == i { hovered = -1 } }}
+                                onFocus={() => focused = i}
+                                onBlur={() => { if focused == i { focused = -1 } }}
                                 onClick={() => toggleTool(i)}
                             >
                                 @go(switch tool.Icon {
@@ -123,7 +147,7 @@ export component IntegrationCard(
 					})
                 </div>
 
-                <div data-tandem-caption="true" style={theme.IntegrationCaptionStyle()} aria-hidden="true"></div>
+                <div data-tandem-caption="true" style={theme.IntegrationCaptionStyle(captionText != "")} aria-hidden="true">{captionText}</div>
             </div>
 
             <div style={theme.IntegrationBodyStyle()}>

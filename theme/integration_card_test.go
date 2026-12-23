@@ -51,19 +51,35 @@ func TestIntegrationHaloStyles(t *testing.T) {
 	if !strings.Contains(css, "opacity:0.5") {
 		t.Errorf("expected opacity:0.5 in halo css, got:\n%s", css)
 	}
-	if !strings.Contains(css, "prefers-reduced-motion: reduce") || !strings.Contains(css, "animation:none") {
-		t.Errorf("expected prefers-reduced-motion animation:none in halo css, got:\n%s", css)
+	if !strings.Contains(css, "prefers-reduced-motion: no-preference") || !strings.Contains(css, "vexui-tandem-halo-spin") {
+		t.Errorf("expected MotionSafe opt-in animation in halo css, got:\n%s", css)
 	}
 }
 
-func TestIntegrationDotGridAndStatusStyles(t *testing.T) {
+func TestIntegrationTypedModernCSSFields(t *testing.T) {
+	stageCSS := IntegrationStageStyle().CSS()
+	if !strings.Contains(stageCSS, "isolation:isolate") {
+		t.Errorf("expected isolation:isolate in stage css, got:\n%s", stageCSS)
+	}
+
 	gridCSS := IntegrationDotGridStyle().CSS()
 	if !strings.Contains(gridCSS, "16px 16px") {
 		t.Errorf("expected 16px 16px dot spacing in grid css, got:\n%s", gridCSS)
 	}
-	if !strings.Contains(gridCSS, "mask-image:") {
-		t.Errorf("expected mask-image in grid css, got:\n%s", gridCSS)
+	if !strings.Contains(gridCSS, "mask-image:") || !strings.Contains(gridCSS, "-webkit-mask-image:") {
+		t.Errorf("expected mask-image and -webkit-mask-image in grid css, got:\n%s", gridCSS)
 	}
+
+	_, tileCSS := IntegrationToolTileStyle(true).CompileClass()
+	if !strings.Contains(tileCSS, "forced-colors: active") {
+		t.Errorf("expected forced-colors: active focus fallback in tool tile css, got:\n%s", tileCSS)
+	}
+
+	_, pillCSS := IntegrationPillLinkStyle().CompileClass()
+	if !strings.Contains(pillCSS, "forced-colors: active") {
+		t.Errorf("expected forced-colors: active focus fallback in pill link css, got:\n%s", pillCSS)
+	}
+
 	statusCSS := IntegrationStatusRowStyle().CSS()
 	if !strings.Contains(statusCSS, "tabular-nums") {
 		t.Errorf("expected font-variant-numeric:tabular-nums in status row css, got:\n%s", statusCSS)
@@ -77,5 +93,8 @@ func TestIntegrationCardScriptFormatting(t *testing.T) {
 	}
 	if strings.Contains(js, "%%") {
 		t.Errorf("found unescaped double percent in generated JS")
+	}
+	if strings.Contains(js, "pointerover") || strings.Contains(js, "focusin") {
+		t.Errorf("expected hover/focus selection to use native GoVex events, not manual DOM listeners")
 	}
 }
