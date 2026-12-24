@@ -12,8 +12,9 @@ VexUI is an experimental, native UI component library for [GoVex](https://github
    - Do **not** add external `.css` files or `@style(...)` blocks.
    - Express all visual styling with typed Go `styles.Style` values from `govex/styles`.
    - If a CSS property is missing as a typed field, use `Extra map[string]string` **and** add a brief note in your PR (and/or in `ROADMAP.md`'s tracker) so we can evaluate adding it to GoVex itself.
-2. **Zero external runtime dependencies**
+2. **Zero external runtime dependencies & minimal, scoped JS**
    - Stay strictly within Go's standard library and GoVex SDK packages (`govex/styles`, `govex/runtime`, `govex/router`). No Node.js or third-party build tools.
+   - Prefer pure HTML/CSS and server-side GoVex state first. When native HTML cannot solve an interaction (e.g. `Escape` / focus management, outside-click dismissal, clipboard, timers, or `<canvas>` rendering), a minimal, scoped, self-cleaning `ctx.ClientEffect` snippet is allowed — **always** return a cleanup function and add a short comment explaining why it is needed.
 3. **Accessible and warning-free by default**
    - Every component must pass `govex check` with **zero errors and zero warnings**:
      - Always set `type="button"` / `"submit"` / `"reset"` on `<button>` (`W035`).

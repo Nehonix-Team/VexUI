@@ -36,7 +36,7 @@
 | Principle | What it means for you |
 | --- | --- |
 | **100% `govex/styles`** | Every component, state, animation, and theme token is typed Go — no CSS files, no Tailwind, no `@style(...)` shortcuts. |
-| **Zero JS runtime** | Pure server-rendered GoVex components with deterministic hashed classes and native `ctx.Dark()` / `ctx.ToggleDark()` support. |
+| **Minimal, scoped JS** | Pure server-rendered GoVex components by default; small, self-cleaning `ctx.ClientEffect` snippets are allowed only when HTML/CSS cannot handle an interaction natively (e.g. Escape/focus traps, outside clicks, timers, or Canvas), always with a comment explaining why. |
 | **Tree-shakable** | Import only what you use via `entry.gox` — unused components are never compiled into your binary. |
 | **Accessible by default** | Built to pass `govex check` with zero warnings (`type`, `alt`, labels, ARIA roles, `FocusVisible`, `ReducedMotion`). |
 | **Dogfooding GoVex** | Real-world stress test for `govex/styles` — every gap or friction we hit feeds directly back into GoVex optimizations. |
