@@ -14,6 +14,9 @@ WORKDIR /src
 # Copy full repo (website imports local VexUI via `vexui -> local "../"`)
 COPY . .
 
+# Restore GoVex packages at repo root (for local vexui) and in website/
+RUN govex install
+
 WORKDIR /src/website
 
 # Restore GoVex packages (from _mod.lock) and build standalone binary

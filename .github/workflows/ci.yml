@@ -24,7 +24,10 @@ jobs:
       - name: Install GoVex CLI
         run: GOPROXY=direct go install github.com/govex-go/govex/cmd/govex@master
 
-      - name: Install GoVex packages
+      - name: Install GoVex packages (root)
+        run: govex install
+
+      - name: Install GoVex packages (website)
         working-directory: website
         run: govex install
 
