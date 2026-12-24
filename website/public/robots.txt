@@ -1,5 +1,5 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://vexui.dev/sitemap.xml
-# LLM-friendly documentation summary: https://vexui.dev/llms.txt
+Sitemap: https://vexui.nehonix.com/sitemap.xml
+# LLM-friendly documentation summary: https://vexui.nehonix.com/llms.txt

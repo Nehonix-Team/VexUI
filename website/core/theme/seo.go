@@ -7,7 +7,7 @@ import (
 )
 
 // DefaultSiteBaseURL is the fallback canonical origin when VEXUI_SITE_URL is unset.
-const DefaultSiteBaseURL = "https://vexui.dev"
+const DefaultSiteBaseURL = "https://vexui.nehonix.com"
 
 // PageNavigator matches *router.Nav from govex/router without coupling tests to router internals.
 type PageNavigator interface {

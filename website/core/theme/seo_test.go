@@ -30,10 +30,10 @@ func (s *stubNav) SetHeadHTML(f string)     { s.heads = append(s.heads, f) }
 func (s *stubNav) Path() string             { return s.path }
 
 func TestCanonicalURLNormalization(t *testing.T) {
-	if got := CanonicalURL("/"); got != "https://vexui.dev/" {
+	if got := CanonicalURL("/"); got != "https://vexui.nehonix.com/" {
 		t.Fatalf("root canonical = %q", got)
 	}
-	if got := CanonicalURL("/components/toast/"); got != "https://vexui.dev/components/toast" {
+	if got := CanonicalURL("/components/toast/"); got != "https://vexui.nehonix.com/components/toast" {
 		t.Fatalf("subpath canonical = %q", got)
 	}
 }
@@ -45,7 +45,7 @@ func TestApplyComponentSEOAndJSONLD(t *testing.T) {
 	if nav.title != "Toast Component" {
 		t.Fatalf("unexpected title %q", nav.title)
 	}
-	if nav.canonical != "https://vexui.dev/components/toast" {
+	if nav.canonical != "https://vexui.nehonix.com/components/toast" {
 		t.Fatalf("unexpected canonical %q", nav.canonical)
 	}
 	if nav.props["og:type"] != "article" {
