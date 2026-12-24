@@ -22,7 +22,7 @@ jobs:
           cache: true
 
       - name: Install GoVex CLI
-        run: go install github.com/Nehonix-Team/GoX/cmd/govex@latest
+        run: GOPROXY=direct go install github.com/govex-go/govex/cmd/govex@master
 
       - name: Verify GoVex check
         working-directory: website
