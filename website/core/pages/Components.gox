@@ -125,6 +125,17 @@ export component Components(nav *router.Nav) {
 							Six modern calendars: month, range, date picker popover, week slots, events agenda and heatmap.
                         </p>
                     </router.Link>
+
+                    <router.Link to="/components/wizard" style={theme.Site.CardLink}>
+                        <div style={theme.Site.PreviewBox}>
+                            <Badge variant="primary">4 steps</Badge>
+                            <Badge variant="success">sessionStorage</Badge>
+                        </div>
+                        <h2 style={theme.Site.CardLinkTitle}>Form Wizard</h2>
+                        <p style={theme.Site.CardLinkDesc}>
+						Multi-step onboarding wizard with per-step validation, progress stepper, persistence, and a review summary.
+                        </p>
+                    </router.Link>
                 </div>
             </div>
         </div>

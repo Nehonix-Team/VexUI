@@ -4,24 +4,29 @@ import "govex/styles"
 
 // LayoutStyles holds shell, navbar, brand, container, and footer styles.
 type LayoutStyles struct {
-	Shell         styles.Style
-	NavOuter      styles.Style
-	NavInner      styles.Style
-	Brand         styles.Style
-	BrandLogo     styles.Style
-	BrandMark     styles.Style
-	BrandName     styles.Style
-	VersionPill   styles.Style
-	NavLinks      styles.Style
-	NavLink       styles.Style
-	NavLinkActive styles.Style
-	NavActions    styles.Style
-	ThemeSelect   styles.Style
-	IconBtn       styles.Style
-	Main          styles.Style
-	Container     styles.Style
-	Footer        styles.Style
-	FooterInner   styles.Style
+	Shell            styles.Style
+	NavOuter         styles.Style
+	NavInner         styles.Style
+	Brand            styles.Style
+	BrandLogo        styles.Style
+	BrandMark        styles.Style
+	BrandName        styles.Style
+	VersionPill      styles.Style
+	NavLinks         styles.Style
+	NavLink          styles.Style
+	NavLinkActive    styles.Style
+	NavActions       styles.Style
+	NavDesktop       styles.Style
+	NavMobileToggle  styles.Style
+	NavMobilePanel   styles.Style
+	NavMobileLinks   styles.Style
+	NavMobileActions styles.Style
+	ThemeSelect      styles.Style
+	IconBtn          styles.Style
+	Main             styles.Style
+	Container        styles.Style
+	Footer           styles.Style
+	FooterInner      styles.Style
 }
 
 var defaultLayoutStyles = LayoutStyles{
@@ -52,7 +57,7 @@ var defaultLayoutStyles = LayoutStyles{
 		Position:       "sticky",
 		Top:            "0",
 		ZIndex:         "30",
-		Height:         "60px",
+		MinHeight:      "60px",
 		BoxSizing:      "border-box",
 		FlexShrink:     "0",
 		Bg:             "rgba(255, 255, 255, 0.88)",
@@ -65,14 +70,15 @@ var defaultLayoutStyles = LayoutStyles{
 	},
 	NavInner: styles.Style{
 		MaxWidth:       "1200px",
-		Height:         "100%",
+		Height:         "60px",
 		Margin:         "0 auto",
-		Padding:        "0 24px",
+		Padding:        "0 16px",
 		Display:        "flex",
 		AlignItems:     "center",
 		JustifyContent: "space-between",
-		Gap:            "16px",
+		Gap:            "10px",
 		BoxSizing:      "border-box",
+		Sm:             &styles.Style{Padding: "0 24px", Gap: "16px"},
 	},
 	Brand: styles.Style{
 		Display:        "inline-flex",
@@ -169,7 +175,84 @@ var defaultLayoutStyles = LayoutStyles{
 		},
 	},
 	NavActions: styles.Style{
+		Display:    "none",
+		AlignItems: "center",
+		Gap:        "8px",
+		Md: &styles.Style{
+			Display: "flex",
+		},
+	},
+	NavDesktop: styles.Style{
+		Display:    "none",
+		AlignItems: "center",
+		Gap:        "4px",
+		Md: &styles.Style{
+			Display: "flex",
+		},
+	},
+	NavMobileToggle: styles.Style{
+		Display:        "inline-flex",
+		AlignItems:     "center",
+		JustifyContent: "center",
+		Width:          "40px",
+		Height:         "40px",
+		Padding:        "0",
+		FlexShrink:     "0",
+		Radius:         "9px",
+		Border:         "1px solid #e2e8f0",
+		Bg:             "#ffffff",
+		Color:          "#0f172a",
+		Cursor:         "pointer",
+		Outline:        "none",
+		Hover: &styles.Style{
+			Bg: "#f8fafc",
+		},
+		FocusVisible: &styles.Style{
+			Outline:       "2px solid " + styles.Var("vx-primary", "#2563eb"),
+			OutlineOffset: "2px",
+		},
+		ForcedColors: &styles.Style{
+			FocusVisible: &styles.Style{
+				Outline:       "2px solid CanvasText",
+				OutlineOffset: "2px",
+			},
+		},
+		Md: &styles.Style{
+			Display: "none",
+		},
+		Dark: &styles.Style{
+			Bg:     "#1e293b",
+			Border: "1px solid #334155",
+			Color:  "#f8fafc",
+			Hover: &styles.Style{
+				Bg: "#334155",
+			},
+		},
+	},
+	NavMobilePanel: styles.Style{
+		Display:       "flex",
+		FlexDirection: "column",
+		Gap:           "12px",
+		Padding:       "10px 16px 16px",
+		BorderTop:     "1px solid #e2e8f0",
+		Bg:            "#ffffff",
+		BoxSizing:     "border-box",
+		Md: &styles.Style{
+			Display: "none",
+		},
+		Dark: &styles.Style{
+			Bg:        "#0b1120",
+			BorderTop: "1px solid #1e293b",
+		},
+	},
+	NavMobileLinks: styles.Style{
+		Display:       "flex",
+		FlexDirection: "column",
+		Gap:           "4px",
+	},
+	NavMobileActions: styles.Style{
 		Display:    "flex",
+		FlexWrap:   "wrap",
 		AlignItems: "center",
 		Gap:        "8px",
 	},
@@ -351,8 +434,9 @@ var defaultLayoutStyles = LayoutStyles{
 	Container: styles.Style{
 		MaxWidth:  "1200px",
 		Margin:    "0 auto",
-		Padding:   "0 24px",
+		Padding:   "0 16px",
 		BoxSizing: "border-box",
+		Sm:        &styles.Style{Padding: "0 24px"},
 	},
 	Footer: styles.Style{
 		BorderTop: "1px solid #e2e8f0",

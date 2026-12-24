@@ -1,7 +1,7 @@
 mod layouts
 
 from "icons" use { Menu, X }
-from "ui" use {SidebarNav}
+from "ui" use {SidebarNav, Footer}
 
 import (
 	"govex/router"
@@ -63,12 +63,7 @@ export component DocsLayout() {
                 <div style={theme.Site.ContentInner}>
                     <router.Outlet />
                 </div>
-                <footer style={theme.Site.Footer}>
-                    <div style={theme.Site.FooterInner}>
-                        <span>VexUI - 100% govex/styles UI components for GoVex.</span>
-                        <span>MIT License · Nehonix-Team</span>
-                    </div>
-                </footer>
+                <Footer />
             </div>
         </div>
     )

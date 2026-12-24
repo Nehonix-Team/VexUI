@@ -1,7 +1,8 @@
 mod layouts
 
 from "vexui" use { Button, Toaster }
-from "icons" use { BookOpen, ExternalLink, LayoutGrid, Moon, Sun }
+from "icons" use { BookOpen, ExternalLink, LayoutGrid, Menu, Moon, Sun, X }
+from "ui" use {Footer}
 import (
 	"govex/router"
 	"website/core/theme"
@@ -9,17 +10,36 @@ import (
 
 export component Main() {
 	state palette = "default"
+	state menuOpen = false
+	state menuPath = ""
 
 	derived isDark = ctx.Dark()
+	derived currentPath = ctx.CurrentPath()
+	derived menuVisible = menuOpen && menuPath == currentPath
 	derived themeLabel = func() string {
 		if isDark {
 			return "Light"
 		}
 		return "Dark"
 	}()
+	derived menuLabel = func() string {
+		if menuVisible {
+			return "Close menu"
+		}
+		return "Open menu"
+	}()
 
 	toggleTheme := func() {
 		ctx.ToggleDark(true)
+	}
+
+	toggleMenu := func() {
+		if menuVisible {
+			menuOpen = false
+			return
+		}
+		menuOpen = true
+		menuPath = currentPath
 	}
 
 	onPaletteChange := func(v string) {
@@ -38,7 +58,7 @@ export component Main() {
                         <span style={theme.Site.VersionPill}>v0.1</span>
                     </div>
 
-                    <nav aria-label="Primary" style={theme.Site.NavLinks}>
+                    <nav aria-label="Primary" style={theme.Site.NavDesktop}>
                         <router.Link to="/docs" style={theme.Site.NavLink} activeStyle={theme.Site.NavLinkActive}>
                             <BookOpen size={15} />
                             <span>Docs</span>
@@ -83,19 +103,79 @@ export component Main() {
                             <ExternalLink size={13} />
                         </a>
                     </div>
+
+                    <button
+                        type="button"
+                        style={theme.Site.NavMobileToggle}
+                        aria-label={menuLabel}
+                        aria-expanded={menuVisible}
+                        aria-controls="site-mobile-menu"
+                        onClick={toggleMenu}
+                    >
+                        @go(if menuVisible {
+                                <X size={18} />
+						} else {
+                                <Menu size={18} />
+						})
+                    </button>
                 </div>
+
+                @go(if menuVisible {
+                        <div id="site-mobile-menu" style={theme.Site.NavMobilePanel}>
+                            <nav aria-label="Mobile primary" style={theme.Site.NavMobileLinks}>
+                                <router.Link to="/docs" style={theme.Site.NavLink} activeStyle={theme.Site.NavLinkActive}>
+                                    <BookOpen size={15} />
+                                    <span>Docs</span>
+                                </router.Link>
+                                <router.Link to="/components" style={theme.Site.NavLink} activeStyle={theme.Site.NavLinkActive}>
+                                    <LayoutGrid size={15} />
+                                    <span>Components</span>
+                                </router.Link>
+                            </nav>
+
+                            <div style={theme.Site.NavMobileActions}>
+                                <select
+                                    aria-label="Color theme"
+                                    style={theme.Site.ThemeSelect}
+                                    onChange={(v) => onPaletteChange(v)}
+                                >
+                                    <option value="default" selected={palette == "default"}>Default</option>
+                                    <option value="ocean" selected={palette == "ocean"}>Ocean</option>
+                                    <option value="sunset" selected={palette == "sunset"}>Sunset</option>
+                                    <option value="emerald" selected={palette == "emerald"}>Emerald</option>
+                                    <option value="cyberpunk" selected={palette == "cyberpunk"}>Cyberpunk</option>
+                                </select>
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={toggleTheme}
+                                >
+                                    @go(if isDark {
+                                            <Sun size={14} />
+									} else {
+                                            <Moon size={14} />
+									})
+                                    <span>{themeLabel}</span>
+                                </Button>
+                                <a
+                                    href="https://github.com/Nehonix-Team/VexUI"
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    style={theme.Site.IconBtn}
+                                >
+                                    <span>GitHub</span>
+                                    <ExternalLink size={13} />
+                                </a>
+                            </div>
+                        </div>
+				})
             </header>
 
             <main style={theme.Site.Main}>
                 <router.Outlet />
             </main>
 
-            <footer data-site-footer="true" style={theme.Site.Footer}>
-                <div style={theme.Site.FooterInner}>
-                    <span>VexUI — 100% govex/styles UI components for GoVex.</span>
-                    <span>MIT License · Nehonix-Team</span>
-                </div>
-            </footer>
+            <Footer />
             <Toaster />
         </div>
     )

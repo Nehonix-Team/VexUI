@@ -1,0 +1,642 @@
+mod wizard
+
+from "icons" use { Check, ArrowLeft, ArrowRight, CircleCheck, Pencil, Rocket, RotateCcw }
+import formstyles "vexui/theme/forms"
+
+/**
+ * FormWizard renders a four-step onboarding wizard with a progress stepper,
+ * per-step validation, sessionStorage persistence, review summary, and
+ * animated step transitions — 100% govex/styles.
+ *
+ * Steps:
+ *   1. Basics — required project name (3–60 chars) and optional description (max 240 chars)
+ *   2. Team — single-select radiogroup of four team size cards
+ *   3. Stack — multi-select checkbox chips of ten technologies
+ *   4. Review — read-only summary with per-row Edit jump links
+ */
+export component FormWizard() {
+	state step = 0
+	state maxStep = 0
+	state direction = "next"
+	state submitted = false
+	state hydrated = false
+	state dirty = false
+	state hydrateRaw = ""
+	state projectName = ""
+	state description = ""
+	state team = ""
+	state touchedBasics = false
+	state touchedTeam = false
+	state touchedStack = false
+	state stackReact = false
+	state stackVue = false
+	state stackSvelte = false
+	state stackNext = false
+	state stackAstro = false
+	state stackNode = false
+	state stackPython = false
+	state stackGo = false
+	state stackRust = false
+	state stackPostgres = false
+
+	derived steps = formstyles.WizardSteps
+	derived teamOptions = formstyles.WizardTeamOptions
+	derived stackOptions = formstyles.WizardStackOptions
+	derived trimmedName = formstyles.WizardTrim(projectName)
+	derived nameError = formstyles.ValidateWizardProjectName(projectName)
+	derived descError = formstyles.ValidateWizardDescription(description)
+	derived basicsValid = nameError == "" && descError == ""
+	derived teamValid = formstyles.WizardTeamValid(team)
+	derived stackSelected = formstyles.WizardSelectedStack(stackReact, stackVue, stackSvelte, stackNext, stackAstro, stackNode, stackPython, stackGo, stackRust, stackPostgres)
+	derived stackValid = len(stackSelected) > 0
+
+	derived currentValid = func() bool {
+		switch step {
+		case 0:
+			return basicsValid
+		case 1:
+			return teamValid
+		case 2:
+			return stackValid
+		default:
+			return true
+		}
+	}()
+
+	derived showNameError = touchedBasics && nameError != ""
+	derived showDescError = touchedBasics && descError != ""
+	derived showTeamError = touchedTeam && !teamValid
+	derived showStackError = touchedStack && !stackValid
+
+	derived nameErrorText = func() string {
+		if showNameError {
+			return nameError
+		}
+		return ""
+	}()
+	derived descErrorText = func() string {
+		if showDescError {
+			return descError
+		}
+		return ""
+	}()
+	derived teamErrorText = func() string {
+		if showTeamError {
+			return "Select a team size to continue."
+		}
+		return ""
+	}()
+	derived stackErrorText = func() string {
+		if showStackError {
+			return "Select at least one technology to continue."
+		}
+		return ""
+	}()
+
+	derived descCounter = formstyles.WizardDescriptionCounter(description)
+	derived descriptionSummary = func() string {
+		t := formstyles.WizardTrim(description)
+		if t == "" {
+			return "No description provided."
+		}
+		return t
+	}()
+	derived teamSummary = formstyles.WizardTeamSummary(team)
+	derived stackSummary = formstyles.WizardStackSummary(stackSelected)
+	derived progressPercent = formstyles.WizardProgressPercent(step)
+	derived stepLabel = formstyles.WizardStepLabel(step)
+	derived snapshot = formstyles.WizardSnapshotJSON(step, maxStep, projectName, description, team, stackSelected)
+
+	derived hydrateFx = func() bool {
+		ctx.ClientEffectKey(formstyles.WizardHydrateEffectKey, formstyles.WizardHydrateScript())
+		return true
+	}()
+
+	derived persistFx = func() bool {
+		if !hydrated {
+			return false
+		}
+		if submitted {
+			ctx.ClientEffectKey(formstyles.WizardClearEffectKey, formstyles.WizardClearScript())
+			return true
+		}
+		if !dirty {
+			return false
+		}
+		ctx.ClientEffectKey(formstyles.WizardPersistEffectKey(snapshot), formstyles.WizardPersistScript(snapshot))
+		return true
+	}()
+
+	derived stageStyle = formstyles.WizardStageStyle()
+	derived cardStyle = formstyles.WizardCardStyle()
+	derived progressTrackStyle = formstyles.WizardProgressTrackStyle()
+	derived progressFillStyle = formstyles.WizardProgressFillStyle(progressPercent)
+	derived stepperStyle = formstyles.WizardStepperStyle()
+	derived formStyle = formstyles.WizardFormStyle()
+	derived bodyStyle = formstyles.WizardBodyStyle()
+	derived footerStyle = formstyles.WizardFooterStyle()
+	derived panelStyle = formstyles.WizardPanelStyle(direction, step)
+	derived eyebrowStyle = formstyles.WizardEyebrowStyle()
+	derived panelTitleStyle = formstyles.WizardPanelTitleStyle()
+	derived panelSubtitleStyle = formstyles.WizardPanelSubtitleStyle()
+	derived fieldStyle = formstyles.WizardFieldStyle()
+	derived labelRowStyle = formstyles.WizardLabelRowStyle()
+	derived labelStyle = formstyles.WizardLabelStyle()
+	derived asteriskStyle = formstyles.WizardAsteriskStyle()
+	derived metaStyle = formstyles.WizardMetaStyle()
+	derived nameInputStyle = formstyles.WizardInputStyle(showNameError)
+	derived descInputStyle = formstyles.WizardTextareaStyle(showDescError)
+	derived errorRegionStyle = formstyles.WizardErrorRegionStyle()
+	derived groupStyle = formstyles.WizardGroupStyle()
+	derived teamGridStyle = formstyles.WizardTeamGridStyle()
+	derived srOnlyStyle = formstyles.WizardSrOnlyStyle()
+	derived chipGroupStyle = formstyles.WizardChipGroupStyle()
+	derived reviewListStyle = formstyles.WizardReviewListStyle()
+	derived reviewMetaStyle = formstyles.WizardReviewMetaStyle()
+	derived reviewLabelStyle = formstyles.WizardReviewLabelStyle()
+	derived reviewValueStyle = formstyles.WizardReviewValueStyle()
+	derived editButtonStyle = formstyles.WizardEditButtonStyle()
+	derived primaryButtonStyle = formstyles.WizardPrimaryButtonStyle()
+	derived secondaryButtonStyle = formstyles.WizardSecondaryButtonStyle()
+	derived successPanelStyle = formstyles.WizardSuccessPanelStyle()
+	derived successBadgeStyle = formstyles.WizardSuccessBadgeStyle()
+	derived successTitleStyle = formstyles.WizardSuccessTitleStyle()
+	derived successTextStyle = formstyles.WizardSuccessTextStyle()
+	derived successNameStyle = formstyles.WizardSuccessNameStyle()
+	derived hiddenStyle = formstyles.WizardHiddenControlStyle()
+
+	markBasicsTouched := func(_ string) {
+		touchedBasics = true
+		dirty = true
+	}
+
+	selectTeam := func(v string) {
+		team = formstyles.WizardNormalizeTeam(v)
+		touchedTeam = true
+		dirty = true
+	}
+
+	toggleStack := func(key string, raw string) {
+		checked := raw == "true"
+		switch key {
+		case "react":
+			stackReact = checked
+		case "vue":
+			stackVue = checked
+		case "svelte":
+			stackSvelte = checked
+		case "nextjs":
+			stackNext = checked
+		case "astro":
+			stackAstro = checked
+		case "node":
+			stackNode = checked
+		case "python":
+			stackPython = checked
+		case "go":
+			stackGo = checked
+		case "rust":
+			stackRust = checked
+		case "postgres":
+			stackPostgres = checked
+		}
+		touchedStack = true
+		dirty = true
+	}
+
+	markStepTouched := func(target int) {
+		switch target {
+		case 0:
+			touchedBasics = true
+		case 1:
+			touchedTeam = true
+		case 2:
+			touchedStack = true
+		}
+	}
+
+	goNext := func() {
+		if step >= formstyles.WizardStepCount-1 {
+			return
+		}
+		if !currentValid {
+			markStepTouched(step)
+			return
+		}
+		direction = "next"
+		step = step + 1
+		if step > maxStep {
+			maxStep = step
+		}
+		dirty = true
+	}
+
+	goBack := func() {
+		if step <= 0 {
+			return
+		}
+		direction = "back"
+		step = step - 1
+		dirty = true
+	}
+
+	jumpTo := func(target int) {
+		if target < 0 || target >= formstyles.WizardStepCount {
+			return
+		}
+		if target == step || target > maxStep {
+			return
+		}
+		if !formstyles.WizardPrefixValid(target, basicsValid, teamValid, stackValid) {
+			return
+		}
+		if target < step {
+			direction = "back"
+		} else {
+			direction = "next"
+		}
+		step = target
+		dirty = true
+	}
+
+	handleSubmit := func() {
+		if submitted {
+			return
+		}
+		if step < formstyles.WizardStepCount-1 {
+			if !currentValid {
+				markStepTouched(step)
+				return
+			}
+			goNext()
+			return
+		}
+		if !basicsValid {
+			touchedBasics = true
+		}
+		if !teamValid {
+			touchedTeam = true
+		}
+		if !stackValid {
+			touchedStack = true
+		}
+		if !basicsValid || !teamValid || !stackValid {
+			return
+		}
+		projectName = formstyles.WizardTrim(projectName)
+		description = formstyles.WizardTrim(description)
+		submitted = true
+		dirty = false
+	}
+
+	applyHydration := func() {
+		if hydrated {
+			hydrateRaw = ""
+			return
+		}
+		st, ok := formstyles.DecodeWizardState(hydrateRaw)
+		if ok {
+			step = st.Step
+			maxStep = st.MaxStep
+			projectName = st.ProjectName
+			description = st.Description
+			team = st.Team
+			stackReact = formstyles.WizardHasStack(st.Stack, "react")
+			stackVue = formstyles.WizardHasStack(st.Stack, "vue")
+			stackSvelte = formstyles.WizardHasStack(st.Stack, "svelte")
+			stackNext = formstyles.WizardHasStack(st.Stack, "nextjs")
+			stackAstro = formstyles.WizardHasStack(st.Stack, "astro")
+			stackNode = formstyles.WizardHasStack(st.Stack, "node")
+			stackPython = formstyles.WizardHasStack(st.Stack, "python")
+			stackGo = formstyles.WizardHasStack(st.Stack, "go")
+			stackRust = formstyles.WizardHasStack(st.Stack, "rust")
+			stackPostgres = formstyles.WizardHasStack(st.Stack, "postgres")
+		}
+		hydrateRaw = ""
+		hydrated = true
+		dirty = false
+	}
+
+	restart := func() {
+		step = 0
+		maxStep = 0
+		direction = "next"
+		submitted = false
+		dirty = false
+		projectName = ""
+		description = ""
+		team = ""
+		touchedBasics = false
+		touchedTeam = false
+		touchedStack = false
+		stackReact = false
+		stackVue = false
+		stackSvelte = false
+		stackNext = false
+		stackAstro = false
+		stackNode = false
+		stackPython = false
+		stackGo = false
+		stackRust = false
+		stackPostgres = false
+	}
+
+    return (
+        <div style={stageStyle}>
+            <div style={cardStyle}>
+                <input
+                    type="hidden"
+                    data-vx-wizard-hydrate-input="1"
+                    bind={hydrateRaw}
+                />
+                <button
+                    type="button"
+                    tabIndex={-1}
+                    aria-hidden="true"
+                    data-vx-wizard-hydrate-btn="1"
+                    style={hiddenStyle}
+                    onClick={applyHydration}
+                ></button>
+
+                <div style={progressTrackStyle} aria-hidden="true">
+                    <div style={progressFillStyle}></div>
+                </div>
+
+                <div style={stepperStyle}>
+                    @go(for i, st := range steps {
+						@go(if i > 0 {
+                                <div aria-hidden="true" style={formstyles.WizardConnectorStyle()}>
+                                    <div style={formstyles.WizardConnectorFillStyle(formstyles.WizardConnectorFilled(i, maxStep, basicsValid, teamValid, stackValid, submitted))}></div>
+                                </div>
+						})
+						@go(if formstyles.WizardDotState(i, step, maxStep, basicsValid, teamValid, stackValid, submitted) == "complete" && !submitted {
+                                <div style={formstyles.WizardStepItemStyle()}>
+                                    <button
+                                        type="button"
+                                        aria-label={"Go to " + st.Label + " step"}
+                                        style={formstyles.WizardDotStyle("complete", true)}
+                                        onClick={() => jumpTo(i)}
+                                    >
+                                        <Check size={14} strokeWidth={2} color="#04140d" />
+                                    </button>
+                                    <span style={formstyles.WizardStepLabelStyle("complete")}>{st.Label}</span>
+                                </div>
+						} else if formstyles.WizardDotState(i, step, maxStep, basicsValid, teamValid, stackValid, submitted) == "active" {
+                                <div style={formstyles.WizardStepItemStyle()}>
+                                    <span aria-current="step" style={formstyles.WizardDotStyle("active", false)}>
+                                        {formstyles.WizardStepNumber(i)}
+                                        <span style={srOnlyStyle}>{st.Label + ", current step"}</span>
+                                    </span>
+                                    <span style={formstyles.WizardStepLabelStyle("active")}>{st.Label}</span>
+                                </div>
+						} else if formstyles.WizardDotState(i, step, maxStep, basicsValid, teamValid, stackValid, submitted) == "complete" {
+                                <div style={formstyles.WizardStepItemStyle()}>
+                                    <span aria-hidden="true" style={formstyles.WizardDotStyle("complete", false)}>
+                                        <Check size={14} strokeWidth={2} color="#04140d" />
+                                    </span>
+                                    <span style={formstyles.WizardStepLabelStyle("complete")}>{st.Label}</span>
+                                </div>
+						} else {
+                                <div style={formstyles.WizardStepItemStyle()}>
+                                    <span aria-hidden="true" style={formstyles.WizardDotStyle("pending", false)}>{formstyles.WizardStepNumber(i)}</span>
+                                    <span style={formstyles.WizardStepLabelStyle("pending")}>{st.Label}</span>
+                                </div>
+						})
+					})
+                </div>
+
+                @go(if submitted {
+                        <div role="status" aria-live="polite" aria-atomic="true" style={successPanelStyle}>
+                            <div aria-hidden="true" style={successBadgeStyle}>
+                                <CircleCheck size={28} strokeWidth={2} />
+                            </div>
+                            <h2 style={successTitleStyle}>Project created</h2>
+                            <p style={successTextStyle}>
+                                <span style={successNameStyle}>{trimmedName}</span> is ready to go with your selected team and stack.
+                            </p>
+                            <button type="button" style={primaryButtonStyle} onClick={restart}>
+                                <RotateCcw size={16} />
+                                <span>Create another project</span>
+                            </button>
+                        </div>
+				} else {
+                        <form style={formStyle} novalidate={true} onSubmit={handleSubmit}>
+                            <div style={bodyStyle}>
+                                @go(if step == 0 {
+                                        <section role="group" aria-labelledby="wizard-basics-title" style={panelStyle}>
+                                            <header>
+                                                <span style={eyebrowStyle}>{stepLabel}</span>
+                                                <h2 id="wizard-basics-title" style={panelTitleStyle}>Project basics</h2>
+                                                <p style={panelSubtitleStyle}>Give your project a name. A short description helps your team recognize it later.</p>
+                                            </header>
+
+                                            <div style={fieldStyle}>
+                                                <div style={labelRowStyle}>
+                                                    <label for="wizard-project-name" style={labelStyle}>
+                                                        <span>Project name</span>
+                                                        <span aria-hidden="true" style={asteriskStyle}>*</span>
+                                                    </label>
+                                                    <span style={metaStyle}>3–60 characters</span>
+                                                </div>
+                                                <input
+                                                    id="wizard-project-name"
+                                                    name="projectName"
+                                                    type="text"
+                                                    bind:live:100={projectName}
+                                                    onInput={markBasicsTouched}
+                                                    required={true}
+                                                    placeholder="e.g. Atlas Dashboard"
+                                                    maxlength="60"
+                                                    autocomplete="off"
+                                                    aria-required="true"
+                                                    aria-invalid={showNameError}
+                                                    aria-describedby="wizard-project-name-error"
+                                                    style={nameInputStyle}
+                                                />
+                                                <p id="wizard-project-name-error" aria-live="polite" aria-atomic="true" style={errorRegionStyle}>{nameErrorText}</p>
+                                            </div>
+
+                                            <div style={fieldStyle}>
+                                                <div style={labelRowStyle}>
+                                                    <label for="wizard-description" style={labelStyle}>
+                                                        <span>Description</span>
+                                                    </label>
+                                                    <span style={metaStyle}>Optional · {descCounter}</span>
+                                                </div>
+                                                <textarea
+                                                    id="wizard-description"
+                                                    name="description"
+                                                    bind:live:100={description}
+                                                    onInput={markBasicsTouched}
+                                                    maxlength="240"
+                                                    rows="3"
+                                                    placeholder="What are you building?"
+                                                    aria-invalid={showDescError}
+                                                    aria-describedby="wizard-description-error"
+                                                    style={descInputStyle}
+                                                >{description}</textarea>
+                                                <p id="wizard-description-error" aria-live="polite" aria-atomic="true" style={errorRegionStyle}>{descErrorText}</p>
+                                            </div>
+                                        </section>
+							} else if step == 1 {
+                                        <section role="group" aria-labelledby="wizard-team-title" style={panelStyle}>
+                                            <header>
+                                                <span style={eyebrowStyle}>{stepLabel}</span>
+                                                <h2 id="wizard-team-title" style={panelTitleStyle}>Team size</h2>
+                                                <p style={panelSubtitleStyle}>Choose the option that best describes who will be building and shipping this project.</p>
+                                            </header>
+
+                                            <div style={groupStyle}>
+                                                <span id="wizard-team-label" style={labelStyle}>
+                                                    <span>Team</span>
+                                                    <span aria-hidden="true" style={asteriskStyle}>*</span>
+                                                </span>
+                                                <div role="radiogroup" aria-labelledby="wizard-team-label" aria-required="true" style={teamGridStyle}>
+                                                    @go(for _, opt := range teamOptions {
+                                                            <label key={opt.Value} style={formstyles.WizardRadioCardStyle(team == opt.Value)}>
+                                                                <input
+                                                                    type="radio"
+                                                                    name="wizard-team"
+                                                                    value={opt.Value}
+                                                                    checked={team == opt.Value}
+                                                                    required={true}
+                                                                    style={srOnlyStyle}
+                                                                    onChange={selectTeam}
+                                                                />
+                                                                <span style={formstyles.WizardRadioTopStyle()}>
+                                                                    <span style={formstyles.WizardRadioTitleStyle()}>{opt.Label}</span>
+                                                                    <span aria-hidden="true" style={formstyles.WizardRadioIndicatorStyle(team == opt.Value)}>
+                                                                        <span style={formstyles.WizardRadioDotStyle(team == opt.Value)}></span>
+                                                                    </span>
+                                                                </span>
+                                                                <span style={formstyles.WizardRadioDescStyle()}>{opt.Description}</span>
+                                                            </label>
+											})
+                                                </div>
+                                                <p id="wizard-team-error" aria-live="polite" aria-atomic="true" style={errorRegionStyle}>{teamErrorText}</p>
+                                            </div>
+                                        </section>
+							} else if step == 2 {
+                                        <section role="group" aria-labelledby="wizard-stack-title" style={panelStyle}>
+                                            <header>
+                                                <span style={eyebrowStyle}>{stepLabel}</span>
+                                                <h2 id="wizard-stack-title" style={panelTitleStyle}>Tech stack</h2>
+                                                <p style={panelSubtitleStyle}>Select every technology your project will use. Pick at least one to continue.</p>
+                                            </header>
+
+                                            <div style={groupStyle}>
+                                                <span id="wizard-stack-label" style={labelStyle}>
+                                                    <span>Technologies</span>
+                                                    <span aria-hidden="true" style={asteriskStyle}>*</span>
+                                                </span>
+                                                <div role="group" aria-labelledby="wizard-stack-label" aria-required="true" style={chipGroupStyle}>
+                                                    @go(for _, opt := range stackOptions {
+												@go(if formstyles.WizardHasStack(stackSelected, opt.Value) {
+                                                                <label key={opt.Value} style={formstyles.WizardChipStyle(true)}>
+                                                                    <input
+                                                                        type="checkbox"
+                                                                        name="wizard-stack"
+                                                                        value={opt.Value}
+                                                                        checked={true}
+                                                                        style={srOnlyStyle}
+                                                                        onChange={(v) => toggleStack(opt.Value, v)}
+                                                                    />
+                                                                    <span aria-hidden="true" style={formstyles.WizardChipBoxStyle(true)}>
+                                                                        <Check size={11} strokeWidth={3} color="#04141a" />
+                                                                    </span>
+                                                                    <span>{opt.Label}</span>
+                                                                </label>
+												} else {
+                                                                <label key={opt.Value} style={formstyles.WizardChipStyle(false)}>
+                                                                    <input
+                                                                        type="checkbox"
+                                                                        name="wizard-stack"
+                                                                        value={opt.Value}
+                                                                        checked={false}
+                                                                        style={srOnlyStyle}
+                                                                        onChange={(v) => toggleStack(opt.Value, v)}
+                                                                    />
+                                                                    <span aria-hidden="true" style={formstyles.WizardChipBoxStyle(false)}></span>
+                                                                    <span>{opt.Label}</span>
+                                                                </label>
+												})
+											})
+                                                </div>
+                                                <p id="wizard-stack-error" aria-live="polite" aria-atomic="true" style={errorRegionStyle}>{stackErrorText}</p>
+                                            </div>
+                                        </section>
+							} else {
+                                        <section role="group" aria-labelledby="wizard-review-title" style={panelStyle}>
+                                            <header>
+                                                <span style={eyebrowStyle}>{stepLabel}</span>
+                                                <h2 id="wizard-review-title" style={panelTitleStyle}>Review your project</h2>
+                                                <p style={panelSubtitleStyle}>Check every answer before creating your project. Use Edit to jump back to any step.</p>
+                                            </header>
+
+                                            <div style={reviewListStyle}>
+                                                <div style={formstyles.WizardReviewRowStyle(false)}>
+                                                    <div style={reviewMetaStyle}>
+                                                        <span style={reviewLabelStyle}>Project name</span>
+                                                        <span style={reviewValueStyle}>{trimmedName}</span>
+                                                    </div>
+                                                    <button type="button" aria-label="Edit project name" style={editButtonStyle} onClick={() => jumpTo(0)}>
+                                                        <Pencil size={12} />
+                                                        <span>Edit</span>
+                                                    </button>
+                                                </div>
+                                                <div style={formstyles.WizardReviewRowStyle(false)}>
+                                                    <div style={reviewMetaStyle}>
+                                                        <span style={reviewLabelStyle}>Description</span>
+                                                        <span style={reviewValueStyle}>{descriptionSummary}</span>
+                                                    </div>
+                                                    <button type="button" aria-label="Edit description" style={editButtonStyle} onClick={() => jumpTo(0)}>
+                                                        <Pencil size={12} />
+                                                        <span>Edit</span>
+                                                    </button>
+                                                </div>
+                                                <div style={formstyles.WizardReviewRowStyle(false)}>
+                                                    <div style={reviewMetaStyle}>
+                                                        <span style={reviewLabelStyle}>Team</span>
+                                                        <span style={reviewValueStyle}>{teamSummary}</span>
+                                                    </div>
+                                                    <button type="button" aria-label="Edit team size" style={editButtonStyle} onClick={() => jumpTo(1)}>
+                                                        <Pencil size={12} />
+                                                        <span>Edit</span>
+                                                    </button>
+                                                </div>
+                                                <div style={formstyles.WizardReviewRowStyle(true)}>
+                                                    <div style={reviewMetaStyle}>
+                                                        <span style={reviewLabelStyle}>Stack</span>
+                                                        <span style={reviewValueStyle}>{stackSummary}</span>
+                                                    </div>
+                                                    <button type="button" aria-label="Edit tech stack" style={editButtonStyle} onClick={() => jumpTo(2)}>
+                                                        <Pencil size={12} />
+                                                        <span>Edit</span>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </section>
+							})
+                            </div>
+
+                            <footer style={footerStyle}>
+                                <button type="button" style={secondaryButtonStyle} disabled={step == 0} onClick={goBack}>
+                                    <ArrowLeft size={16} />
+                                    <span>Back</span>
+                                </button>
+                                <button type="submit" style={primaryButtonStyle} disabled={!currentValid}>
+                                    @go(if step == formstyles.WizardStepCount-1 {
+                                            <Rocket size={16} />
+                                            <span>Create project</span>
+								} else {
+                                            <span>Next</span>
+                                            <ArrowRight size={16} />
+								})
+                                </button>
+                            </footer>
+                        </form>
+				})
+            </div>
+        </div>
+    )
+}

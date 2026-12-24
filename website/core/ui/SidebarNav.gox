@@ -74,6 +74,9 @@ export component SidebarNav() {
                     <router.Link to="/components/calendar" style={theme.Site.SidebarLink} activeStyle={theme.Site.SidebarLinkActive}>
 						Calendar
                     </router.Link>
+                    <router.Link to="/components/wizard" style={theme.Site.SidebarLink} activeStyle={theme.Site.SidebarLinkActive}>
+						Form Wizard
+                    </router.Link>
                 </div>
 
                 <div style={theme.Site.SidebarDivider} aria-hidden="true"></div>

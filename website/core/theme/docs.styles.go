@@ -165,6 +165,8 @@ var defaultDocsStyles = DocsStyles{
 	},
 	TableWrap: styles.Style{
 		OverflowX: "auto",
+		MaxWidth:  "100%",
+		MinWidth:  "0",
 		Radius:    "12px",
 		Border:    "1px solid #e2e8f0",
 		Dark: &styles.Style{
@@ -397,7 +399,7 @@ var defaultDocsStyles = DocsStyles{
 		},
 	},
 	PreviewPanel: styles.Style{
-		Padding:        "28px",
+		Padding:        "16px",
 		Radius:         "12px",
 		Bg:             "#f8fafc",
 		Border:         "1px solid #e2e8f0",
@@ -406,19 +408,25 @@ var defaultDocsStyles = DocsStyles{
 		AlignItems:     "center",
 		JustifyContent: "center",
 		Gap:            "12px",
+		BoxSizing:      "border-box",
+		MaxWidth:       "100%",
+		Sm:             &styles.Style{Padding: "28px"},
 		Dark: &styles.Style{
 			Bg:     "#0f172a",
 			Border: "1px solid #1e293b",
 		},
 	},
 	PreviewPanelCol: styles.Style{
-		Padding:       "28px",
+		Padding:       "16px",
 		Radius:        "12px",
 		Bg:            "#f8fafc",
 		Border:        "1px solid #e2e8f0",
 		Display:       "flex",
 		FlexDirection: "column",
 		Gap:           "14px",
+		BoxSizing:     "border-box",
+		MaxWidth:      "100%",
+		Sm:            &styles.Style{Padding: "28px"},
 		Dark: &styles.Style{
 			Bg:     "#0f172a",
 			Border: "1px solid #1e293b",

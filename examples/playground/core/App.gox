@@ -1,6 +1,6 @@
 mod app
 
-from "vexui" use { Button, Badge, Alert, Card, Toaster }
+from "vexui" use { Button, Badge, Alert, Card, FormWizard, Toaster }
 from "ui" use {PositionSwitcher}
 
 import "govex/styles"
@@ -95,6 +95,7 @@ export component App() {
             </Card>
 
             <PositionSwitcher />
+            <FormWizard />
             <Toaster />
         </main>
     )

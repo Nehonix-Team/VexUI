@@ -1,0 +1,126 @@
+mod pages
+
+from "vexui" use { FormWizard }
+from "ui" use { ComponentExample, PropsTable }
+import (
+	"govex/router"
+	"website/core/theme"
+)
+
+export component WizardDoc(nav *router.Nav) {
+	theme.ApplyComponentSEO(nav, "Form Wizard", "Accessible multi-step form wizard for GoVex with a progress stepper, per-step validation, sessionStorage persistence, step transitions, and a review summary — 100% govex/styles.")
+
+	behavior := []theme.PropDoc{
+		theme.Prop("FormWizard()", "component", "no props", "Self-contained four-step wizard: state, validation, sessionStorage persistence, transitions and review summary are built in"),
+		theme.Prop("sessionStorage key", "string", `"wizard-state"`, "Saves the form state and current step on every change, hydrates on load, and clears after a successful submit"),
+		theme.Prop("Steps", "4", `Basics, Team, Stack, Review`, "Per-step validation; Next stays disabled while the current step is invalid and pending steps are never validated"),
+		theme.Prop("Transitions", "automatic", "true", "Horizontal slide with a 0.3s cubic-bezier easing; falls back to opacity fades under prefers-reduced-motion"),
+		theme.Prop("Accessibility", "automatic", "true", "Section group panels with headings, aria-current step dot, radiogroup and native checkbox chips, polite error regions, and 2px cyan focus rings"),
+	}
+
+	api := []theme.PropDoc{
+		theme.Prop("WizardSteps", "[]WizardStep", "Basics, Team, Stack, Review", "Step metadata (Key, Label) consumed by the stepper and exported from vexui/theme/forms"),
+		theme.Prop("WizardTeamOptions", "[]WizardOption", "solo, small, medium, enterprise", "Single-select team size cards rendered as an accessible radiogroup"),
+		theme.Prop("WizardStackOptions", "[]WizardOption", "10 technologies", "Multi-select checkbox chips: react, vue, svelte, nextjs, astro, node, python, go, rust, postgres"),
+		theme.Prop("ValidateWizardProjectName(raw)", "func(string) string", "3-60 chars", "Returns an error message for the trimmed project name, or empty when valid"),
+		theme.Prop("ValidateWizardDescription(raw)", "func(string) string", "max 240 chars", "Returns an error message for the trimmed optional description, or empty when valid"),
+		theme.Prop("WizardTeamValid(team)", "func(string) bool", "false", "True when team matches a known WizardTeamOptions value"),
+		theme.Prop("WizardStackValid(stack)", "func([]string) bool", "false", "True when stack contains at least one known technology"),
+		theme.Prop("EncodeWizardState(st)", "func(WizardState) string", "JSON", "Serializes {step, maxStep, projectName, description, team, stack} for sessionStorage"),
+		theme.Prop("DecodeWizardState(raw)", "func(string) (WizardState, bool)", "false", "Parses and sanitizes a saved snapshot; ok is false when raw is empty or invalid"),
+		theme.Prop("WizardSnapshotJSON(...)", "func(int, int, string, string, string, []string) string", "JSON", "Builds a sanitized snapshot from step, maxStep and current field values"),
+	}
+
+	return (
+		<div style={theme.Site.Container}>
+			<div style={theme.Site.DocLayout}>
+				<div style={theme.Site.Breadcrumb}>
+					<router.Link to="/components" style={theme.Site.CrumbLink}>Components</router.Link>
+					<span>/</span>
+					<span>Form Wizard</span>
+				</div>
+
+				<header style={theme.Site.DocHeader}>
+					<h1 style={theme.Site.DocTitle}>Form Wizard</h1>
+					<p style={theme.Site.DocLead}>
+						A drop-in, self-contained four-step onboarding wizard with a glowing stepper, animated progress bar, sessionStorage persistence, keyboard-friendly controls, and a review summary with per-row Edit jumps.
+					</p>
+				</header>
+
+				<PropsTable caption="FormWizard behavior" props={behavior} />
+
+				<ComponentExample
+					title="Interactive wizard"
+					desc="Try the validation, jump back with a completed step dot or an Edit row, reload the page to resume from sessionStorage, then create a project. Switch to the Code tab for the full signature, storage contract and helper API."
+					column={true}
+					code={`// Component signature (components/forms/wizard/FormWizard.gox)
+//   export component FormWizard()   // no props: state, validation, storage and theming are built in
+
+// 1. Import and mount it in any page or layout
+mod pages
+
+from "vexui" use { FormWizard }
+import (
+    "govex/router"
+    "website/core/theme"
+)
+
+export component NewProject(nav *router.Nav) {
+    return (
+        <div style={theme.Site.Container}>
+            <div style={theme.Site.DocLayout}>
+                <FormWizard />
+            </div>
+        </div>
+    )
+}
+
+// 2. Steps and validation rules
+//   1 Basics -> projectName: required, trimmed, 3-60 chars
+//               description: optional, trimmed, max 240 chars
+//   2 Team   -> team: required, one of solo | small | medium | enterprise
+//   3 Stack  -> stack: required, at least one of
+//               react | vue | svelte | nextjs | astro | node | python | go | rust | postgres
+//   4 Review -> read-only summary with Edit jumps; Create project submits and shows the success panel
+//   Next stays disabled while the current step is invalid; later steps are never validated early.
+//
+//   Keyboard: Enter in the project name advances when valid,
+//   radios use arrow keys, chips use Space, visible focus rings are 2px cyan.
+
+// 3. Persistence contract (automatic)
+//   sessionStorage key: "wizard-state"
+//   { "step": 0, "maxStep": 2, "projectName": "", "description": "", "team": "", "stack": [] }
+//   Saved on every change, restored on mount, cleared after a successful submit.
+
+// 4. Pure-Go helpers (import "vexui/theme/forms" to reuse the logic)
+import (
+    formstyles "vexui/theme/forms"
+)
+
+//   var WizardSteps []WizardStep                 // {Key, Label}
+//   var WizardTeamOptions []WizardOption         // {Value, Label, Description}
+//   var WizardStackOptions []WizardOption
+//   func ValidateWizardProjectName(raw string) string
+//   func ValidateWizardDescription(raw string) string
+//   func WizardTeamValid(team string) bool
+//   func WizardStackValid(stack []string) bool
+//   func EncodeWizardState(st WizardState) string
+//   func DecodeWizardState(raw string) (WizardState, bool)
+//   func WizardSnapshotJSON(step, maxStep int, projectName, description, team string, stack []string) string
+
+// 5. Theming and customization
+//   Light is the default; every surface has Dark overrides applied under body.dark.
+//   Toggle dark mode from the host app with ctx.ToggleDark(true).
+//   Style helpers are exported from vexui/theme/forms (WizardCardStyle, WizardDotStyle, ...).
+
+// 6. Reset saved progress from anywhere
+//   sessionStorage.removeItem("wizard-state")   // next mount starts fresh at step 1`}
+				>
+					<FormWizard />
+				</ComponentExample>
+
+				<PropsTable caption="Pure-Go helpers — import vexui/theme/forms" props={api} />
+			</div>
+		</div>
+	)
+}
