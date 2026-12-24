@@ -16,8 +16,8 @@ COPY . .
 
 WORKDIR /src/website
 
-# Build standalone GoVex binary
-RUN CGO_ENABLED=0 GOOS=linux go env && govex build -o /out/vexui-website
+# Restore GoVex packages (from _mod.lock) and build standalone binary
+RUN govex install && CGO_ENABLED=0 GOOS=linux govex build -o /out/vexui-website
 
 # --- Runtime stage ---
 FROM alpine:3.21 AS runtime
