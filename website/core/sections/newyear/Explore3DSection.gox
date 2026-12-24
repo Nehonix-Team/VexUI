@@ -1,0 +1,119 @@
+mod newyear
+
+from "icons" use { Compass, Gift, RotateCcw, Sparkles }
+import (
+	"govex/styles"
+	"website/core/theme"
+)
+
+export component Explore3DSection(
+	giftOpened bool = false,
+	onToggleGift func() = nil,
+	onBurst func(kind string) = nil,
+) {
+	return (
+		<section id="explore" style={theme.BeyondMidnight.Section} aria-label="Explore the Celebration">
+			<div style={theme.BeyondMidnight.SectionInner}>
+				<div style={theme.BeyondMidnight.SectionEyebrow}>
+					<Compass size={14} />
+					<span>Interactive 3D Objects</span>
+				</div>
+				<h2 style={theme.BeyondMidnight.SectionTitle}>Explore the Celebration</h2>
+				<p style={theme.BeyondMidnight.SectionLead}>
+					Drag the Celebration Orb, unbox the 3D Gift, and interact with the floating metallic 2027 numerals.
+				</p>
+
+				<div style={theme.BeyondMidnight.ExploreGrid}>
+					<article style={theme.BeyondMidnight.ExploreCard}>
+						<div style={theme.BeyondMidnight.OrbStage} data-bm-orb="stage" title="Drag to rotate, click for burst, double-click to spin">
+							<div style={theme.BeyondMidnight.OrbAura}></div>
+							<div style={theme.BeyondMidnight.OrbRing1}></div>
+							<div style={theme.BeyondMidnight.OrbRing2}></div>
+							<div style={theme.BeyondMidnight.OrbCore} data-bm-orb="core"></div>
+						</div>
+						<div>
+							<h3 style={theme.BeyondMidnight.ExploreTitle}>Celebration Orb</h3>
+							<p style={theme.BeyondMidnight.ExploreDesc}>
+								Drag in any direction to orbit the metallic sphere. Click to trigger a particle burst, or double-click for a luminous spin.
+							</p>
+							<button type="button" style={theme.BeyondMidnight.FwBtn} onClick={() => onBurst("orb")}>
+								<Sparkles size={14} />
+								<span>Pulse Burst</span>
+							</button>
+						</div>
+					</article>
+
+					<article style={theme.BeyondMidnight.ExploreCard}>
+						<div style={theme.BeyondMidnight.GiftStage} onClick={onToggleGift} role="button" tabindex="0" aria-label="Open 3D gift box">
+							<div style={func() styles.Style {
+								if giftOpened {
+									return theme.BeyondMidnight.GiftGlowOpen
+								}
+								return theme.BeyondMidnight.GiftGlow
+							}()}></div>
+							<div style={theme.BeyondMidnight.GiftBox}>
+								<div style={theme.BeyondMidnight.GiftBody}>
+									<div style={theme.BeyondMidnight.GiftRibbonV}></div>
+									<div style={theme.BeyondMidnight.GiftRibbonH}></div>
+								</div>
+								<div style={func() styles.Style {
+									if giftOpened {
+										return theme.BeyondMidnight.GiftLidOpen
+									}
+									return theme.BeyondMidnight.GiftLid
+								}()}>
+									<div style={theme.BeyondMidnight.GiftRibbonV}></div>
+									<div style={theme.BeyondMidnight.GiftBow}></div>
+								</div>
+							</div>
+						</div>
+						<div>
+							<h3 style={theme.BeyondMidnight.ExploreTitle}>Midnight Gift Box</h3>
+							@go(if giftOpened {
+								<p style={theme.BeyondMidnight.GiftRevealText}>
+									"May 2027 bring you everything you've been dreaming of."
+								</p>
+							} else {
+								<p style={theme.BeyondMidnight.ExploreDesc}>
+									Click the gift to lift the lid, unveil the golden light, and reveal your 2027 wish.
+								</p>
+							})
+							<button type="button" style={theme.BeyondMidnight.FwBtn} onClick={onToggleGift}>
+								@go(if giftOpened {
+									<RotateCcw size={14} />
+								} else {
+									<Gift size={14} />
+								})
+								<span>{func() string {
+									if giftOpened {
+										return "Reset Gift"
+									}
+									return "Open Gift"
+								}()}</span>
+							</button>
+						</div>
+					</article>
+
+					<article style={theme.BeyondMidnight.ExploreCard}>
+						<div style={theme.BeyondMidnight.Num3DStage} onClick={() => onBurst("numerals")} role="button" tabindex="0" aria-label="Trigger spark volley on floating 2027 numerals" title="Click to burst particles">
+							<span style={theme.BeyondMidnight.Num3DGlyph}>2</span>
+							<span style={theme.BeyondMidnight.Num3DGlyph}>0</span>
+							<span style={theme.BeyondMidnight.Num3DGlyph}>2</span>
+							<span style={theme.BeyondMidnight.Num3DGlyph}>7</span>
+						</div>
+						<div>
+							<h3 style={theme.BeyondMidnight.ExploreTitle}>Floating 2027</h3>
+							<p style={theme.BeyondMidnight.ExploreDesc}>
+								Dimensional metallic numerals reflecting midnight violet and champagne gold light. Click to release a golden spark volley.
+							</p>
+							<button type="button" style={theme.BeyondMidnight.FwBtn} onClick={() => onBurst("numerals")}>
+								<Sparkles size={14} />
+								<span>Spark Volley</span>
+							</button>
+						</div>
+					</article>
+				</div>
+			</div>
+		</section>
+	)
+}

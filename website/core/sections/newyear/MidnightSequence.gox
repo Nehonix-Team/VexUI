@@ -1,0 +1,70 @@
+mod newyear
+
+from "icons" use { PartyPopper, RotateCcw, Sparkles, X }
+import (
+	"fmt"
+	"website/core/theme"
+)
+
+// phase: 0 = hidden, 1 = prep, 2 = countdown (10..1), 3 = flash, 4 = celebration, 5 = finale
+export component MidnightSequence(
+	phase int = 0,
+	count int = 10,
+	onClose func() = nil,
+	onReplay func() = nil,
+) {
+	if phase == 0 {
+		return (<div aria-hidden="true"></div>)
+	}
+
+	return (
+		<div style={theme.BeyondMidnight.SeqOverlay} role="dialog" aria-modal="true" aria-label="Midnight Sequence">
+			@go(if phase == 3 {
+				<div style={theme.BeyondMidnight.SeqFlash} aria-hidden="true"></div>
+			})
+
+			@go(if phase == 1 {
+				<div>
+					<div style={theme.BeyondMidnight.SeqEyebrow}>Preparing for Midnight</div>
+					<h2 style={theme.BeyondMidnight.SeqTitle}>Hold Your Breath</h2>
+					<p style={theme.BeyondMidnight.SeqMessage}>
+						The final moments of 2026 are arriving. Get ready to welcome a brand new chapter.
+					</p>
+				</div>
+			})
+
+			@go(if phase == 2 {
+				<div>
+					<div style={theme.BeyondMidnight.SeqEyebrow}>Countdown to 2027</div>
+					<div style={theme.BeyondMidnight.SeqCountNum}>{fmt.Sprintf("%d", count)}</div>
+				</div>
+			})
+
+			@go(if phase == 4 || phase == 5 {
+				<div>
+					<div style={theme.BeyondMidnight.SeqEyebrow}>
+						<Sparkles size={14} />
+						<span> Midnight Has Arrived</span>
+					</div>
+					<h2 style={theme.BeyondMidnight.SeqTitle}>HAPPY NEW YEAR!</h2>
+					<div style={theme.BeyondMidnight.SeqSubtitle}>WELCOME 2027</div>
+					@go(if phase == 5 {
+						<p style={theme.BeyondMidnight.SeqMessage}>
+							May this new year be your brightest chapter yet.
+						</p>
+					})
+					<div style={theme.BeyondMidnight.HeroActions}>
+						<button type="button" style={theme.BeyondMidnight.CTAPrimary} onClick={onReplay}>
+							<RotateCcw size={16} />
+							<span>Celebrate Again</span>
+						</button>
+						<button type="button" style={theme.BeyondMidnight.CTASecondary} onClick={onClose}>
+							<X size={16} />
+							<span>Return to Scene</span>
+						</button>
+					</div>
+				</div>
+			})
+		</div>
+	)
+}

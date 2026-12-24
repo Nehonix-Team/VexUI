@@ -1,0 +1,108 @@
+mod newyear
+
+from "icons" use { Flame, RotateCcw, Volume2, VolumeX }
+import (
+	"govex/styles"
+	"website/core/theme"
+)
+
+export component SceneControls(
+	fireworksOn bool = true,
+	soundOn bool = false,
+	intensity string = "medium",
+	onToggleFireworks func() = nil,
+	onToggleSound func() = nil,
+	onSetIntensity func(level string) = nil,
+	onReset func() = nil,
+) {
+	return (
+		<aside style={theme.BeyondMidnight.Dock} aria-label="Scene controls">
+			<button
+				type="button"
+				style={func() styles.Style {
+					if fireworksOn {
+						return theme.BeyondMidnight.DockBtnOn
+					}
+					return theme.BeyondMidnight.DockBtn
+				}()}
+				title="Toggle fireworks"
+				aria-label="Toggle fireworks"
+				onClick={onToggleFireworks}
+			>
+				<Flame size={15} />
+			</button>
+
+			<button
+				type="button"
+				style={func() styles.Style {
+					if soundOn {
+						return theme.BeyondMidnight.DockBtnOn
+					}
+					return theme.BeyondMidnight.DockBtn
+				}()}
+				title="Toggle sound"
+				aria-label="Toggle sound"
+				onClick={onToggleSound}
+			>
+				@go(if soundOn {
+					<Volume2 size={15} />
+				} else {
+					<VolumeX size={15} />
+				})
+			</button>
+
+			<span style={theme.BeyondMidnight.DockDivider} aria-hidden="true"></span>
+
+			<div style={theme.BeyondMidnight.DockSegGroup} role="group" aria-label="Particle intensity">
+				<button
+					type="button"
+					style={func() styles.Style {
+						if intensity == "low" {
+							return theme.BeyondMidnight.DockSegOn
+						}
+						return theme.BeyondMidnight.DockSegBtn
+					}()}
+					onClick={() => onSetIntensity("low")}
+				>
+					Low
+				</button>
+				<button
+					type="button"
+					style={func() styles.Style {
+						if intensity == "medium" {
+							return theme.BeyondMidnight.DockSegOn
+						}
+						return theme.BeyondMidnight.DockSegBtn
+					}()}
+					onClick={() => onSetIntensity("medium")}
+				>
+					Med
+				</button>
+				<button
+					type="button"
+					style={func() styles.Style {
+						if intensity == "high" {
+							return theme.BeyondMidnight.DockSegOn
+						}
+						return theme.BeyondMidnight.DockSegBtn
+					}()}
+					onClick={() => onSetIntensity("high")}
+				>
+					High
+				</button>
+			</div>
+
+			<span style={theme.BeyondMidnight.DockDivider} aria-hidden="true"></span>
+
+			<button
+				type="button"
+				style={theme.BeyondMidnight.DockBtn}
+				title="Reset scene"
+				aria-label="Reset scene"
+				onClick={onReset}
+			>
+				<RotateCcw size={14} />
+			</button>
+		</aside>
+	)
+}

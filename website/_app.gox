@@ -2,7 +2,7 @@ mod __app__
 
 from "layouts" use { Main, DocsLayout }
 from "pages" use { Home, Docs, Components, ButtonDoc, BadgeDoc, AlertDoc, CardDoc, InputDoc, CheckboxDoc, NotFound }
-from "pages" use { SelectDoc, ModalDoc, CalendarDoc, ToastDoc, Templates, ChristmasTemplate }
+from "pages" use { SelectDoc, ModalDoc, CalendarDoc, ToastDoc, Templates, ChristmasTemplate, BeyondMidnightTemplate }
 from "pages" use { WizardDoc }
 
 app {
@@ -67,5 +67,6 @@ routes {
         _ -> NotFound
     }
 
-    "/templates/christmas" -> ChristmasTemplate
+    "/templates/christmas"       -> ChristmasTemplate
+    "/templates/beyond-midnight" -> BeyondMidnightTemplate
 }

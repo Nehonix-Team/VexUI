@@ -1,0 +1,82 @@
+mod newyear
+
+from "icons" use { Flame, Heart, Pause, Play, RefreshCw, Sparkles, Star, Zap }
+import (
+	"govex/styles"
+	"website/core/theme"
+)
+
+export component FireworksControls(
+	autoShow bool = true,
+	onLaunch func(pattern string) = nil,
+	onToggleAuto func() = nil,
+) {
+	return (
+		<section id="fireworks" style={theme.BeyondMidnight.Section} aria-label="Fireworks control deck">
+			<div style={theme.BeyondMidnight.SectionInner}>
+				<div style={theme.BeyondMidnight.SectionEyebrow}>
+					<Flame size={14} />
+					<span>Real-Time Physics Engine</span>
+				</div>
+				<h2 style={theme.BeyondMidnight.SectionTitle}>Fireworks Studio</h2>
+				<p style={theme.BeyondMidnight.SectionLead}>
+					Launch classic bursts, chrysanthemums, golden willows, rings, hearts, spirals, and multi-stage shells — or click anywhere on the sky to aim a shell.
+				</p>
+
+				<div style={theme.BeyondMidnight.FwDeck}>
+					<button type="button" style={theme.BeyondMidnight.FwBtn} onClick={() => onLaunch("random")}>
+						<Sparkles size={14} />
+						<span>Random</span>
+					</button>
+					<button type="button" style={theme.BeyondMidnight.FwBtn} onClick={() => onLaunch("gold")}>
+						<Star size={14} />
+						<span>Gold Willow</span>
+					</button>
+					<button type="button" style={theme.BeyondMidnight.FwBtn} onClick={() => onLaunch("multi")}>
+						<Zap size={14} />
+						<span>Multicolor</span>
+					</button>
+					<button type="button" style={theme.BeyondMidnight.FwBtn} onClick={() => onLaunch("heart")}>
+						<Heart size={14} />
+						<span>Heart</span>
+					</button>
+					<button type="button" style={theme.BeyondMidnight.FwBtn} onClick={() => onLaunch("spiral")}>
+						<RefreshCw size={14} />
+						<span>Spiral</span>
+					</button>
+					<button type="button" style={theme.BeyondMidnight.FwBtnGold} onClick={() => onLaunch("finale")}>
+						<Flame size={14} />
+						<span>Grand Finale</span>
+					</button>
+					<button
+						type="button"
+						style={func() styles.Style {
+							if autoShow {
+								return theme.BeyondMidnight.FwBtnActive
+							}
+							return theme.BeyondMidnight.FwBtn
+						}()}
+						onClick={onToggleAuto}
+					>
+						@go(if autoShow {
+							<Pause size={14} />
+						} else {
+							<Play size={14} />
+						})
+						<span>{func() string {
+							if autoShow {
+								return "Pause Auto-Show"
+							}
+							return "Resume Auto-Show"
+						}()}</span>
+					</button>
+				</div>
+
+				<p style={theme.BeyondMidnight.FwHint}>
+					<Sparkles size={13} />
+					<span>Tip: click or tap anywhere in the night sky to launch a firework to that exact spot.</span>
+				</p>
+			</div>
+		</section>
+	)
+}

@@ -1,0 +1,82 @@
+mod newyear
+
+from "icons" use { Clock, Sparkles }
+import (
+	"fmt"
+	"govex/styles"
+	"website/core/theme"
+)
+
+func pad2(n int) string {
+	if n < 0 {
+		n = 0
+	}
+	return fmt.Sprintf("%02d", n)
+}
+
+export component Countdown3D(
+	days int = 0,
+	hours int = 0,
+	minutes int = 0,
+	seconds int = 0,
+	reached bool = false,
+	onSimulate func() = nil,
+) {
+	return (
+		<section id="countdown" style={theme.BeyondMidnight.Section} aria-label="Countdown to 2027">
+			<div style={theme.BeyondMidnight.SectionInner}>
+				<div style={theme.BeyondMidnight.SectionEyebrow}>
+					<Clock size={14} />
+					<span>Midnight Countdown</span>
+				</div>
+				<h2 style={theme.BeyondMidnight.SectionTitle}>Counting Down to 2027</h2>
+				<p style={theme.BeyondMidnight.SectionLead}>
+					Every second is rendered live in pure Go and synchronized with the midnight celebration engine.
+				</p>
+
+				@go(if reached {
+					<div style={theme.BeyondMidnight.CountdownBanner}>
+						<Sparkles size={26} />
+						<span> HELLO, 2027!</span>
+					</div>
+				} else {
+					<div style={theme.BeyondMidnight.CountdownStage}>
+						<div style={theme.BeyondMidnight.CountdownGrid}>
+							<div style={theme.BeyondMidnight.CountdownCard}>
+								<div style={theme.BeyondMidnight.CountdownSweep} aria-hidden="true"></div>
+								<div style={theme.BeyondMidnight.CountdownDigit}>{pad2(days)}</div>
+								<div style={theme.BeyondMidnight.CountdownLabel}>Days</div>
+							</div>
+							<div style={theme.BeyondMidnight.CountdownCard}>
+								<div style={theme.BeyondMidnight.CountdownSweep} aria-hidden="true"></div>
+								<div style={theme.BeyondMidnight.CountdownDigit}>{pad2(hours)}</div>
+								<div style={theme.BeyondMidnight.CountdownLabel}>Hours</div>
+							</div>
+							<div style={theme.BeyondMidnight.CountdownCard}>
+								<div style={theme.BeyondMidnight.CountdownSweep} aria-hidden="true"></div>
+								<div style={theme.BeyondMidnight.CountdownDigit}>{pad2(minutes)}</div>
+								<div style={theme.BeyondMidnight.CountdownLabel}>Minutes</div>
+							</div>
+							<div style={theme.BeyondMidnight.CountdownCard}>
+								<div style={theme.BeyondMidnight.CountdownSweep} aria-hidden="true"></div>
+								<div style={theme.BeyondMidnight.CountdownDigit}>{pad2(seconds)}</div>
+								<div style={theme.BeyondMidnight.CountdownLabel}>Seconds</div>
+							</div>
+						</div>
+					</div>
+				})
+
+				<div style={styles.Style{Display: "flex", JustifyContent: "center", MarginTop: "28px"}}>
+					<button
+						type="button"
+						style={theme.BeyondMidnight.CTAPrimary}
+						onClick={onSimulate}
+					>
+						<Sparkles size={16} />
+						<span>Simulate New Year 2027</span>
+					</button>
+				</div>
+			</div>
+		</section>
+	)
+}

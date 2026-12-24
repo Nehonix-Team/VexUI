@@ -1,0 +1,833 @@
+mod pages
+
+from "vexui" use { Toaster }
+from "newyear" use { Countdown3D, Explore3DSection, FireworksControls, HeroScene, MidnightSequence, NewYearNav, SceneControls }
+import (
+	"time"
+	"govex/router"
+	"vexui/toast"
+	"website/core/theme"
+)
+
+type bmCountdown struct {
+	Days    int
+	Hours   int
+	Minutes int
+	Seconds int
+	Reached bool
+}
+
+func computeBMCountdown(now time.Time) bmCountdown {
+	target := time.Date(2027, time.January, 1, 0, 0, 0, 0, now.Location())
+	diff := target.Sub(now)
+	if diff <= 0 {
+		return bmCountdown{Reached: true}
+	}
+	totalSec := int(diff.Seconds())
+	return bmCountdown{
+		Days:    totalSec / 86400,
+		Hours:   (totalSec % 86400) / 3600,
+		Minutes: (totalSec % 3600) / 60,
+		Seconds: totalSec % 60,
+	}
+}
+
+
+
+export component BeyondMidnightTemplate(nav *router.Nav) {
+	theme.ApplyPageSEO(nav, "Beyond Midnight 2027", "An immersive 3D New Year's celebration built in pure Go with GoVex and VexUI.")
+
+	flow toasts = toast.Store
+	state countdown = computeBMCountdown(time.Now())
+	state fireworksOn = true
+	state autoShow = true
+	state soundOn = false
+	state intensity = "medium"
+	state giftOpened = false
+	state seqPhase = 0
+	state seqCount = 10
+
+	launchPattern := func(pattern string) {
+		ctx.ExecJS(`if (window.__bmEngine) window.__bmEngine.launch('`+pattern+`');`, nil)
+	}
+
+	celebrate := func() {
+		ctx.ExecJS(`if (window.__bmEngine) { window.__bmEngine.confetti(120); window.__bmEngine.launch('finale'); }`, nil)
+		toasts.Actions.Success("Happy New Year!", "Confetti and fireworks launched.")
+	}
+
+	toggleAuto := func() {
+		autoShow = !autoShow
+		if autoShow {
+			ctx.ExecJS(`if (window.__bmEngine) window.__bmEngine.setAuto(true);`, nil)
+		} else {
+			ctx.ExecJS(`if (window.__bmEngine) window.__bmEngine.setAuto(false);`, nil)
+		}
+	}
+
+	toggleFireworks := func() {
+		fireworksOn = !fireworksOn
+		if fireworksOn {
+			ctx.ExecJS(`if (window.__bmEngine) window.__bmEngine.setFireworks(true);`, nil)
+		} else {
+			ctx.ExecJS(`if (window.__bmEngine) window.__bmEngine.setFireworks(false);`, nil)
+		}
+	}
+
+	toggleSound := func() {
+		soundOn = !soundOn
+		if soundOn {
+			ctx.ExecJS(`if (window.__bmEngine) window.__bmEngine.setSound(true);`, nil)
+			toasts.Actions.Info("Sound enabled", "Procedural Web Audio effects active.")
+		} else {
+			ctx.ExecJS(`if (window.__bmEngine) window.__bmEngine.setSound(false);`, nil)
+			toasts.Actions.Info("Sound muted", "Audio suspended.")
+		}
+	}
+
+	setIntensity := func(level string) {
+		intensity = level
+		ctx.ExecJS(`if (window.__bmEngine) window.__bmEngine.setIntensity('`+level+`');`, nil)
+	}
+
+	toggleGift := func() {
+		giftOpened = !giftOpened
+		if giftOpened {
+			ctx.ExecJS(`if (window.__bmEngine) window.__bmEngine.burst();`, nil)
+			toasts.Actions.Success("Gift opened", "May 2027 bring you everything you've been dreaming of.")
+		}
+	}
+
+	triggerBurst := func(kind string) {
+		pattern := "gold"
+		if kind == "orb" {
+			pattern = "spiral"
+		}
+		ctx.ExecJS(`if (window.__bmEngine) { window.__bmEngine.setFireworks(true); window.__bmEngine.burst(); window.__bmEngine.launch('`+pattern+`'); }`, nil)
+	}
+
+	resetScene := func() {
+		fireworksOn = true
+		autoShow = true
+		intensity = "medium"
+		giftOpened = false
+		seqPhase = 0
+		ctx.ExecJS(`if (window.__bmEngine) window.__bmEngine.reset();`, nil)
+		toasts.Actions.Info("Scene reset", "All effects restored to defaults.")
+	}
+
+	startMidnight := func() {
+		if seqPhase != 0 && seqPhase != 5 {
+			return
+		}
+		wasAuto := autoShow
+		wasFw := fireworksOn
+		seqPhase = 1
+		seqCount = 10
+		ctx.ExecJS(`if (window.__bmEngine) { window.__bmEngine.setAuto(false); window.__bmEngine.setFireworks(false); }`, nil)
+		go func() {
+			time.Sleep(1800 * time.Millisecond)
+			for c := 10; c >= 1; c-- {
+				val := c
+				ctx.Update(func() {
+					if seqPhase == 0 {
+						return
+					}
+					seqPhase = 2
+					seqCount = val
+				})
+				ctx.ExecJS(`if (window.__bmEngine) window.__bmEngine.tickSound();`, nil)
+				time.Sleep(900 * time.Millisecond)
+			}
+			ctx.Update(func() {
+				if seqPhase == 0 {
+					return
+				}
+				seqPhase = 3
+			})
+			time.Sleep(700 * time.Millisecond)
+			ctx.Update(func() {
+				if seqPhase == 0 {
+					return
+				}
+				seqPhase = 4
+			})
+			ctx.ExecJS(`if (window.__bmEngine) { window.__bmEngine.setFireworks(true); window.__bmEngine.launch('finale'); window.__bmEngine.confetti(160); }`, nil)
+			time.Sleep(3200 * time.Millisecond)
+			ctx.Update(func() {
+				if seqPhase == 4 {
+					seqPhase = 5
+				}
+			})
+			if wasAuto && wasFw {
+				ctx.ExecJS(`if (window.__bmEngine) { window.__bmEngine.setFireworks(true); window.__bmEngine.setAuto(true); }`, nil)
+			}
+		}()
+	}
+
+	ctx.OnMount(func() {
+		go func() {
+			ticker := time.NewTicker(time.Second)
+			defer ticker.Stop()
+			for {
+				select {
+				case <-ctx.ReqCtx.Done():
+					return
+				case now := <-ticker.C:
+					next := computeBMCountdown(now)
+					ctx.Update(func() {
+						countdown = next
+					})
+				}
+			}
+		}()
+	})
+
+	ctx.ClientEffect(bmEngineJS)
+
+	return (
+		<div style={theme.BeyondMidnight.Root}>
+			<canvas data-bm-canvas="1" style={theme.BeyondMidnight.CanvasLayer} aria-hidden="true"></canvas>
+
+			<NewYearNav
+				soundOn={soundOn}
+				onToggleSound={toggleSound}
+				onCelebrate={celebrate}
+				onStartMidnight={startMidnight}
+			/>
+
+			<HeroScene onLaunchFireworks={() => launchPattern("finale")} />
+
+			<Countdown3D
+				days={countdown.Days}
+				hours={countdown.Hours}
+				minutes={countdown.Minutes}
+				seconds={countdown.Seconds}
+				reached={countdown.Reached}
+				onSimulate={startMidnight}
+			/>
+
+			<FireworksControls
+				autoShow={autoShow}
+				onLaunch={launchPattern}
+				onToggleAuto={toggleAuto}
+			/>
+
+			<Explore3DSection
+				giftOpened={giftOpened}
+				onToggleGift={toggleGift}
+				onBurst={triggerBurst}
+			/>
+
+			<footer style={theme.BeyondMidnight.Footer}>
+				<div style={theme.BeyondMidnight.FooterInner}>
+					<h2 style={theme.BeyondMidnight.FooterTitle}>Beyond Midnight 2027</h2>
+					<p style={theme.BeyondMidnight.FooterSub}>
+						Built with pure Go, GoVex, and VexUI — One Last Night. A Thousand New Beginnings.
+					</p>
+				</div>
+			</footer>
+
+			<MidnightSequence
+				phase={seqPhase}
+				count={seqCount}
+				onClose={() => {
+					seqPhase = 0
+					if fireworksOn {
+						ctx.ExecJS(`if (window.__bmEngine) window.__bmEngine.setFireworks(true);`, nil)
+					}
+					if autoShow {
+						ctx.ExecJS(`if (window.__bmEngine) window.__bmEngine.setAuto(true);`, nil)
+					}
+				}}
+				onReplay={startMidnight}
+			/>
+
+			<SceneControls
+				fireworksOn={fireworksOn}
+				soundOn={soundOn}
+				intensity={intensity}
+				onToggleFireworks={toggleFireworks}
+				onToggleSound={toggleSound}
+				onSetIntensity={setIntensity}
+				onReset={resetScene}
+			/>
+
+			<Toaster />
+		</div>
+	)
+}
+
+
+const bmEngineJS = `
+  (function() {
+  var canvas = document.querySelector('[data-bm-canvas]');
+  if (!canvas) return;
+  var ctx = canvas.getContext('2d');
+  // Calque séparé pour les feux : on l'efface progressivement (persistance rétinienne)
+  var fxCanvas = document.createElement('canvas');
+  var fx = fxCanvas.getContext('2d');
+
+  var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var dpr = 1, w = 0, h = 0;
+  var resize = function() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = window.innerWidth; h = window.innerHeight;
+    canvas.width = fxCanvas.width = Math.floor(w * dpr);
+    canvas.height = fxCanvas.height = Math.floor(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    fx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  };
+  resize();
+  window.addEventListener('resize', resize, { passive: true });
+
+  // Couleurs proches des sels métalliques utilisés en pyrotechnie
+  var COLORS = ['#FF3B30', '#4CFF7A', '#4F7BFF', '#FFB347', '#C77DFF', '#FF6FB5', '#38BDF8', '#F8FAFF', '#F5CA79'];
+  var CONFETTI = ['#F5CA79', '#FFE4A1', '#DDAA45', '#F8FAFF', '#4263FF', '#7548FF', '#A855F7', '#F472B6', '#38BDF8'];
+  var GOLD = '#F5CA79', PALE = '#FFE4A1', EMBER = '#FF7A2F';
+  var RANDOM = ['peony', 'peony', 'chrysanthemum', 'chrysanthemum', 'willow', 'palm', 'ring',
+                'crackle', 'strobe', 'crossette', 'multistage', 'multi', 'heart', 'spiral'];
+  var MAX_PARTICLES = 4500;
+
+  var rockets = [], particles = [], flashes = [], confetti = [], smoke = [], stars = [], queue = [];
+  var pool = [], sprites = {};
+  var intensity = 1.0;
+  var autoShow = !reduced;
+  var fireworksOn = true;
+  var soundOn = false;
+  var audioCtx = null, noiseBuf = null;
+  var lastTime = performance.now();
+  var clock = 0;
+  var wind = 0, windTarget = 8;
+  var autoTimer = 1.8;
+  var rafId = 0;
+
+  function rand(a, b) { return a + Math.random() * (b - a); }
+  function pick(list) { return list[Math.floor(Math.random() * list.length)]; }
+
+  for (var si = 0; si < 96; si++) {
+    stars.push({ x: Math.random() * w, y: Math.random() * h, r: rand(0.4, 1.6), a: rand(0.2, 0.8), sp: rand(3, 12) });
+  }
+
+  // File d'attente en temps de simulation : se met en pause avec l'onglet, vidée au reset
+  function schedule(delay, fn) { queue.push({ at: clock + delay, fn: fn }); }
+
+  /* ---------- Son ---------- */
+  function ensureAudio() {
+    if (!soundOn) return null;
+    if (!audioCtx) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(function(){});
+    return audioCtx;
+  }
+
+  function tone(freq, endFreq, dur, vol, delay, type) {
+    var ac = ensureAudio();
+    if (!ac) return;
+    try {
+      var t = ac.currentTime + (delay || 0);
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = type || 'triangle';
+      o.frequency.setValueAtTime(freq, t);
+      o.frequency.exponentialRampToValueAtTime(endFreq, t + dur);
+      g.gain.setValueAtTime(vol, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(ac.destination);
+      o.start(t); o.stop(t + dur);
+    } catch (e) {}
+  }
+
+  function noise(filterType, freq, dur, vol, delay) {
+    var ac = ensureAudio();
+    if (!ac) return;
+    try {
+      if (!noiseBuf) {
+        noiseBuf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
+        var d = noiseBuf.getChannelData(0);
+        for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      }
+      var t = ac.currentTime + delay;
+      var src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+      src.buffer = noiseBuf;
+      f.type = filterType; f.frequency.value = freq;
+      g.gain.setValueAtTime(vol, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      src.connect(f); f.connect(g); g.connect(ac.destination);
+      src.start(t, Math.random(), dur);
+    } catch (e) {}
+  }
+
+  // La détonation arrive après l'éclair, comme en vrai
+  function boom(y) {
+    var delay = 0.12 + (1 - Math.min(y / h, 1)) * 0.3;
+    noise('lowpass', rand(350, 700), 1.3, 0.22, delay);
+    tone(rand(80, 110), 32, 0.6, 0.12, delay, 'sine');
+  }
+
+  function crackleSound() {
+    for (var i = 0; i < 22; i++) noise('highpass', rand(2000, 5000), 0.035, rand(0.02, 0.07), rand(0.9, 2));
+  }
+
+  /* ---------- Particules ---------- */
+  function sprite(color) {
+    if (sprites[color]) return sprites[color];
+    var c = document.createElement('canvas');
+    c.width = c.height = 32;
+    var g = c.getContext('2d');
+    var grad = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+    grad.addColorStop(0, color);
+    grad.addColorStop(0.2, color);
+    grad.addColorStop(1, 'rgba(0,0,0,0)');
+    g.globalAlpha = 0.9;
+    g.fillStyle = grad;
+    g.fillRect(0, 0, 32, 32);
+    sprites[color] = c;
+    return c;
+  }
+
+  function spawn(x, y, vx, vy, color, life, o) {
+    if (particles.length >= MAX_PARTICLES) return null;
+    var p = pool.pop() || {};
+    p.x = x; p.y = y; p.px = x; p.py = y; p.vx = vx; p.vy = vy;
+    p.color = color; p.life = life; p.maxLife = life; p.age = 0;
+    p.size = o.size || 2; p.grav = o.grav != null ? o.grav : 70; p.drag = o.drag || 2.2;
+    p.color2 = o.color2 || null;
+    p.emit = o.emit || 0; p.emitColor = o.emitColor || color; p.emitLife = o.emitLife || 0.5; p.acc = Math.random();
+    p.strobe = !!o.strobe; p.crackle = !!o.crackle; p.split = !!o.split;
+    p.spark = !!o.spark; p.phase = Math.random() * 6.28;
+    particles.push(p);
+    return p;
+  }
+
+  // Point aléatoire sur une sphère projetée en 2D : bord dense, centre clairsemé
+  function sphere(i, n) {
+    var z = 1 - 2 * (i + 0.5) / n;
+    var r = Math.sqrt(1 - z * z);
+    var a = i * 2.399963 + rand(-0.08, 0.08);
+    return { x: r * Math.cos(a), y: r * Math.sin(a) };
+  }
+
+  function explode(x, y, pattern) {
+    if (!pattern || pattern === 'random') pattern = pick(RANDOM);
+    if (pattern === 'classic') pattern = 'peony';
+
+    var color = pick(COLORS), color2 = Math.random() < 0.45 ? pick(COLORS) : null;
+    if (pattern === 'gold' || pattern === 'willow' || pattern === 'palm') { color = GOLD; color2 = null; }
+
+    var R = Math.max(110, Math.min(w, h) * 0.3) * rand(0.8, 1.15); // rayon final du bouquet
+    var k = 2.2;                                                   // traînée de l'air
+    var n = Math.max(24, Math.floor(170 * intensity));
+    var rot = rand(0, 6.28);
+    var i, d, a, s;
+
+    flashes.push({ x: x, y: y, maxR: R * 1.5, color: color, life: 0.45, maxLife: 0.45 });
+    for (i = 0; i < 9; i++) {
+      smoke.push({ x: x + rand(-R, R) * 0.45, y: y + rand(-R, R) * 0.45, vx: rand(-6, 6), vy: rand(-8, 2),
+                   r: rand(22, 48), life: rand(4, 7), maxLife: 7 });
+    }
+    if (smoke.length > 120) smoke.splice(0, smoke.length - 120);
+    boom(y);
+
+    function add(vx, vy, col, life, o) {
+      // légère vitesse initiale vers le haut, héritée de la fusée
+      spawn(x, y, vx, vy - 18, col, life, o);
+    }
+
+    if (pattern === 'ring' || pattern === 'heart') {
+      var m = Math.max(24, Math.floor(80 * intensity));
+      var tilt = rand(0.45, 1), cos = Math.cos(rot), sin = Math.sin(rot);
+      for (i = 0; i < m; i++) {
+        a = 6.28318 * i / m;
+        var ux, uy;
+        if (pattern === 'ring') {
+          var ex = Math.cos(a), ey = Math.sin(a) * tilt; // anneau incliné en 3D
+          ux = ex * cos - ey * sin; uy = ex * sin + ey * cos;
+        } else {
+          ux = Math.pow(Math.sin(a), 3);
+          uy = -(13 * Math.cos(a) - 5 * Math.cos(2*a) - 2 * Math.cos(3*a) - Math.cos(4*a)) / 16;
+        }
+        add(ux * R * k, uy * R * k, pattern === 'heart' ? '#FF6FB5' : color, rand(1.5, 1.8), { size: 2.3, grav: 35 });
+      }
+    } else if (pattern === 'spiral') {
+      for (i = 0; i < n; i++) {
+        a = rot + (i / n) * 6.28318 * 3;
+        s = R * k * (0.15 + 0.85 * i / n);
+        add(Math.cos(a) * s, Math.sin(a) * s, i % 2 ? '#C77DFF' : GOLD, rand(1.5, 2), { grav: 35 });
+      }
+    } else if (pattern === 'palm') {
+      var arms = 9;
+      for (i = 0; i < arms; i++) {
+        a = rot + 6.28318 * i / arms + rand(-0.15, 0.15);
+        s = R * 1.7 * rand(0.75, 1.1);
+        add(Math.cos(a) * s, Math.sin(a) * s - 60, GOLD, rand(1.8, 2.4),
+            { size: 3.6, grav: 90, drag: 1.6, emit: 90 * intensity, emitColor: EMBER, emitLife: 0.8 });
+      }
+    } else if (pattern === 'willow') {
+      var wn = Math.floor(90 * intensity);
+      for (i = 0; i < wn; i++) {
+        d = sphere(i, wn); s = R * 1.6 * rand(0.85, 1.05);
+        add(d.x * s, d.y * s, PALE, rand(2.8, 4),
+            { size: 1.5, grav: 65, drag: 1.6, emit: 16, emitColor: GOLD, emitLife: 1 });
+      }
+    } else if (pattern === 'crossette') {
+      var cn = Math.floor(36 * intensity);
+      for (i = 0; i < cn; i++) {
+        d = sphere(i, cn);
+        add(d.x * R * k, d.y * R * k, color, rand(0.65, 0.8), { size: 3, split: true, emit: 20, emitLife: 0.3 });
+      }
+    } else {
+      var opts = { size: 2.3, color2: color2 };
+      var life = 1.6, speed = 1;
+      if (pattern === 'chrysanthemum' || pattern === 'gold') {
+        opts.emit = 18; opts.emitColor = pattern === 'gold' ? PALE : color; opts.emitLife = 0.45;
+        life = 1.9;
+      }
+      if (pattern === 'strobe') { opts.strobe = true; life = 2.4; n = Math.floor(n * 0.7); }
+      if (pattern === 'crackle') { opts.crackle = true; life = 1.3; n = Math.floor(n * 0.6); crackleSound(); }
+      for (i = 0; i < n; i++) {
+        d = sphere(i, n); s = R * k * speed * rand(0.93, 1.05);
+        if (pattern === 'multi') opts.color2 = null;
+        add(d.x * s, d.y * s, pattern === 'multi' ? COLORS[i % 6] : color, life * rand(0.8, 1.15), opts);
+      }
+      // pistil : petit cœur d'une autre couleur
+      if ((pattern === 'peony' || pattern === 'chrysanthemum') && Math.random() < 0.55) {
+        var core = pick(COLORS), pn = Math.floor(50 * intensity);
+        for (i = 0; i < pn; i++) {
+          d = sphere(i, pn);
+          add(d.x * R * k * 0.45, d.y * R * k * 0.45, core, rand(1.1, 1.5), { size: 2 });
+        }
+      }
+    }
+
+    if (pattern === 'multistage') {
+      for (i = 0; i < 4; i++) {
+        (function(delay) {
+          schedule(delay, function() { explode(x + rand(-R, R), y + rand(-R, R) * 0.6, 'ring'); });
+        })(0.35 + i * 0.16);
+      }
+    }
+  }
+
+  function launch(tx, ty, pattern) {
+    if (!fireworksOn) return;
+    var x = tx != null ? tx : w * rand(0.14, 0.86);
+    var y = ty != null ? ty : h * rand(0.12, 0.45);
+    var sx = x + rand(-0.08, 0.08) * w;
+    var dur = 0.7 + Math.max(0, (h - y) / h) * 0.75;
+    rockets.push({ x: sx, y: h + 10, px: sx, py: h + 10, sx: sx, sy: h + 10, tx: x, ty: y,
+                   t: 0, dur: dur, acc: 0, phase: rand(0, 6.28), pattern: pattern || 'random' });
+    noise('bandpass', 180, 0.18, 0.18, 0);                            // coup de mortier
+    if (Math.random() < 0.3) tone(900, 1900, dur, 0.012, 0, 'sine');  // sifflet
+  }
+
+  function launchConfetti(count) {
+    var n = Math.floor((count || 110) * intensity);
+    for (var i = 0; i < n; i++) {
+      var ang = rand(0, 6.28), spd = rand(140, 520);
+      confetti.push({
+        x: w * 0.5, y: h * 0.44,
+        vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 160,
+        rot: rand(0, 3.14), vr: rand(-4.5, 4.5), flip: rand(0, 6.28), vf: rand(5, 12),
+        w: rand(6, 13), h: rand(4, 10), color: pick(CONFETTI), life: rand(2.4, 3.9)
+      });
+    }
+  }
+
+  /* ---------- Boucle d'animation ---------- */
+  function updateParticles(dt) {
+    for (var i = particles.length - 1; i >= 0; i--) {
+      var p = particles[i];
+      p.life -= dt; p.age += dt;
+      if (p.life <= 0) {
+        if (p.split) { // chaque étoile se divise en croix
+          var base = Math.atan2(p.vy, p.vx) + 0.785;
+          for (var q = 0; q < 4; q++) {
+            var an = base + q * 1.5708;
+            spawn(p.x, p.y, Math.cos(an) * 190, Math.sin(an) * 190, p.color, rand(0.5, 0.75),
+                  { size: 2.2, drag: 2.6, emit: 24, emitLife: 0.25 });
+          }
+        }
+        if (p.crackle) {
+          for (var c = 0; c < 6; c++) {
+            spawn(p.x + rand(-10, 10), p.y + rand(-10, 10), rand(-70, 70), rand(-70, 70),
+                  '#FFFFFF', rand(0.08, 0.5), { size: 1.6, spark: true, strobe: true });
+          }
+        }
+        // suppression en O(1)
+        var last = particles.pop();
+        if (last !== p) particles[i] = last;
+        pool.push(p);
+        continue;
+      }
+
+      var damp = Math.exp(-p.drag * dt);
+      p.vx = wind + (p.vx - wind) * damp;
+      p.vy = p.vy * damp + p.grav * dt;
+      p.px = p.x; p.py = p.y;
+      p.x += p.vx * dt; p.y += p.vy * dt;
+
+      if (p.emit) {
+        p.acc += p.emit * dt;
+        while (p.acc >= 1) {
+          p.acc -= 1;
+          var back = Math.random();
+          spawn(p.x + (p.px - p.x) * back, p.y + (p.py - p.y) * back,
+                p.vx * 0.08 + rand(-9, 9), p.vy * 0.08 + rand(-9, 9),
+                p.emitColor, p.emitLife * rand(0.4, 1.2), { size: 0.9, grav: 40, drag: 2, spark: true });
+        }
+      }
+
+      var t = p.life / p.maxLife; // 1 → 0
+      var alpha = Math.min(1, t * 2.2);
+      if (p.strobe && (p.spark || p.age > 0.5) && Math.sin(clock * 38 + p.phase) < 0.35) continue;
+      if (p.spark && Math.random() < 0.2) continue; // scintillement
+
+      // incandescence : blanc à l'ignition, couleur, puis braise
+      var col = p.color;
+      if (p.color2 && t < 0.55) col = p.color2;
+      if (t < 0.18 && !p.spark) col = EMBER;
+      if (p.age < 0.09 && !p.spark) col = '#FFFFFF';
+
+      fx.globalAlpha = p.spark ? alpha * 0.75 : alpha;
+      fx.strokeStyle = col;
+      fx.lineWidth = p.size * (0.45 + 0.55 * t);
+      fx.beginPath(); fx.moveTo(p.px, p.py); fx.lineTo(p.x + 0.1, p.y); fx.stroke();
+
+      if (!p.spark) {
+        var gs = p.size * 5;
+        fx.globalAlpha = alpha * 0.28;
+        fx.drawImage(sprite(col), p.x - gs, p.y - gs, gs * 2, gs * 2);
+      }
+    }
+  }
+
+  function updateRockets(dt) {
+    for (var i = rockets.length - 1; i >= 0; i--) {
+      var rk = rockets[i];
+      rk.t += dt / rk.dur;
+      if (rk.t >= 1) {
+        rockets.splice(i, 1);
+        explode(rk.tx, rk.ty, rk.pattern);
+        continue;
+      }
+      var e = 1 - Math.pow(1 - rk.t, 2); // décélération due à la gravité
+      rk.px = rk.x; rk.py = rk.y;
+      rk.x = rk.sx + (rk.tx - rk.sx) * e + Math.sin(clock * 14 + rk.phase) * 2 * rk.t;
+      rk.y = rk.sy + (rk.ty - rk.sy) * e;
+      rk.acc += 70 * dt;
+      while (rk.acc >= 1) {
+        rk.acc -= 1;
+        spawn(rk.x, rk.y, rand(-18, 18), rand(10, 70), Math.random() < 0.5 ? GOLD : EMBER,
+              rand(0.2, 0.55), { size: 1.2, spark: true });
+      }
+      fx.globalAlpha = 0.9 * (1 - rk.t * 0.6);
+      fx.strokeStyle = PALE;
+      fx.lineWidth = 2;
+      fx.beginPath(); fx.moveTo(rk.px, rk.py); fx.lineTo(rk.x, rk.y); fx.stroke();
+    }
+  }
+
+  function tick(now) {
+    rafId = requestAnimationFrame(tick);
+    if (document.hidden) { lastTime = now; return; }
+    var dt = Math.max(0, Math.min((now - lastTime) / 1000, 0.05));
+    lastTime = now;
+    clock += dt;
+
+    if (Math.random() < dt * 0.15) windTarget = rand(-22, 22);
+    wind += (windTarget - wind) * dt * 0.4;
+
+    for (var q = queue.length - 1; q >= 0; q--) {
+      if (queue[q] && queue[q].at <= clock) queue.splice(q, 1)[0].fn();
+    }
+
+    if (autoShow && fireworksOn && !reduced) {
+      autoTimer -= dt;
+      if (autoTimer <= 0) {
+        launch(null, null, 'random');
+        if (Math.random() < 0.3) schedule(rand(0.15, 0.5), function() { launch(null, null, 'random'); });
+        autoTimer = rand(0.8, 2.1);
+      }
+    }
+
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.clearRect(0, 0, w, h);
+
+    // Étoiles
+    for (var s = 0; s < stars.length; s++) {
+      var st = stars[s];
+      st.y -= st.sp * dt * 0.1;
+      if (st.y < -4) { st.y = h + 4; st.x = Math.random() * w; }
+      ctx.globalAlpha = st.a * (0.65 + 0.35 * Math.sin(now * 0.002 + s));
+      ctx.fillStyle = '#F8FAFF';
+      ctx.beginPath(); ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Fumée
+    var puff = sprite('#8A8F9E');
+    for (var m = smoke.length - 1; m >= 0; m--) {
+      var sm = smoke[m];
+      sm.life -= dt;
+      if (sm.life <= 0) { smoke.splice(m, 1); continue; }
+      sm.x += (sm.vx + wind) * dt; sm.y += sm.vy * dt; sm.r += 9 * dt;
+      ctx.globalAlpha = 0.1 * Math.min(1, sm.life / 4) * Math.min(1, (sm.maxLife - sm.life) * 0.8);
+      ctx.drawImage(puff, sm.x - sm.r, sm.y - sm.r, sm.r * 2, sm.r * 2);
+    }
+
+    // Estompage progressif du calque des feux
+    fx.globalCompositeOperation = 'destination-out';
+    fx.globalAlpha = 1;
+    fx.fillStyle = 'rgba(0,0,0,' + (1 - Math.pow(0.78, dt * 60)).toFixed(3) + ')';
+    fx.fillRect(0, 0, w, h);
+    fx.globalCompositeOperation = 'lighter';
+    fx.lineCap = 'round';
+
+    updateRockets(dt);
+    updateParticles(dt);
+
+    ctx.globalCompositeOperation = 'lighter';
+
+    // Éclairs : illuminent le ciel autour de l'explosion
+    for (var f = flashes.length - 1; f >= 0; f--) {
+      var fl = flashes[f];
+      fl.life -= dt;
+      if (fl.life <= 0) { flashes.splice(f, 1); continue; }
+      var fp = fl.life / fl.maxLife;
+      var grad = ctx.createRadialGradient(fl.x, fl.y, 0, fl.x, fl.y, fl.maxR);
+      grad.addColorStop(0, '#FFFFFF');
+      grad.addColorStop(0.12, fl.color);
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.globalAlpha = fp * fp * 0.45;
+      ctx.fillStyle = grad;
+      ctx.beginPath(); ctx.arc(fl.x, fl.y, fl.maxR, 0, Math.PI * 2); ctx.fill();
+    }
+
+    ctx.globalAlpha = 1;
+    ctx.drawImage(fxCanvas, 0, 0, w, h);
+    ctx.globalCompositeOperation = 'source-over';
+
+    // Confettis
+    for (var c = confetti.length - 1; c >= 0; c--) {
+      var cf = confetti[c];
+      cf.life -= dt;
+      if (cf.life <= 0 || cf.y > h + 30) { confetti.splice(c, 1); continue; }
+      var cd = Math.exp(-1.4 * dt);
+      cf.vx *= cd; cf.vy = cf.vy * cd + 240 * dt;
+      cf.flip += cf.vf * dt; cf.rot += cf.vr * dt;
+      cf.x += (cf.vx + wind + Math.sin(cf.flip * 0.5) * 30) * dt; cf.y += cf.vy * dt;
+      ctx.save();
+      ctx.translate(cf.x, cf.y); ctx.rotate(cf.rot); ctx.scale(1, Math.cos(cf.flip));
+      ctx.globalAlpha = Math.max(0, Math.min(1, cf.life / 1.2));
+      ctx.fillStyle = cf.color;
+      ctx.fillRect(-cf.w * 0.5, -cf.h * 0.5, cf.w, cf.h);
+      ctx.restore();
+    }
+    ctx.globalAlpha = 1;
+  }
+  rafId = requestAnimationFrame(tick);
+
+  // Salve d'ouverture
+  if (!reduced) {
+    schedule(0.18, function() { launch(w * 0.28, h * 0.24, 'chrysanthemum'); });
+    schedule(0.5, function() { launch(w * 0.72, h * 0.22, 'gold'); });
+    schedule(0.9, function() { launch(w * 0.5, h * 0.18, 'multistage'); });
+  }
+
+  /* ---------- Interactions ---------- */
+  var onClick = function(e) {
+    if (e.target.closest && e.target.closest('button, a, [role="button"], aside, nav')) return;
+    launch(e.clientX, e.clientY, 'random');
+  };
+  window.addEventListener('pointerdown', onClick, { passive: true });
+
+  var onMove = function(e) {
+    if (reduced) return;
+    var nx = (e.clientX / w - 0.5);
+    var ny = (e.clientY / h - 0.5);
+    var g = document.querySelector('[data-bm-parallax="glow"]');
+    var s = document.querySelector('[data-bm-parallax="skyline"]');
+    if (g) g.style.transform = 'translate3d(' + (nx * -28).toFixed(1) + 'px,' + (ny * -22).toFixed(1) + 'px,0)';
+    if (s) s.style.transform = 'translate3d(' + (nx * -12).toFixed(1) + 'px,0,0)';
+  };
+  window.addEventListener('pointermove', onMove, { passive: true });
+
+  // Orbe 3D
+  var orb = document.querySelector('[data-bm-orb="stage"]');
+  var orbCore = document.querySelector('[data-bm-orb="core"]');
+  var orbDragging = false, ox = 0, oy = 0, rx = 0, ry = 0, orbTimer = 0;
+  var rotate = function(extra) {
+    orbCore.style.transform = 'rotateX(' + rx + 'deg) rotateY(' + ry + 'deg)' + (extra || '');
+  };
+  var onOrbDown = function(e) { orbDragging = true; ox = e.clientX; oy = e.clientY; };
+  var onOrbMove = function(e) {
+    if (!orbDragging) return;
+    ry += (e.clientX - ox) * 0.6; rx -= (e.clientY - oy) * 0.6;
+    ox = e.clientX; oy = e.clientY;
+    rotate();
+  };
+  var onOrbUp = function() { orbDragging = false; };
+  var onOrbDouble = function() {
+    ry += 360;
+    rotate(' scale(1.12)');
+    clearTimeout(orbTimer);
+    orbTimer = setTimeout(function() { rotate(); }, 400);
+    var box = orb.getBoundingClientRect();
+    explode(box.left + box.width / 2, box.top + box.height / 2, 'chrysanthemum');
+  };
+  if (orb && orbCore) {
+    orb.addEventListener('pointerdown', onOrbDown);
+    orb.addEventListener('dblclick', onOrbDouble);
+    window.addEventListener('pointermove', onOrbMove);
+    window.addEventListener('pointerup', onOrbUp);
+  }
+
+  window.__bmEngine = {
+    launch: function(pattern) {
+      if (pattern !== 'finale') { launch(null, null, pattern || 'random'); return; }
+      var shell = function(pat) {
+        return function() { launch(w * rand(0.1, 0.9), h * rand(0.1, 0.45), pat); };
+      };
+      var opening = ['gold', 'multi', 'multistage', 'crossette', 'peony', 'strobe', 'palm', 'crackle'];
+      for (var i = 0; i < opening.length; i++) schedule(i * 0.2, shell(opening[i]));
+      // bouquet final
+      for (var j = 0; j < 7; j++) schedule(2 + j * 0.07, shell(j % 2 ? 'willow' : 'chrysanthemum'));
+      launchConfetti(150);
+    },
+    burst: function() { explode(w * 0.5, h * 0.42, 'chrysanthemum'); launchConfetti(60); },
+    confetti: function(n) { launchConfetti(n || 120); },
+    setAuto: function(v) { autoShow = !!v; },
+    setFireworks: function(v) { fireworksOn = !!v; },
+    setSound: function(v) {
+      soundOn = !!v;
+      if (soundOn) tone(523.25, 146, 0.25, 0.04);
+      else if (audioCtx && audioCtx.state === 'running') audioCtx.suspend().catch(function(){});
+    },
+    setIntensity: function(lvl) { intensity = lvl === 'low' ? 0.55 : (lvl === 'high' ? 1.6 : 1.0); },
+    tickSound: function() { tone(660, 185, 0.12, 0.03); },
+    reset: function() {
+      rockets.length = 0; particles.length = 0; flashes.length = 0; confetti.length = 0;
+      smoke.length = 0; queue.length = 0;
+      fx.clearRect(0, 0, w, h);
+      autoShow = !reduced; fireworksOn = true;
+    }
+  };
+
+  return function() {
+    cancelAnimationFrame(rafId);
+    clearTimeout(orbTimer);
+    queue.length = 0;
+    window.removeEventListener('resize', resize);
+    window.removeEventListener('pointerdown', onClick);
+    window.removeEventListener('pointermove', onMove);
+    window.removeEventListener('pointermove', onOrbMove);
+    window.removeEventListener('pointerup', onOrbUp);
+    if (orb) {
+      orb.removeEventListener('pointerdown', onOrbDown);
+      orb.removeEventListener('dblclick', onOrbDouble);
+    }
+    if (audioCtx) { try { audioCtx.close(); } catch(e) {} }
+  };
+})();
+`

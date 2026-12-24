@@ -1,0 +1,65 @@
+mod newyear
+
+from "icons" use { ArrowLeft, Crown, PartyPopper, Sparkles, Volume2, VolumeX }
+import (
+	"govex/router"
+	"website/core/theme"
+)
+
+export component NewYearNav(
+	soundOn bool = false,
+	onToggleSound func() = nil,
+	onCelebrate func() = nil,
+	onStartMidnight func() = nil,
+) {
+	return (
+		<nav style={theme.BeyondMidnight.Nav} aria-label="Beyond Midnight navigation">
+			<div style={theme.BeyondMidnight.NavInner}>
+				<div style={theme.BeyondMidnight.NavActions}>
+					<router.Link to="/templates" style={theme.BeyondMidnight.NavBtn} aria-label="Back to templates">
+						<ArrowLeft size={14} />
+						<span>Templates</span>
+					</router.Link>
+					<a href="#top" style={theme.BeyondMidnight.NavBrand}>
+						<span style={theme.BeyondMidnight.NavDot}></span>
+						<span>Beyond Midnight</span>
+					</a>
+				</div>
+
+				<div style={theme.BeyondMidnight.NavActions}>
+					<button type="button" style={theme.BeyondMidnight.NavBtn} onClick={onCelebrate}>
+						<PartyPopper size={14} />
+						<span>Celebrate!</span>
+					</button>
+					<button type="button" style={theme.BeyondMidnight.NavBtnGold} onClick={onStartMidnight}>
+						<Crown size={14} />
+						<span>Experience Midnight</span>
+					</button>
+					<button
+						type="button"
+						style={theme.BeyondMidnight.NavBtn}
+						aria-label={func() string {
+							if soundOn {
+								return "Mute sound"
+							}
+							return "Enable sound"
+						}()}
+						onClick={onToggleSound}
+					>
+						@go(if soundOn {
+							<Volume2 size={15} />
+						} else {
+							<VolumeX size={15} />
+						})
+						<span>{func() string {
+							if soundOn {
+								return "Sound On"
+							}
+							return "Sound Off"
+						}()}</span>
+					</button>
+				</div>
+			</div>
+		</nav>
+	)
+}

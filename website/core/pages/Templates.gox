@@ -131,6 +131,67 @@ export component Templates(nav *router.Nav) {
 							</router.Link>
 						</div>
 					</article>
+
+					<article style={tplCard}>
+						<div style={styles.Style{
+							Width:          "100%",
+							Height:         "190px",
+							Radius:         "12px",
+							Position:       "relative",
+							Overflow:       "hidden",
+							Display:        "flex",
+							FlexDirection:  "column",
+							AlignItems:     "center",
+							JustifyContent: "center",
+							Gap:            "10px",
+							Bg:             "linear-gradient(135deg, #070912 0%, #0D1230 48%, #7548FF 100%)",
+							Color:          "#F8FAFF",
+							Border:         "1px solid rgba(245, 202, 121, 0.35)",
+							MarginBottom:   "14px",
+						}}>
+							<span style={styles.Style{
+								FontSize:      "0.72rem",
+								LetterSpacing: "0.14em",
+								TextTransform: "uppercase",
+								Color:         "#F5CA79",
+								Display:       "inline-flex",
+								AlignItems:    "center",
+								Gap:           "6px",
+							}}>
+								<Sparkles size={13} />
+								<span>3D Celebration Experience</span>
+							</span>
+							<div style={styles.Style{
+								FontSize:   "1.5rem",
+								FontWeight: "800",
+								Color:      "#F5CA79",
+							}}>Beyond Midnight 2027</div>
+							<div style={tplPreviewIcons}>
+								<Star size={16} />
+								<Sparkles size={18} />
+								<Gift size={16} />
+							</div>
+						</div>
+
+						<h2 style={theme.Site.CardLinkTitle}>Beyond Midnight 2027</h2>
+						<p style={theme.Site.CardLinkDesc}>
+							An immersive New Year celebration featuring a 3D midnight countdown, a real-time physics fireworks engine with 7 patterns, confetti bursts, an interactive 3D orb, gift box, floating 2027 numerals, and a cinematic 5-phase Midnight Sequence.
+						</p>
+
+						<div style={tplBadgeRow}>
+							<Badge variant="primary" size="sm">Pure GoVex</Badge>
+							<Badge variant="accent" size="sm">Canvas Physics</Badge>
+							<Badge variant="warning" size="sm">3D Objects</Badge>
+							<Badge variant="outline" size="sm">Web Audio</Badge>
+						</div>
+
+						<div style={tplCardActions}>
+							<router.Link to="/templates/beyond-midnight" style={theme.BeyondMidnight.NavBtnGold}>
+								<span>Open live template</span>
+								<ArrowRight size={15} />
+							</router.Link>
+						</div>
+					</article>
 				</div>
 			</div>
 		</div>

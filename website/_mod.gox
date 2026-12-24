@@ -3,6 +3,7 @@ map {
     pages   -> "./core/pages/"
     home    -> "./core/sections/home/"
     xmas    -> "./core/sections/christmas/"
+    newyear -> "./core/sections/newyear/"
     vexui   -> local "../"
     ui      -> "./core/ui/"
     icons -> "./.gox/pkg/govex-icons-42418f3c@v0.1.1/"
