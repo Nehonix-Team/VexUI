@@ -1,0 +1,226 @@
+mod pages
+
+from "vexui" use { Button, Modal, Toaster }
+from "icons" use { Gift }
+from "xmas" use { ChristmasNav, CountdownSection, FinalScene, GiftsSection, HeroSection, LightsSection, WishSection }
+import (
+	"time"
+	"govex/router"
+	"govex/styles"
+	"vexui/toast"
+	"website/core/theme"
+)
+
+type xmasCountdown struct {
+	Days    int
+	Hours   int
+	Minutes int
+	Seconds int
+	IsToday bool
+}
+
+func computeXmasCountdown(now time.Time) xmasCountdown {
+	if now.Month() == time.December && now.Day() == 25 {
+		return xmasCountdown{IsToday: true}
+	}
+	targetYear := now.Year()
+	if now.Month() == time.December && now.Day() > 25 {
+		targetYear++
+	}
+	target := time.Date(targetYear, time.December, 25, 0, 0, 0, 0, now.Location())
+	diff := target.Sub(now)
+	if diff <= 0 {
+		return xmasCountdown{IsToday: true}
+	}
+	totalSec := int(diff.Seconds())
+	return xmasCountdown{
+		Days:    totalSec / 86400,
+		Hours:   (totalSec % 86400) / 3600,
+		Minutes: (totalSec % 3600) / 60,
+		Seconds: totalSec % 60,
+	}
+}
+
+var xmasGiftMessages = []struct {
+	Title   string
+	Message string
+}{
+	{
+		Title:   "Gift I — Warmth",
+		Message: "May your Christmas be filled with love, laughter, and beautiful memories.",
+	},
+	{
+		Title:   "Gift II — Promise",
+		Message: "May the coming year bring you new opportunities, happiness, and success.",
+	},
+	{
+		Title:   "Gift III — Wonder",
+		Message: "Never stop believing in the magic of little things. Merry Christmas!",
+	},
+}
+
+export component ChristmasTemplate(nav *router.Nav) {
+	theme.ApplyPageSEO(nav, "Christmas Wonderland", "An interactive, animated Christmas landing page built in pure Go with GoVex and VexUI.")
+
+	flow toasts = toast.Store
+	state countdown = computeXmasCountdown(time.Now())
+	state lightsOn = true
+	state soundOn = false
+	state openedGift0 = false
+	state openedGift1 = false
+	state openedGift2 = false
+	state activeGift = -1
+	state modalOpen = false
+	state wishRevealed = false
+
+	derived isDark = ctx.Dark()
+	derived activeGiftTitle = func() string {
+		if activeGift >= 0 && activeGift < len(xmasGiftMessages) {
+			return xmasGiftMessages[activeGift].Title
+		}
+		return "Christmas Gift"
+	}()
+	derived activeGiftMsg = func() string {
+		if activeGift >= 0 && activeGift < len(xmasGiftMessages) {
+			return xmasGiftMessages[activeGift].Message
+		}
+		return ""
+	}()
+
+	isGiftOpened := func(id int) bool {
+		switch id {
+		case 0:
+			return openedGift0
+		case 1:
+			return openedGift1
+		case 2:
+			return openedGift2
+		}
+		return false
+	}
+
+	openGift := func(id int) {
+		firstTime := !isGiftOpened(id)
+		switch id {
+		case 0:
+			openedGift0 = true
+		case 1:
+			openedGift1 = true
+		case 2:
+			openedGift2 = true
+		}
+		activeGift = id
+		modalOpen = true
+		if firstTime {
+			toasts.Actions.Success("Gift unlocked", "A Christmas surprise unlocked!")
+		}
+	}
+
+	openAnotherGift := func() {
+		modalOpen = false
+		for i := 0; i < len(xmasGiftMessages); i++ {
+			if !isGiftOpened(i) {
+				activeGift = i
+				return
+			}
+		}
+		activeGift = -1
+	}
+
+	toggleLights := func() {
+		lightsOn = !lightsOn
+		if lightsOn {
+			toasts.Actions.Info("Lights on", "Christmas lights illuminated.")
+		} else {
+			toasts.Actions.Info("Lights off", "Lights dimmed for a quiet winter night.")
+		}
+	}
+
+	toggleSound := func() {
+		soundOn = !soundOn
+		if soundOn {
+			ctx.ExecJS(`try { var C = window.AudioContext || window.webkitAudioContext; if (C) { var a = new C(); var notes = [523.25, 659.25, 783.99, 1046.5]; notes.forEach(function(f, i) { var o = a.createOscillator(), g = a.createGain(); o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0.001, a.currentTime + i * 0.14); g.gain.exponentialRampToValueAtTime(0.06, a.currentTime + i * 0.14 + 0.04); g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + i * 0.14 + 0.7); o.connect(g); g.connect(a.destination); o.start(a.currentTime + i * 0.14); o.stop(a.currentTime + i * 0.14 + 0.75); }); } } catch(e) {}`, nil)
+			toasts.Actions.Info("Sound enabled", "Gentle Christmas chime enabled.")
+		} else {
+			toasts.Actions.Info("Sound muted", "Chimes muted.")
+		}
+	}
+
+	revealWish := func() {
+		if !wishRevealed {
+			wishRevealed = true
+			toasts.Actions.Success("Wish revealed", "Your Christmas wish has been revealed.")
+		}
+	}
+
+	ctx.OnMount(func() {
+		go func() {
+			ticker := time.NewTicker(time.Second)
+			defer ticker.Stop()
+			for {
+				select {
+				case <-ctx.ReqCtx.Done():
+					return
+				case now := <-ticker.C:
+					next := computeXmasCountdown(now)
+					ctx.Update(func() {
+						countdown = next
+					})
+				}
+			}
+		}()
+	})
+
+	ctx.ClientEffect(`if (window.matchMedia && (window.matchMedia('(prefers-reduced-motion: reduce)').matches || window.matchMedia('(pointer: coarse)').matches)) return; var onMove = function(e) { var m = document.querySelector('[data-xmas-moon]'); if (!m) return; var x = (e.clientX / window.innerWidth - 0.5) * -18; var y = (e.clientY / window.innerHeight - 0.5) * -14; m.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0)'; }; window.addEventListener('pointermove', onMove, { passive: true }); return function() { window.removeEventListener('pointermove', onMove); };`)
+
+	return (
+		<div style={theme.Christmas.Root}>
+			<ChristmasNav
+				isDark={isDark}
+				soundOn={soundOn}
+				onToggleTheme={() => ctx.ToggleDark(true)}
+				onToggleSound={toggleSound}
+			/>
+
+			<HeroSection />
+
+			<CountdownSection
+				days={countdown.Days}
+				hours={countdown.Hours}
+				minutes={countdown.Minutes}
+				seconds={countdown.Seconds}
+				isToday={countdown.IsToday}
+			/>
+
+			<LightsSection lightsOn={lightsOn} onToggle={toggleLights} />
+
+			<GiftsSection
+				opened0={openedGift0}
+				opened1={openedGift1}
+				opened2={openedGift2}
+				onOpen={openGift}
+			/>
+
+			<WishSection revealed={wishRevealed} onReveal={revealWish} />
+
+			<FinalScene />
+
+			<Modal open={modalOpen} title={activeGiftTitle} onClose={() => modalOpen = false}>
+				<p style={styles.Style{FontFamily: "Georgia, 'Times New Roman', serif", FontSize: "1.15rem", LineHeight: "1.7", Margin: "0 0 20px"}}>
+					{activeGiftMsg}
+				</p>
+				<div style={styles.Row("10px")}>
+					<Button variant="primary" size="sm" onClick={openAnotherGift}>
+						<Gift size={14} />
+						<span>Open another gift</span>
+					</Button>
+					<Button variant="outline" size="sm" onClick={() => modalOpen = false}>
+						<span>Close</span>
+					</Button>
+				</div>
+			</Modal>
+
+			<Toaster />
+		</div>
+	)
+}

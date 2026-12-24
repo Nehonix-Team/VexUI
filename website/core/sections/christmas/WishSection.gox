@@ -1,0 +1,39 @@
+mod xmas
+
+from "icons" use { Bell, Check, Sparkles, WandSparkles }
+import "website/core/theme"
+
+export component WishSection(revealed bool, onReveal func()) {
+	return (
+		<section id="about" style={theme.Christmas.Section}>
+			<div style={theme.Christmas.SectionInner}>
+				<span style={theme.Christmas.SectionEyebrow}>
+					<Bell size={14} />
+					<span>Christmas Wish</span>
+				</span>
+				<h2 style={theme.Christmas.SectionTitle}>Share the Christmas Spirit</h2>
+				<p style={theme.Christmas.SectionLead}>
+					Christmas is even more beautiful when happiness is shared.
+				</p>
+
+				<div style={theme.Christmas.WishCard}>
+					<WandSparkles size={32} />
+					@go(if revealed {
+						<p style={theme.Christmas.WishMessage}>
+							May your days be filled with warmth, your heart with peace, and your life with countless reasons to smile. Wishing you a wonderful Christmas and a beautiful New Year.
+						</p>
+						<span style={theme.Christmas.WishSuccess}>
+							<Check size={14} />
+							<span>Wish revealed</span>
+						</span>
+					} else {
+						<button type="button" style={theme.Christmas.WishRevealBtn} onClick={onReveal}>
+							<Sparkles size={16} />
+							<span>Reveal Your Christmas Wish</span>
+						</button>
+					})
+				</div>
+			</div>
+		</section>
+	)
+}

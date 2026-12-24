@@ -1,0 +1,123 @@
+mod xmas
+
+from "vexui" use { Button }
+from "icons" use { ArrowLeft, Menu, Moon, Star, Sun, Volume2, VolumeX, X }
+import (
+	"govex/router"
+	"govex/styles"
+	"website/core/theme"
+)
+
+export component ChristmasNav(
+	isDark bool,
+	soundOn bool,
+	onToggleTheme func(),
+	onToggleSound func(),
+) {
+	state mobileMenuOpen = false
+
+	derived soundLabel = func() string {
+		if soundOn {
+			return "Mute gentle chimes"
+		}
+		return "Enable gentle chimes"
+	}()
+
+	return (
+		<header style={theme.Christmas.Nav}>
+			<div style={theme.Christmas.NavInner}>
+				<a href="#home" style={theme.Christmas.Brand}>
+					<span style={theme.Christmas.BrandStar} aria-hidden="true">
+						<Star size={18} />
+					</span>
+					<span style={theme.Christmas.BrandText}>Christmas Wonderland</span>
+				</a>
+
+				<nav aria-label="Christmas navigation" style={theme.Christmas.NavLinks}>
+					<a href="#home" style={theme.Christmas.NavLink}>Home</a>
+					<a href="#experience" style={theme.Christmas.NavLink}>Experience</a>
+					<a href="#gifts" style={theme.Christmas.NavLink}>Gifts</a>
+					<a href="#about" style={theme.Christmas.NavLink}>About</a>
+				</nav>
+
+				<div style={theme.Christmas.NavActions}>
+					<router.Link to="/templates" style={theme.Christmas.NavBackLink}>
+						<ArrowLeft size={13} />
+						<span>Templates</span>
+					</router.Link>
+					<button
+						type="button"
+						style={theme.Christmas.NavIconBtn}
+						aria-label={soundLabel}
+						title={soundLabel}
+						onClick={onToggleSound}
+					>
+						@go(if soundOn {
+							<Volume2 size={15} />
+						} else {
+							<VolumeX size={15} />
+						})
+					</button>
+					<button
+						type="button"
+						style={theme.Christmas.NavIconBtn}
+						aria-label="Toggle dark or light Christmas theme"
+						title="Toggle theme"
+						onClick={onToggleTheme}
+					>
+						@go(if isDark {
+							<Sun size={15} />
+						} else {
+							<Moon size={15} />
+						})
+					</button>
+				</div>
+
+				<button
+					type="button"
+					style={theme.Christmas.NavMobileToggle}
+					aria-label="Toggle navigation menu"
+					aria-expanded={mobileMenuOpen}
+					onClick={() => mobileMenuOpen = !mobileMenuOpen}
+				>
+					@go(if mobileMenuOpen {
+						<X size={18} />
+					} else {
+						<Menu size={18} />
+					})
+				</button>
+			</div>
+
+			@go(if mobileMenuOpen {
+				<div style={theme.Christmas.NavMobilePanel}>
+					<a href="#home" style={theme.Christmas.NavLink} onClick={() => mobileMenuOpen = false}>Home</a>
+					<a href="#experience" style={theme.Christmas.NavLink} onClick={() => mobileMenuOpen = false}>Experience</a>
+					<a href="#gifts" style={theme.Christmas.NavLink} onClick={() => mobileMenuOpen = false}>Gifts</a>
+					<a href="#about" style={theme.Christmas.NavLink} onClick={() => mobileMenuOpen = false}>About</a>
+					<router.Link to="/templates" style={theme.Christmas.NavBackLink}>
+						<ArrowLeft size={13} />
+						<span>Back to Templates</span>
+					</router.Link>
+					<div style={styles.Row("8px")}>
+						<Button variant="outline" size="sm" onClick={onToggleSound}>
+							@go(if soundOn {
+								<Volume2 size={14} />
+							} else {
+								<VolumeX size={14} />
+							})
+							<span>Sound</span>
+						</Button>
+						<Button variant="outline" size="sm" onClick={onToggleTheme}>
+							@go(if isDark {
+								<Sun size={14} />
+							} else {
+								<Moon size={14} />
+							})
+							<span>Theme</span>
+						</Button>
+					</div>
+				</div>
+			})
+		</header>
+	)
+}

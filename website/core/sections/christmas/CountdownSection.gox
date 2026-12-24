@@ -1,0 +1,49 @@
+mod xmas
+
+from "icons" use { Clock }
+import (
+	"fmt"
+	"website/core/theme"
+)
+
+export component CountdownSection(days int, hours int, minutes int, seconds int, isToday bool) {
+	return (
+		<section id="countdown" style={theme.Christmas.SectionAlt}>
+			<div style={theme.Christmas.SectionInner}>
+				<span style={theme.Christmas.SectionEyebrow}>
+					<Clock size={14} />
+					<span>December 25</span>
+				</span>
+				<h2 style={theme.Christmas.SectionTitle}>Counting Down to Christmas</h2>
+				<p style={theme.Christmas.SectionLead}>
+					Computed dynamically on the server in pure Go and streamed live every second via GoVex.
+				</p>
+
+				@go(if isToday {
+					<div style={theme.Christmas.ChristmasBanner}>
+						<span>Merry Christmas! The magic is here.</span>
+					</div>
+				} else {
+					<div style={theme.Christmas.CountdownGrid}>
+						<div style={theme.Christmas.CountdownCard}>
+							<span style={theme.Christmas.CountdownNum}>{fmt.Sprintf("%02d", days)}</span>
+							<span style={theme.Christmas.CountdownLabel}>Days</span>
+						</div>
+						<div style={theme.Christmas.CountdownCard}>
+							<span style={theme.Christmas.CountdownNum}>{fmt.Sprintf("%02d", hours)}</span>
+							<span style={theme.Christmas.CountdownLabel}>Hours</span>
+						</div>
+						<div style={theme.Christmas.CountdownCard}>
+							<span style={theme.Christmas.CountdownNum}>{fmt.Sprintf("%02d", minutes)}</span>
+							<span style={theme.Christmas.CountdownLabel}>Minutes</span>
+						</div>
+						<div style={theme.Christmas.CountdownCard}>
+							<span style={theme.Christmas.CountdownNum}>{fmt.Sprintf("%02d", seconds)}</span>
+							<span style={theme.Christmas.CountdownLabel}>Seconds</span>
+						</div>
+					</div>
+				})
+			</div>
+		</section>
+	)
+}

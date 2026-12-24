@@ -1,0 +1,90 @@
+mod xmas
+
+from "icons" use { ArrowDown, ArrowRight, Gift, Snowflake, Sparkles, Star }
+import (
+	"govex/styles"
+	"website/core/theme"
+)
+
+export component HeroSection() {
+	return (
+		<section id="home" style={theme.Christmas.Hero}>
+			<div style={theme.Christmas.HeroSky} aria-hidden="true"></div>
+			<div style={theme.Christmas.Moon} data-xmas-moon="true" aria-hidden="true"></div>
+
+			<div style={theme.Christmas.SnowLayer} aria-hidden="true">
+				<span style={styles.Style{Position: "absolute", Left: "8%", Top: "-4%", Color: "rgba(255,255,255,0.75)", Animation: "xmasSnowFall 11s linear infinite"}}>
+					<Snowflake size={12} />
+				</span>
+				<span style={styles.Style{Position: "absolute", Left: "20%", Top: "-6%", Color: "rgba(255,255,255,0.55)", Animation: "xmasSnowFallSlow 15s linear 2s infinite"}}>
+					<Snowflake size={9} />
+				</span>
+				<span style={styles.Style{Position: "absolute", Left: "34%", Top: "-5%", Color: "rgba(255,255,255,0.7)", Animation: "xmasSnowFall 13s linear 1s infinite"}}>
+					<Snowflake size={14} />
+				</span>
+				<span style={styles.Style{Position: "absolute", Left: "50%", Top: "-4%", Color: "rgba(245,229,197,0.65)", Animation: "xmasSnowFallSlow 16s linear 3s infinite"}}>
+					<Sparkles size={10} />
+				</span>
+				<span style={styles.Style{Position: "absolute", Left: "66%", Top: "-6%", Color: "rgba(255,255,255,0.72)", Animation: "xmasSnowFall 12s linear 4s infinite"}}>
+					<Snowflake size={11} />
+				</span>
+				<span style={styles.Style{Position: "absolute", Left: "80%", Top: "-5%", Color: "rgba(255,255,255,0.6)", Animation: "xmasSnowFallSlow 14s linear 1.5s infinite"}}>
+					<Snowflake size={13} />
+				</span>
+				<span style={styles.Style{Position: "absolute", Left: "91%", Top: "-4%", Color: "rgba(245,229,197,0.6)", Animation: "xmasSnowFall 10.5s linear 2.5s infinite"}}>
+					<Snowflake size={10} />
+				</span>
+			</div>
+
+			<div style={theme.Christmas.HeroInner}>
+				<div style={theme.Christmas.HeroText}>
+					<span style={theme.Christmas.HeroEyebrow}>
+						<Sparkles size={13} />
+						<span>THE MAGIC OF CHRISTMAS</span>
+					</span>
+					<h1 style={theme.Christmas.HeroTitle}>Merry Christmas</h1>
+					<p style={theme.Christmas.HeroSubtitle}>
+						A season of wonder, warmth, and unforgettable moments.
+					</p>
+					<div style={theme.Christmas.HeroCTAs}>
+						<a href="#experience" style={theme.Christmas.CTAPrimary}>
+							<span>Discover the Magic</span>
+							<ArrowRight size={16} />
+						</a>
+						<a href="#gifts" style={theme.Christmas.CTASecondary}>
+							<Gift size={16} />
+							<span>Open a Gift</span>
+						</a>
+					</div>
+				</div>
+
+				<div style={theme.Christmas.HeroVisual} aria-hidden="true">
+					<div style={theme.Christmas.TreeStage}>
+						<div style={theme.Christmas.TreeStar}>
+							<Star size={44} />
+						</div>
+						<div style={theme.Christmas.TreeTierTop}></div>
+						<div style={theme.Christmas.TreeTierMid}></div>
+						<div style={theme.Christmas.TreeTierBot}></div>
+						<div style={theme.Christmas.TreeTrunk}></div>
+						<div style={theme.Christmas.TreeBaseGlow}></div>
+
+						<span style={styles.Style{Position: "absolute", Top: "110px", Left: "44%", Width: "10px", Height: "10px", Radius: "9999px", Bg: "#E8BD72", Shadow: "0 0 14px #E8BD72", Animation: "xmasTwinkle 2.2s ease-in-out infinite"}}></span>
+						<span style={styles.Style{Position: "absolute", Top: "152px", Left: "56%", Width: "11px", Height: "11px", Radius: "9999px", Bg: "#B83A43", Shadow: "0 0 14px #E85D68", Animation: "xmasTwinkle 2.8s ease-in-out 0.4s infinite"}}></span>
+						<span style={styles.Style{Position: "absolute", Top: "178px", Left: "39%", Width: "9px", Height: "9px", Radius: "9999px", Bg: "#F5E5C5", Shadow: "0 0 12px #F5E5C5", Animation: "xmasTwinkle 2.5s ease-in-out 0.9s infinite"}}></span>
+						<span style={styles.Style{Position: "absolute", Top: "222px", Left: "52%", Width: "12px", Height: "12px", Radius: "9999px", Bg: "#E8BD72", Shadow: "0 0 16px #E8BD72", Animation: "xmasTwinkle 3.1s ease-in-out 0.2s infinite"}}></span>
+						<span style={styles.Style{Position: "absolute", Top: "248px", Left: "35%", Width: "11px", Height: "11px", Radius: "9999px", Bg: "#B83A43", Shadow: "0 0 14px #E85D68", Animation: "xmasTwinkle 2.6s ease-in-out 1.1s infinite"}}></span>
+						<span style={styles.Style{Position: "absolute", Top: "268px", Left: "63%", Width: "10px", Height: "10px", Radius: "9999px", Bg: "#F5E5C5", Shadow: "0 0 14px #F5E5C5", Animation: "xmasTwinkle 2.9s ease-in-out 0.6s infinite"}}></span>
+					</div>
+				</div>
+			</div>
+
+			<div style={theme.Christmas.ScrollHint}>
+				<a href="#countdown" style={theme.Christmas.ScrollHintBtn}>
+					<span>Scroll</span>
+					<ArrowDown size={14} />
+				</a>
+			</div>
+		</section>
+	)
+}

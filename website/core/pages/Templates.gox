@@ -1,0 +1,138 @@
+mod pages
+
+from "vexui" use { Badge }
+from "icons" use { ArrowRight, Gift, Snowflake, Sparkles, Star }
+import (
+	"govex/router"
+	"govex/styles"
+	"website/core/theme"
+)
+
+var tplPreviewHero = styles.Style{
+	Width:          "100%",
+	Height:         "190px",
+	Radius:         "12px",
+	Position:       "relative",
+	Overflow:       "hidden",
+	Display:        "flex",
+	FlexDirection:  "column",
+	AlignItems:     "center",
+	JustifyContent: "center",
+	Gap:            "10px",
+	Bg:             "linear-gradient(135deg, #08111F 0%, #101D32 45%, #123D32 100%)",
+	Color:          "#F5E5C5",
+	Border:         "1px solid rgba(232, 189, 114, 0.25)",
+	MarginBottom:   "14px",
+}
+
+var tplBadgeRow = styles.Style{
+	Display:  "flex",
+	FlexWrap: "wrap",
+	Gap:      "6px",
+	Margin:   "10px 0 16px",
+}
+
+var tplGrid = styles.Style{
+	Display:             "grid",
+	GridTemplateColumns: "1fr",
+	Gap:                 "20px",
+	Md:                  &styles.Style{GridTemplateColumns: "repeat(2, minmax(0, 1fr))"},
+}
+
+var tplCard = styles.Style{
+	Padding:       "20px",
+	Radius:        "16px",
+	Border:        "1px solid " + styles.Var("border", "#e2e8f0"),
+	Bg:            styles.Var("surface", "#ffffff"),
+	Display:       "flex",
+	FlexDirection: "column",
+	Shadow:        "0 8px 24px rgba(15, 23, 42, 0.05)",
+	Dark: &styles.Style{
+		Border: "1px solid rgba(148, 163, 184, 0.18)",
+		Bg:     "rgba(15, 23, 42, 0.72)",
+	},
+}
+
+var tplPreviewTitle = styles.Style{
+	FontFamily: "Georgia, 'Times New Roman', serif",
+	FontSize:   "1.5rem",
+	FontWeight: "700",
+	Color:      "#F5E5C5",
+}
+
+var tplPreviewSub = styles.Style{
+	FontSize:      "0.72rem",
+	LetterSpacing: "0.14em",
+	TextTransform: "uppercase",
+	Color:         "#E8BD72",
+	Display:       "inline-flex",
+	AlignItems:    "center",
+	Gap:           "6px",
+}
+
+var tplPreviewIcons = styles.Style{
+	Display:    "flex",
+	AlignItems: "center",
+	Gap:        "14px",
+	Color:      "rgba(245, 229, 197, 0.85)",
+}
+
+var tplCardActions = styles.Style{
+	MarginTop: "auto",
+	Display:   "flex",
+	AlignItems: "center",
+	Gap:       "10px",
+}
+
+export component Templates(nav *router.Nav) {
+	theme.ApplyPageSEO(nav, "Templates", "Explore full-page showcase templates built in pure Go with GoVex and VexUI.")
+
+	return (
+		<div style={theme.Site.Container}>
+			<div style={theme.Site.DocLayout}>
+				<header style={theme.Site.DocHeader}>
+					<h1 style={theme.Site.DocTitle}>Showcase Templates</h1>
+					<p style={theme.Site.DocLead}>
+						Complete, interactive landing pages built 100% in pure Go via GoVex and VexUI with zero Node.js tooling.
+					</p>
+				</header>
+
+				<div style={tplGrid}>
+					<article style={tplCard}>
+						<div style={tplPreviewHero}>
+							<span style={tplPreviewSub}>
+								<Sparkles size={13} />
+								<span>Interactive Showcase</span>
+							</span>
+							<div style={tplPreviewTitle}>Christmas Wonderland</div>
+							<div style={tplPreviewIcons}>
+								<Snowflake size={16} />
+								<Star size={18} />
+								<Gift size={16} />
+							</div>
+						</div>
+
+						<h2 style={theme.Site.CardLinkTitle}>Christmas Wonderland</h2>
+						<p style={theme.Site.CardLinkDesc}>
+							An immersive, animated winter landing page featuring falling snow, a live Go-driven countdown to December 25, toggleable Christmas lights, interactive gift boxes, a hidden wish reveal, Web Audio chimes, and Dark/Light Christmas themes.
+						</p>
+
+						<div style={tplBadgeRow}>
+							<Badge variant="primary" size="sm">Pure GoVex</Badge>
+							<Badge variant="accent" size="sm">Animated</Badge>
+							<Badge variant="success" size="sm">Dark / Light</Badge>
+							<Badge variant="outline" size="sm">Accessible</Badge>
+						</div>
+
+						<div style={tplCardActions}>
+							<router.Link to="/templates/christmas" style={theme.Christmas.CTAPrimary}>c
+								<span>Open live template</span>
+								<ArrowRight size={15} />
+							</router.Link>
+						</div>
+					</article>
+				</div>
+			</div>
+		</div>
+	)
+}

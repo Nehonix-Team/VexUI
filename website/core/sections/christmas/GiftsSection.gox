@@ -1,0 +1,112 @@
+mod xmas
+
+from "icons" use { Gift, Sparkles }
+import (
+	"govex/styles"
+	"website/core/theme"
+)
+
+type christmasGiftItem struct {
+	ID     int
+	Title  string
+	BodyBg string
+	LidBg  string
+}
+
+var christmasGiftItems = []christmasGiftItem{
+	{
+		ID:     0,
+		Title:  "Gift I — Warmth",
+		BodyBg: "linear-gradient(145deg, #B83A43 0%, #8C232B 100%)",
+		LidBg:  "linear-gradient(145deg, #CF4A53 0%, #9E2A33 100%)",
+	},
+	{
+		ID:     1,
+		Title:  "Gift II — Promise",
+		BodyBg: "linear-gradient(145deg, #176B4D 0%, #104532 100%)",
+		LidBg:  "linear-gradient(145deg, #218560 0%, #14543D 100%)",
+	},
+	{
+		ID:     2,
+		Title:  "Gift III — Wonder",
+		BodyBg: "linear-gradient(145deg, #1B3B6F 0%, #102546 100%)",
+		LidBg:  "linear-gradient(145deg, #255091 0%, #15305B 100%)",
+	},
+}
+
+export component GiftsSection(opened0 bool, opened1 bool, opened2 bool, onOpen func(int)) {
+	isOpened := func(id int) bool {
+		switch id {
+		case 0:
+			return opened0
+		case 1:
+			return opened1
+		case 2:
+			return opened2
+		}
+		return false
+	}
+
+	return (
+		<section id="gifts" style={theme.Christmas.SectionAlt}>
+			<div style={theme.Christmas.SectionInner}>
+				<span style={theme.Christmas.SectionEyebrow}>
+					<Gift size={14} />
+					<span>Interactive</span>
+				</span>
+				<h2 style={theme.Christmas.SectionTitle}>A Little Surprise for You</h2>
+				<p style={theme.Christmas.SectionLead}>
+					Every gift holds a little bit of Christmas magic.
+				</p>
+
+				<div style={theme.Christmas.GiftsGrid}>
+					@go(for _, g := range christmasGiftItems {
+						<button
+							type="button"
+							key={g.ID}
+							style={theme.Christmas.GiftCard}
+							aria-label={"Open " + g.Title}
+							onClick={() => onOpen(g.ID)}
+						>
+							<div style={styles.Style{Display: "flex", FlexDirection: "column", AlignItems: "center", Width: "118px", Margin: "0 auto 14px"}}>
+								<div style={styles.Style{Color: "#E8BD72", MarginBottom: "2px", Display: "flex", JustifyContent: "center"}} aria-hidden="true">
+									<Sparkles size={18} />
+								</div>
+								<div style={func() styles.Style {
+									t := "none"
+									if isOpened(g.ID) {
+										t = "translateY(-14px) rotate(-12deg)"
+									}
+									return styles.Style{
+										Width: "112px", Height: "24px", Radius: "8px",
+										Bg: g.LidBg, Shadow: "0 4px 10px rgba(0,0,0,0.18)",
+										Position: "relative", Transform: t,
+										Transition: "transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1)",
+									}
+								}()}>
+									<div style={styles.Style{Position: "absolute", Top: "0", Bottom: "0", Left: "50%", Width: "14px", Margin: "0 0 0 -7px", Bg: "#E8BD72"}}></div>
+								</div>
+								<div style={styles.Style{
+									Width: "98px", Height: "68px", Radius: "0 0 10px 10px",
+									Bg: g.BodyBg, Shadow: "0 10px 22px rgba(0,0,0,0.18)",
+									Position: "relative",
+								}}>
+									<div style={styles.Style{Position: "absolute", Top: "0", Bottom: "0", Left: "50%", Width: "14px", Margin: "0 0 0 -7px", Bg: "#E8BD72"}}></div>
+									<div style={styles.Style{Position: "absolute", Left: "0", Right: "0", Top: "50%", Height: "12px", Margin: "-6px 0 0 0", Bg: "#E8BD72"}}></div>
+								</div>
+							</div>
+							<div style={theme.Christmas.GiftLabel}>{g.Title}</div>
+							<div style={theme.Christmas.GiftHint}>
+								@go(if isOpened(g.ID) {
+									<span>Opened — click to read again</span>
+								} else {
+									<span>Click to unwrap</span>
+								})
+							</div>
+						</button>
+					})
+				</div>
+			</div>
+		</section>
+	)
+}

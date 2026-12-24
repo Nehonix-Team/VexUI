@@ -1,0 +1,93 @@
+mod xmas
+
+from "vexui" use { Button }
+from "icons" use { Lightbulb, LightbulbOff }
+import (
+	"govex/styles"
+	"website/core/theme"
+)
+
+type christmasBulb struct {
+	Color string
+	Delay string
+}
+
+var christmasBulbs = []christmasBulb{
+	{Color: "#E85D68", Delay: "0s"},
+	{Color: "#38B27A", Delay: "0.35s"},
+	{Color: "#E8BD72", Delay: "0.7s"},
+	{Color: "#5DA9E9", Delay: "1.05s"},
+	{Color: "#FFF3D1", Delay: "0.2s"},
+	{Color: "#E85D68", Delay: "0.9s"},
+	{Color: "#E8BD72", Delay: "0.5s"},
+	{Color: "#38B27A", Delay: "1.2s"},
+	{Color: "#5DA9E9", Delay: "0.4s"},
+	{Color: "#FFF3D1", Delay: "0.8s"},
+	{Color: "#E85D68", Delay: "0.15s"},
+	{Color: "#E8BD72", Delay: "1.0s"},
+}
+
+export component LightsSection(lightsOn bool, onToggle func()) {
+	derived stageStyle = func() styles.Style {
+		if lightsOn {
+			return theme.Christmas.LightsStage
+		}
+		return theme.Christmas.LightsStageOff
+	}()
+	derived lightsLabel = func() string {
+		if lightsOn {
+			return "Turn Lights Off"
+		}
+		return "Turn Lights On"
+	}()
+
+	return (
+		<section id="experience" style={theme.Christmas.Section}>
+			<div style={theme.Christmas.SectionInner}>
+				<span style={theme.Christmas.SectionEyebrow}>
+					<Lightbulb size={14} />
+					<span>Atmosphere</span>
+				</span>
+				<h2 style={theme.Christmas.SectionTitle}>The Christmas Lights Experience</h2>
+				<p style={theme.Christmas.SectionLead}>
+					Each bulb pulses with its own staggered timing. Flip the switch to dim the winter night.
+				</p>
+
+				<div style={stageStyle}>
+					<div style={styles.Style{Height: "3px", Width: "100%", Bg: "linear-gradient(90deg, transparent, #2B3B4E 12%, #2B3B4E 88%, transparent)", Radius: "9999px"}} aria-hidden="true"></div>
+					<div style={styles.Style{Display: "flex", FlexDirection: "row", FlexWrap: "wrap", JustifyContent: "center", AlignItems: "flex-start", Width: "100%", Gap: "22px", MarginTop: "-2px"}} aria-hidden="true">
+						@go(for _, b := range christmasBulbs {
+							<div style={styles.Style{Display: "flex", FlexDirection: "column", AlignItems: "center", FlexShrink: "0"}}>
+								<div style={styles.Style{Width: "12px", Height: "10px", Bg: "#2C3A47", Radius: "2px 2px 0 0"}}></div>
+								@go(if lightsOn {
+									<div style={styles.Style{
+										Width: "20px", Height: "28px", Radius: "50% 50% 45% 45%",
+										Bg: b.Color, Shadow: "0 0 18px " + b.Color,
+										Animation: "xmasTwinkle 2.4s ease-in-out " + b.Delay + " infinite",
+										FlexShrink: "0",
+									}}></div>
+								} else {
+									<div style={styles.Style{
+										Width: "20px", Height: "28px", Radius: "50% 50% 45% 45%",
+										Bg: "#1E293B", Opacity: "0.45", FlexShrink: "0",
+									}}></div>
+								})
+							</div>
+						})
+					</div>
+
+					<div style={styles.Style{MarginTop: "32px", Display: "flex", JustifyContent: "center", AlignItems: "center"}}>
+						<Button variant="primary" size="md" onClick={onToggle}>
+							@go(if lightsOn {
+								<LightbulbOff size={16} />
+							} else {
+								<Lightbulb size={16} />
+							})
+							<span>{lightsLabel}</span>
+						</Button>
+					</div>
+				</div>
+			</div>
+		</section>
+	)
+}

@@ -1,7 +1,7 @@
 mod layouts
 
 from "vexui" use { Button, Toaster }
-from "icons" use { BookOpen, ExternalLink, LayoutGrid, Menu, Moon, Sun, X }
+from "icons" use { BookOpen, ExternalLink, LayoutGrid, LayoutTemplate, Menu, Moon, Sun, X }
 from "ui" use {Footer}
 import (
 	"govex/router"
@@ -66,6 +66,10 @@ export component Main() {
                         <router.Link to="/components" style={theme.Site.NavLink} activeStyle={theme.Site.NavLinkActive}>
                             <LayoutGrid size={15} />
                             <span>Components</span>
+                        </router.Link>
+                        <router.Link to="/templates" style={theme.Site.NavLink} activeStyle={theme.Site.NavLinkActive}>
+                            <LayoutTemplate size={15} />
+                            <span>Templates</span>
                         </router.Link>
                     </nav>
 

@@ -1,0 +1,40 @@
+mod xmas
+
+from "icons" use { Heart, Star, TreePine, Trees }
+import (
+	"govex/styles"
+	"website/core/theme"
+)
+
+export component FinalScene() {
+	return (
+		<footer style={theme.Christmas.FinalScene}>
+			<div style={theme.Christmas.FinalInner}>
+				<span style={theme.Christmas.BrandStar} aria-hidden="true">
+					<Star size={28} />
+				</span>
+				<h2 style={theme.Christmas.FinalTitle}>May the Magic Stay With You</h2>
+				<p style={theme.Christmas.FinalLead}>
+					Until next Christmas, keep the wonder alive.
+				</p>
+			</div>
+
+			<div style={theme.Christmas.HillsWrap} aria-hidden="true">
+				<TreePine size={46} />
+				<Trees size={58} />
+				<span style={theme.Christmas.CabinWindow}></span>
+				<span style={theme.Christmas.CabinWindow}></span>
+				<Trees size={52} />
+				<TreePine size={42} />
+			</div>
+
+			<div style={theme.Christmas.Footer}>
+				<span style={styles.Row("6px")}>
+					<Heart size={14} />
+					<span>Made with love and Christmas magic.</span>
+				</span>
+				<span style={theme.Christmas.FooterSig}>Powered by GoVex × VexUI</span>
+			</div>
+		</footer>
+	)
+}

@@ -2,7 +2,7 @@ mod __app__
 
 from "layouts" use { Main, DocsLayout }
 from "pages" use { Home, Docs, Components, ButtonDoc, BadgeDoc, AlertDoc, CardDoc, InputDoc, CheckboxDoc, NotFound }
-from "pages" use { SelectDoc, ModalDoc, CalendarDoc, ToastDoc }
+from "pages" use { SelectDoc, ModalDoc, CalendarDoc, ToastDoc, Templates, ChristmasTemplate }
 from "pages" use { WizardDoc }
 
 app {
@@ -44,24 +44,28 @@ app {
 }
 
 routes {
-    layout Main
-    "/" -> Home
+    layout Main {
+        "/" -> Home
 
-    layout DocsLayout {
-        "/docs"                -> Docs
-        "/components"          -> Components
-        "/components/button"   -> ButtonDoc
-        "/components/badge"    -> BadgeDoc
-        "/components/alert"    -> AlertDoc
-        "/components/card"     -> CardDoc
-        "/components/input"    -> InputDoc
-        "/components/checkbox" -> CheckboxDoc
-        "/components/select"   -> SelectDoc
-        "/components/calendar" -> CalendarDoc
-        "/components/wizard"   -> WizardDoc
-        "/components/modal"    -> ModalDoc
-        "/components/toast"    -> ToastDoc
+        layout DocsLayout {
+            "/docs"                -> Docs
+            "/components"          -> Components
+            "/templates"           -> Templates
+            "/components/button"   -> ButtonDoc
+            "/components/badge"    -> BadgeDoc
+            "/components/alert"    -> AlertDoc
+            "/components/card"     -> CardDoc
+            "/components/input"    -> InputDoc
+            "/components/checkbox" -> CheckboxDoc
+            "/components/select"   -> SelectDoc
+            "/components/calendar" -> CalendarDoc
+            "/components/wizard"   -> WizardDoc
+            "/components/modal"    -> ModalDoc
+            "/components/toast"    -> ToastDoc
+        }
+
+        _ -> NotFound
     }
 
-    _ -> NotFound
+    "/templates/christmas" -> ChristmasTemplate
 }
