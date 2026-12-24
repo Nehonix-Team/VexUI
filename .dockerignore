@@ -1,0 +1,10 @@
+.git
+.github
+.claude
+.cursor
+dist
+.gox
+website/.gox
+website/dist
+*.local.md
+*.log
