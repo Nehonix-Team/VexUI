@@ -28,6 +28,29 @@ export component FileUpload(
 	state uploadErr = ""
 	state cropIndex = -1
 
+	// Minimal scoped ClientEffect: ensure dragover calls preventDefault so browsers accept file drops.
+	derived dropFx = func() bool {
+		ctx.ClientEffectKey("vx-upload-dropzone", `
+			var dzs = document.querySelectorAll('[data-vx-dropzone]');
+			var cleanups = [];
+			dzs.forEach(function(dz) {
+				var onOver = function(e) { e.preventDefault(); dz.setAttribute('data-vx-dragging', '1'); dz.style.borderColor = '#2563eb'; dz.style.background = 'rgba(37, 99, 235, 0.08)'; };
+				var onLeave = function(e) { if (e.target === dz) { dz.removeAttribute('data-vx-dragging'); dz.style.borderColor = ''; dz.style.background = ''; } };
+				var onDrop = function() { dz.removeAttribute('data-vx-dragging'); dz.style.borderColor = ''; dz.style.background = ''; };
+				dz.addEventListener('dragover', onOver);
+				dz.addEventListener('dragleave', onLeave);
+				dz.addEventListener('drop', onDrop);
+				cleanups.push(function() {
+					dz.removeEventListener('dragover', onOver);
+					dz.removeEventListener('dragleave', onLeave);
+					dz.removeEventListener('drop', onDrop);
+				});
+			});
+			return function() { cleanups.forEach(function(fn) { fn(); }); };
+		`)
+		return true
+	}()
+
 	handleFiles := func(files []runtime.UploadFile) {
 		if disabled {
 			return
@@ -140,7 +163,7 @@ export component FileUpload(
 
 	return (
 		<div style={theme.Upload.Root}>
-			<div style={theme.Upload.Dropzone} onDropFiles={handleFiles}>
+			<div style={theme.Upload.Dropzone} data-vx-dropzone="1" onDropFiles={handleFiles}>
 				<div style={theme.Upload.DropzoneIcon} aria-hidden="true">
 					<CloudUpload size={22} />
 				</div>
