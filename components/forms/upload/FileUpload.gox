@@ -4,6 +4,7 @@ from "icons" use { Check, CloudUpload, X }
 
 import (
 	"fmt"
+	"strings"
 	"govex/runtime"
 	"govex/styles"
 	"github.com/Nehonix-Team/VexUI/theme"
@@ -24,12 +25,16 @@ export component FileUpload(
 	disabled bool = false,
 	showProgress bool = true,
 	progress int = -1,
+	onProgress func(pct int, loaded int64, total int64) = nil,
 	onConfirm func(items []theme.UploadItem) = nil,
 	onChange func(items []theme.UploadItem) = nil,
 ) {
 	state items = []theme.UploadItem{}
 	state uploadErr = ""
 	state cropIndex = -1
+	state liveProgress = -1
+	state liveLoaded int64 = 0
+	state liveTotal int64 = 0
 
 	// Minimal scoped ClientEffect: ensure dragover calls preventDefault so browsers accept file drops.
 	derived dropFx = func() bool {
@@ -89,6 +94,9 @@ export component FileUpload(
 		}
 
 		items = next
+		liveProgress = -1
+		liveLoaded = 0
+		liveTotal = 0
 		if onChange != nil {
 			onChange(items)
 		}
@@ -145,6 +153,12 @@ export component FileUpload(
 
 	derived hasItems = len(items) > 0
 	derived isOverlayPreview = config.PreviewMode == "overlay"
+	derived activeProgress = func() int {
+		if progress >= 0 {
+			return progress
+		}
+		return liveProgress
+	}()
 	derived itemCountLabel = func() string {
 		if len(items) == 1 {
 			return "1 file ready"
@@ -181,20 +195,23 @@ export component FileUpload(
 					style={theme.Upload.FileInput}
 					onUpload={handleFiles}
 					upload:maxSize={config.MaxSizeBytes}
-					upload:onError={(msg string) => uploadErr = msg}
+					upload:onProgress={(pct int, loaded int64, total int64) => {
+						liveProgress = pct
+						liveLoaded = loaded
+						liveTotal = total
+						if onProgress != nil {
+							onProgress(pct, loaded, total)
+						}
+					}}
+					upload:onError={(msg string) => {
+						liveProgress = -1
+						uploadErr = msg
+					}}
 				/>
 			</div>
 
-			@go(if showProgress && progress >= 0 {
-				<div style={theme.Upload.ProgressWrap} role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow={fmt.Sprintf("%d", progress)}>
-					<div style={theme.Upload.ProgressMeta}>
-						<span>Uploading…</span>
-						<span>{fmt.Sprintf("%d%%", progress)}</span>
-					</div>
-					<div style={theme.Upload.ProgressTrack}>
-						<div style={theme.Upload.ProgressFill.Merge(styles.Style{Width: fmt.Sprintf("%d%%", progress)})}></div>
-					</div>
-				</div>
+			@go(if showProgress {
+				<UploadProgressBar progress={activeProgress} loaded={liveLoaded} total={liveTotal} />
 			})
 
 			@go(if uploadErr != "" {
