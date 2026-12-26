@@ -83,7 +83,6 @@ cfg.PreviewMode = "overlay"
 						<p style={theme.Site.DocLead}>{overlayStatus}</p>
 					})
 				</ComponentExample>
-
 				<ComponentExample
 					id="upload-picker-api"
 					title="Headless FilePicker & upload.Open()"

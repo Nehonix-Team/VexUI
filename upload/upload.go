@@ -58,7 +58,6 @@ func ValidateFile(name, mime string, size int64, cfg Config) error {
 func DataURL(mime string, data []byte) string {
 	return theme.UploadDataURL(mime, data)
 }
-
 // PickerOptions configures a programmatic file picker triggered from Go code.
 type PickerOptions struct {
 	Accept   string
