@@ -1,0 +1,108 @@
+mod upload
+
+import (
+	"fmt"
+	"govex/runtime"
+	"govex/styles"
+	"github.com/Nehonix-Team/VexUI/theme"
+)
+
+/**
+ * FilePicker is a headless, programmatic file-picker trigger built on GoVex's
+ * native `onUpload` runtime. It renders NO dropzone, preview grid, or modal —
+ * wrap any custom button, menu item, or icon row as `children` to open the OS
+ * file dialog with an `accept` filter and receive validated `[]theme.UploadItem`
+ * (including `DataURL` for images) directly in Go.
+ *
+ * Example:
+ *
+ *	<FilePicker accept="image/*,video/*" onSelect={handleMedia} onError={handleErr}>
+ *	    <span>Photos &amp; videos</span>
+ *	</FilePicker>
+ */
+export component FilePicker(
+	id string = "",
+	accept string = "",
+	multiple bool = false,
+	maxSizeBytes int64 = 10 << 20,
+	includeDataURL bool = true,
+	disabled bool = false,
+	ariaLabel string = "Choose file",
+	onSelect func(items []theme.UploadItem) = nil,
+	onError func(msg string) = nil,
+	children runtime.Children = nil,
+) {
+	handleFiles := func(files []runtime.UploadFile) {
+		if disabled {
+			return
+		}
+		cfg := theme.UploadConfig{
+			Accept:       accept,
+			Multiple:     multiple,
+			MaxSizeBytes: maxSizeBytes,
+		}
+		picked := make([]theme.UploadItem, 0, len(files))
+		for _, f := range files {
+			if err := theme.ValidateUploadFile(f.Name, f.MIME, f.Size, cfg); err != nil {
+				if onError != nil {
+					onError(err.Error())
+				}
+				continue
+			}
+			isImg := theme.IsImageMIME(f.MIME)
+			dataURL := ""
+			if isImg && includeDataURL {
+				if raw, err := f.ReadAll(); err == nil {
+					dataURL = theme.UploadDataURL(f.MIME, raw)
+				}
+			}
+			picked = append(picked, theme.UploadItem{
+				ID:      fmt.Sprintf("%s-%d-%d", f.Name, f.Size, len(picked)),
+				Name:    f.Name,
+				Size:    f.Size,
+				MIME:    f.MIME,
+				DataURL: dataURL,
+				IsImage: isImg,
+			})
+		}
+		if len(picked) > 0 && onSelect != nil {
+			onSelect(picked)
+		}
+	}
+
+	return (
+		<label
+			style={styles.Style{
+				Position:   "relative",
+				Display:    "inline-flex",
+				AlignItems: "center",
+				Cursor:     "pointer",
+			}}
+		>
+			{children}
+			<input
+				type="file"
+				data-vx-picker={id}
+				aria-label={ariaLabel}
+				accept={accept}
+				multiple={multiple}
+				disabled={disabled}
+				style={styles.Style{
+					Position: "absolute",
+					Inset:    "0",
+					Width:    "100%",
+					Height:   "100%",
+					Opacity:  "0",
+					Cursor:   "pointer",
+				}}
+				onUpload={handleFiles}
+				upload:maxSize={maxSizeBytes}
+				upload:onError={(msg string) => {
+					if onError != nil {
+						onError(msg)
+					}
+				}}
+			/>
+		</label>
+	)
+}

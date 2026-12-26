@@ -7,7 +7,7 @@ from "checkbox" export { Checkbox }
 from "input" export { Input, PasswordInput, OTPInput, AuroraInput, ClearableSearch, StepperInput, TagInput, CounterTextarea, GlowSlider }
 from "selectbox" export { Select, SearchableSelect, MultiSelect }
 from "calendar" export { Calendar, RangeCalendar, DatePicker, WeekCalendar, EventCalendar, HeatmapCalendar }
-from "upload" export { FileUpload }
+from "upload" export { FileUpload, FilePicker }
 from "wizard" export { FormWizard }
 from "overlay" export { Modal, ModalFooter, ConfirmDialog, PromptDialog, DrawerModal, DrawerFooter }
 from "feedback" export { Toast, Toaster }
