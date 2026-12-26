@@ -210,21 +210,8 @@ export component FileUpload(
 				/>
 			</div>
 
-			@go(if showProgress && activeProgress >= 0 {
-				<div style={theme.Upload.ProgressWrap} role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow={fmt.Sprintf("%d", activeProgress)}>
-					<div style={theme.Upload.ProgressMeta}>
-						<span>{func() string {
-							if liveTotal > 0 {
-								return fmt.Sprintf("Uploading %s / %s", theme.FormatUploadBytes(liveLoaded), theme.FormatUploadBytes(liveTotal))
-							}
-							return "Uploading…"
-						}()}</span>
-						<span>{fmt.Sprintf("%d%%", activeProgress)}</span>
-					</div>
-					<div style={theme.Upload.ProgressTrack}>
-						<div style={theme.Upload.ProgressFill.Merge(styles.Style{Width: fmt.Sprintf("%d%%", activeProgress)})}></div>
-					</div>
-				</div>
+			@go(if showProgress {
+				<UploadProgressBar progress={activeProgress} loaded={liveLoaded} total={liveTotal} />
 			})
 
 			@go(if uploadErr != "" {

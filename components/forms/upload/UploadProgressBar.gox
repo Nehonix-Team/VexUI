@@ -1,0 +1,38 @@
+mod upload
+
+import (
+	"fmt"
+	"govex/styles"
+	"github.com/Nehonix-Team/VexUI/theme"
+)
+
+// UploadProgressBar renders an accessible, animated progress bar for single or
+// multi-file uploads. Hidden automatically when progress < 0.
+export component UploadProgressBar(
+	progress int = -1,
+	loaded int64 = 0,
+	total int64 = 0,
+) {
+	if progress < 0 {
+		return (<div aria-hidden="true"></div>)
+	}
+
+	derived label = func() string {
+		if total > 0 {
+			return fmt.Sprintf("Uploading %s / %s", theme.FormatUploadBytes(loaded), theme.FormatUploadBytes(total))
+		}
+		return "Uploading…"
+	}()
+
+	return (
+		<div style={theme.Upload.ProgressWrap} role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow={fmt.Sprintf("%d", progress)}>
+			<div style={theme.Upload.ProgressMeta}>
+				<span>{label}</span>
+				<span>{fmt.Sprintf("%d%%", progress)}</span>
+			</div>
+			<div style={theme.Upload.ProgressTrack}>
+				<div style={theme.Upload.ProgressFill.Merge(styles.Style{Width: fmt.Sprintf("%d%%", progress)})}></div>
+			</div>
+		</div>
+	)
+}
