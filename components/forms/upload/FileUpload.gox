@@ -1,17 +1,16 @@
 mod upload
 
-from "icons" use { Check, CloudUpload, Crop, FileText, Trash, X }
+from "icons" use { Check, CloudUpload, X }
 import (
 	"fmt"
 	"govex/runtime"
-	"govex/styles"
 	"github.com/Nehonix-Team/VexUI/theme"
 )
 
 /**
  * FileUpload is a pure-GoVex file upload component built on GoVex's native
- * `onUpload` / `onDropFiles` runtime with pre-confirmation preview cards and
- * an interactive image crop modal.
+ * `onUpload` / `onDropFiles` runtime with pre-confirmation preview (inline or
+ * rounded overlay) and an interactive image crop modal.
  *
  * Configure it from any Go package or flow via `import "vexui/upload"`:
  *
@@ -27,72 +26,6 @@ export component FileUpload(
 	state items = []theme.UploadItem{}
 	state uploadErr = ""
 	state cropIndex = -1
-	state cropZoom = 100
-	state cropRatio = "free"
-
-	// Minimal scoped ClientEffect: native HTML/CSS cannot drag a crop frame freely inside a viewport.
-	derived cropDragFx = func() bool {
-		if cropIndex >= 0 {
-			ctx.ClientEffectKey(fmt.Sprintf("vx-crop-drag-%d", cropIndex), `
-				var vp = document.querySelector('[data-vx-crop-viewport]');
-				var fr = document.querySelector('[data-vx-crop-frame]');
-				if (!vp || !fr) return;
-				var dragging = false, mode = '', sx = 0, sy = 0, sl = 0, st = 0, sw = 0, sh = 0;
-				var minSize = 48;
-				var onDown = function(e) {
-					var h = e.target.getAttribute ? e.target.getAttribute('data-vx-crop-handle') : '';
-					mode = h || 'move';
-					dragging = true;
-					sx = e.clientX; sy = e.clientY;
-					sl = fr.offsetLeft; st = fr.offsetTop;
-					sw = fr.offsetWidth; sh = fr.offsetHeight;
-					if (fr.setPointerCapture) { try { fr.setPointerCapture(e.pointerId); } catch(_) {} }
-					e.preventDefault();
-					e.stopPropagation();
-				};
-				var onMove = function(e) {
-					if (!dragging) return;
-					var dx = e.clientX - sx;
-					var dy = e.clientY - sy;
-					var vw = vp.clientWidth, vh = vp.clientHeight;
-					if (mode === 'move') {
-						var maxL = Math.max(0, vw - fr.offsetWidth);
-						var maxT = Math.max(0, vh - fr.offsetHeight);
-						fr.style.left = Math.min(maxL, Math.max(0, sl + dx)) + 'px';
-						fr.style.top = Math.min(maxT, Math.max(0, st + dy)) + 'px';
-						return;
-					}
-					var nl = sl, nt = st, nw = sw, nh = sh;
-					if (mode.indexOf('e') !== -1) nw = Math.min(vw - sl, Math.max(minSize, sw + dx));
-					if (mode.indexOf('s') !== -1) nh = Math.min(vh - st, Math.max(minSize, sh + dy));
-					if (mode.indexOf('w') !== -1) {
-						var maxDx = sw - minSize;
-						var cdx = Math.max(-sl, Math.min(maxDx, dx));
-						nl = sl + cdx; nw = sw - cdx;
-					}
-					if (mode.indexOf('n') !== -1) {
-						var maxDy = sh - minSize;
-						var cdy = Math.max(-st, Math.min(maxDy, dy));
-						nt = st + cdy; nh = sh - cdy;
-					}
-					fr.style.left = nl + 'px';
-					fr.style.top = nt + 'px';
-					fr.style.width = nw + 'px';
-					fr.style.height = nh + 'px';
-				};
-				var onUp = function() { dragging = false; };
-				fr.addEventListener('pointerdown', onDown);
-				window.addEventListener('pointermove', onMove);
-				window.addEventListener('pointerup', onUp);
-				return function() {
-					fr.removeEventListener('pointerdown', onDown);
-					window.removeEventListener('pointermove', onMove);
-					window.removeEventListener('pointerup', onUp);
-				};
-			`)
-		}
-		return cropIndex >= 0
-	}()
 
 	handleFiles := func(files []runtime.UploadFile) {
 		if disabled {
@@ -232,53 +165,12 @@ export component FileUpload(
 			})
 
 			@go(if hasItems && config.EnablePreview && !isOverlayPreview {
-				<div style={theme.Upload.PreviewGrid}>
-					@go(for i, item := range items {
-						<article style={theme.Upload.Card}>
-							<div style={theme.Upload.ThumbWrap}>
-								@go(if item.IsImage && item.DataURL != "" {
-									<img src={item.DataURL} alt={item.Name} style={theme.Upload.ThumbImg} />
-								} else {
-									<span style={theme.Upload.ThumbIcon} aria-hidden="true">
-										<FileText size={28} />
-									</span>
-								})
-								@go(if item.Cropped {
-									<span style={theme.Upload.CroppedBadge}>Cropped</span>
-								})
-							</div>
-							<div style={theme.Upload.CardBody}>
-								<div style={theme.Upload.FileName} title={item.Name}>{item.Name}</div>
-								<div style={theme.Upload.FileMeta}>{theme.FormatUploadBytes(item.Size)}</div>
-								<div style={theme.Upload.CardActions}>
-									@go(if item.IsImage && config.EnableCrop && item.DataURL != "" {
-										<button
-											type="button"
-											style={theme.Upload.ActionBtn}
-											onClick={() => {
-												cropIndex = i
-												cropZoom = 100
-												cropRatio = "free"
-											}}
-										>
-											<Crop size={12} />
-											<span>Crop</span>
-										</button>
-									})
-									<button
-										type="button"
-										style={theme.Upload.ActionDanger}
-										aria-label={"Remove " + item.Name}
-										onClick={() => removeItem(i)}
-									>
-										<Trash size={12} />
-										<span>Remove</span>
-									</button>
-								</div>
-							</div>
-						</article>
-					})
-				</div>
+				<UploadPreviewGrid
+					items={items}
+					enableCrop={config.EnableCrop}
+					onCrop={(i int) => cropIndex = i}
+					onRemove={removeItem}
+				/>
 			})
 
 			@go(if hasItems && !isOverlayPreview {
@@ -306,57 +198,14 @@ export component FileUpload(
 								<X size={14} />
 							</button>
 						</div>
-
 						<div style={theme.Upload.PreviewBody}>
-							<div style={theme.Upload.PreviewGrid}>
-								@go(for i, item := range items {
-									<article style={theme.Upload.Card}>
-										<div style={theme.Upload.ThumbWrap}>
-											@go(if item.IsImage && item.DataURL != "" {
-												<img src={item.DataURL} alt={item.Name} style={theme.Upload.ThumbImg} />
-											} else {
-												<span style={theme.Upload.ThumbIcon} aria-hidden="true">
-													<FileText size={28} />
-												</span>
-											})
-											@go(if item.Cropped {
-												<span style={theme.Upload.CroppedBadge}>Cropped</span>
-											})
-										</div>
-										<div style={theme.Upload.CardBody}>
-											<div style={theme.Upload.FileName} title={item.Name}>{item.Name}</div>
-											<div style={theme.Upload.FileMeta}>{theme.FormatUploadBytes(item.Size)}</div>
-											<div style={theme.Upload.CardActions}>
-												@go(if item.IsImage && config.EnableCrop && item.DataURL != "" {
-													<button
-														type="button"
-														style={theme.Upload.ActionBtn}
-														onClick={() => {
-															cropIndex = i
-															cropZoom = 100
-															cropRatio = "free"
-														}}
-													>
-														<Crop size={12} />
-														<span>Crop</span>
-													</button>
-												})
-												<button
-													type="button"
-													style={theme.Upload.ActionDanger}
-													aria-label={"Remove " + item.Name}
-													onClick={() => removeItem(i)}
-												>
-													<Trash size={12} />
-													<span>Remove</span>
-												</button>
-											</div>
-										</div>
-									</article>
-								})
-							</div>
+							<UploadPreviewGrid
+								items={items}
+								enableCrop={config.EnableCrop}
+								onCrop={(i int) => cropIndex = i}
+								onRemove={removeItem}
+							/>
 						</div>
-
 						<div style={theme.Upload.PreviewFooter}>
 							<span style={theme.Upload.FooterCount}>{itemCountLabel}</span>
 							<div style={theme.Upload.FooterBtns}>
@@ -374,123 +223,14 @@ export component FileUpload(
 				</div>
 			})
 
-			@go(if cropIndex >= 0 && cropImgURL != "" {
-				<div style={theme.Upload.CropOverlay} role="dialog" aria-modal="true" aria-label="Crop image">
-					<div style={theme.Upload.CropModal}>
-						<div style={theme.Upload.CropHeader}>
-							<h3 style={theme.Upload.CropTitle}>Crop — {cropImgName}</h3>
-							<button type="button" style={theme.Upload.BtnGhost} aria-label="Close crop dialog" onClick={() => cropIndex = -1}>
-								<X size={14} />
-							</button>
-						</div>
-
-						<div style={theme.Upload.CropViewport} data-vx-crop-viewport="1">
-							<img
-								src={cropImgURL}
-								alt={cropImgName}
-								style={theme.Upload.CropImage.Merge(styles.Style{
-									Transform: fmt.Sprintf("scale(%.2f)", float64(cropZoom)/100.0),
-								})}
-							/>
-							<div
-								style={theme.Upload.CropFrame.Merge(func() styles.Style {
-									switch cropRatio {
-									case "1:1":
-										return styles.Style{Width: "220px", Height: "220px", Left: "calc(50% - 110px)", Top: "calc(50% - 110px)"}
-									case "4:3":
-										return styles.Style{Width: "280px", Height: "210px", Left: "calc(50% - 140px)", Top: "calc(50% - 105px)"}
-									case "16:9":
-										return styles.Style{Width: "352px", Height: "198px", Left: "calc(50% - 176px)", Top: "calc(50% - 99px)"}
-									default:
-										return styles.Style{Width: "calc(100% - 64px)", Height: "calc(100% - 64px)", Left: "32px", Top: "32px"}
-									}
-								}())}
-								data-vx-crop-frame="1"
-								role="region"
-								aria-label="Draggable and resizable crop frame"
-							>
-								<span data-vx-crop-handle="nw" aria-hidden="true" style={theme.Upload.CropHandle.Merge(styles.Style{Top: "-7px", Left: "-7px", Cursor: "nwse-resize"})}></span>
-								<span data-vx-crop-handle="ne" aria-hidden="true" style={theme.Upload.CropHandle.Merge(styles.Style{Top: "-7px", Right: "-7px", Cursor: "nesw-resize"})}></span>
-								<span data-vx-crop-handle="sw" aria-hidden="true" style={theme.Upload.CropHandle.Merge(styles.Style{Bottom: "-7px", Left: "-7px", Cursor: "nesw-resize"})}></span>
-								<span data-vx-crop-handle="se" aria-hidden="true" style={theme.Upload.CropHandle.Merge(styles.Style{Bottom: "-7px", Right: "-7px", Cursor: "nwse-resize"})}></span>
-							</div>
-						</div>
-
-						<div style={theme.Upload.CropControls}>
-							<div style={theme.Upload.CropRow}>
-								<span style={theme.Upload.CropLabel}>Aspect ratio</span>
-								<div style={theme.Upload.FooterBtns}>
-									<button
-										type="button"
-										style={func() styles.Style {
-											if cropRatio == "free" {
-												return theme.Upload.CropRatioOn
-											}
-											return theme.Upload.CropRatioBtn
-										}()}
-										onClick={() => cropRatio = "free"}
-									>
-										Free
-									</button>
-									<button
-										type="button"
-										style={func() styles.Style {
-											if cropRatio == "1:1" {
-												return theme.Upload.CropRatioOn
-											}
-											return theme.Upload.CropRatioBtn
-										}()}
-										onClick={() => cropRatio = "1:1"}
-									>
-										1:1
-									</button>
-									<button
-										type="button"
-										style={func() styles.Style {
-											if cropRatio == "4:3" {
-												return theme.Upload.CropRatioOn
-											}
-											return theme.Upload.CropRatioBtn
-										}()}
-										onClick={() => cropRatio = "4:3"}
-									>
-										4:3
-									</button>
-									<button
-										type="button"
-										style={func() styles.Style {
-											if cropRatio == "16:9" {
-												return theme.Upload.CropRatioOn
-											}
-											return theme.Upload.CropRatioBtn
-										}()}
-										onClick={() => cropRatio = "16:9"}
-									>
-										16:9
-									</button>
-								</div>
-							</div>
-
-							<div style={theme.Upload.CropRow}>
-								<span style={theme.Upload.CropLabel}>Zoom ({fmt.Sprintf("%d%%", cropZoom)})</span>
-								<div style={theme.Upload.FooterBtns}>
-									<button type="button" style={theme.Upload.CropRatioBtn} onClick={() => { if cropZoom > 100 { cropZoom -= 15 } }}>-</button>
-									<button type="button" style={theme.Upload.CropRatioBtn} onClick={() => { cropZoom = 100 }}>Reset</button>
-									<button type="button" style={theme.Upload.CropRatioBtn} onClick={() => { if cropZoom < 250 { cropZoom += 15 } }}>+</button>
-								</div>
-							</div>
-						</div>
-
-						<div style={theme.Upload.CropFooter}>
-							<button type="button" style={theme.Upload.BtnGhost} onClick={() => cropIndex = -1}>Cancel</button>
-							<button type="button" style={theme.Upload.BtnPrimary} onClick={applyCrop}>
-								<Check size={14} />
-								<span>Apply crop</span>
-							</button>
-						</div>
-					</div>
-				</div>
-			})
+			<UploadCropModal
+				open={cropIndex >= 0}
+				imageURL={cropImgURL}
+				imageName={cropImgName}
+				effectKey={fmt.Sprintf("vx-crop-drag-%d", cropIndex)}
+				onCancel={() => cropIndex = -1}
+				onApply={applyCrop}
+			/>
 		</div>
 	)
 }
