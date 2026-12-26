@@ -2,6 +2,7 @@ mod upload
 
 import (
 	"fmt"
+	"strings"
 	"govex/runtime"
 	"govex/styles"
 	"github.com/Nehonix-Team/VexUI/theme"
@@ -29,6 +30,7 @@ export component FilePicker(
 	disabled bool = false,
 	ariaLabel string = "Choose file",
 	onSelect func(items []theme.UploadItem) = nil,
+	onProgress func(pct int, loaded int64, total int64) = nil,
 	onError func(msg string) = nil,
 	children runtime.Children = nil,
 ) {
@@ -97,6 +99,11 @@ export component FilePicker(
 				}}
 				onUpload={handleFiles}
 				upload:maxSize={maxSizeBytes}
+				upload:onProgress={(pct int, loaded int64, total int64) => {
+					if onProgress != nil {
+						onProgress(pct, loaded, total)
+					}
+				}}
 				upload:onError={(msg string) => {
 					if onError != nil {
 						onError(msg)
