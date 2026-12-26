@@ -10,7 +10,6 @@ import (
     <footer style={theme.Site.Footer}>
           <div style={theme.Site.FooterInner}>
              <span>VexUI - 100% govex/styles UI components for GoVex.</span>
-             <!-- <span>MIT License · Nehonix-Team</span> -->
              <span>MIT License</span>
 
           </div>
