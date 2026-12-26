@@ -13,7 +13,7 @@ export component ButtonDoc(nav *router.Nav) {
 	props := []theme.PropDoc{
 		theme.Prop("variant", "string", `"primary"`, "primary, secondary, accent, outline, ghost, danger, gradient, shimmer, glow"),
 		theme.Prop("size", "string", `"md"`, "sm, md, lg"),
-		theme.Prop("btnType", "string", `"button"`, "HTML button type (button, submit, reset)"),
+		theme.Prop("btnType", "string", `"button"`, "HTML button type (button, submit, reset). Note: named btnType because type is a Go keyword — use btnType=\"submit\" inside <form onSubmit={...}>, not type=\"submit\"."),
 		theme.Prop("disabled", "bool", "false", "Disables interaction and applies disabled styling"),
 		theme.Prop("loading", "bool", "false", "Shows inline spinner, sets aria-busy, disables click"),
 		theme.Prop("fullWidth", "bool", "false", "Stretches button to 100% container width"),

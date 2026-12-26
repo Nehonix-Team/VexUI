@@ -83,6 +83,24 @@ cfg.PreviewMode = "overlay"
 						<p style={theme.Site.DocLead}>{overlayStatus}</p>
 					})
 				</ComponentExample>
+
+				<ComponentExample
+					id="upload-picker-api"
+					title="Headless FilePicker & upload.Open()"
+					description="Trigger the OS file dialog programmatically from any button or menu item without rendering a dropzone or modal."
+					code={`from "vexui" use { FilePicker }
+import "vexui/upload"
+
+// Mount once (optionally with no children when opened via upload.Open)
+<FilePicker id="chat-media" accept="image/*,video/*" multiple={true} onSelect={handleMedia} />
+
+// Open from any Go onClick handler
+onClick={() => upload.Open(ctx, "chat-media")}`}
+				>
+					<p style={theme.Site.DocLead}>
+						Wrap custom menu items in <code>&lt;FilePicker&gt;</code>, or mount one once with an <code>id</code> and call <code>upload.Open(ctx, id)</code> from any Go handler.
+					</p>
+				</ComponentExample>
 			</div>
 		</div>
 	)

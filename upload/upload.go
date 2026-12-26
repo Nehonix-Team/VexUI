@@ -58,3 +58,23 @@ func ValidateFile(name, mime string, size int64, cfg Config) error {
 func DataURL(mime string, data []byte) string {
 	return theme.UploadDataURL(mime, data)
 }
+
+// PickerOptions configures a programmatic file picker triggered from Go code.
+type PickerOptions struct {
+	Accept   string
+	Multiple bool
+}
+
+// Open triggers the OS file picker for a mounted <FilePicker id="..."> (or any
+// hidden file input with data-vx-picker="<id>") without needing a dropzone or
+// inline HTML wrapper inside every menu item.
+//
+// Example inside an onClick handler:
+//
+//	onClick={() => upload.Open(ctx, "chat-media")}
+func Open(ctx interface{ ExecJS(string, any) }, pickerID string) {
+	if ctx == nil || pickerID == "" {
+		return
+	}
+	ctx.ExecJS(`(function(){var el=document.querySelector('[data-vx-picker="`+pickerID+`"]');if(el){el.click();}})();`, nil)
+}
