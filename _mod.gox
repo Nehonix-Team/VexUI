@@ -11,6 +11,7 @@ map {
     checkbox -> "./components/forms/checkbox/"
     selectbox -> "./components/forms/selectbox/"
     calendar -> "./components/forms/calendar/"
+    upload   -> "./components/forms/upload/"
     wizard   -> "./components/forms/wizard/"
     overlay  -> "./components/overlay/"
     feedback -> "./components/feedback/"

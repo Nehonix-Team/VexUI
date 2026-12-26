@@ -1,0 +1,89 @@
+mod pages
+
+from "vexui" use { FileUpload }
+from "ui" use { ComponentExample, PropsTable }
+import (
+	"fmt"
+	"govex/router"
+	"vexui/upload"
+	"website/core/theme"
+)
+
+export component UploadDoc(nav *router.Nav) {
+	theme.ApplyComponentSEO(nav, "File Upload", "Pure-GoVex file upload component with drag-and-drop, pre-confirmation preview, image cropping, and typed Go configuration helpers.")
+
+	state status = ""
+	state overlayStatus = ""
+	cfg := upload.ImageConfig(5 << 20)
+	overlayCfg := upload.ImageConfig(5 << 20)
+	overlayCfg.PreviewMode = "overlay"
+	overlayCfg.Label = "Drop images to open the overlay preview"
+
+	props := []theme.PropDoc{
+		theme.Prop("config", "upload.Config", "upload.DefaultConfig()", "Typed upload configuration (Accept, Multiple, MaxSizeBytes, MaxFiles, EnablePreview, EnableCrop, labels)"),
+		theme.Prop("disabled", "bool", "false", "Disables file selection and drop handling"),
+		theme.Prop("onConfirm", "func([]upload.Item)", "nil", "Called when the user clicks Confirm Upload with the staged files"),
+		theme.Prop("onChange", "func([]upload.Item)", "nil", "Called whenever files are added, cropped, removed, or cleared"),
+	}
+
+	return (
+		<div style={theme.Site.Container}>
+			<div style={theme.Site.DocLayout}>
+				<div style={theme.Site.Breadcrumb}>
+					<router.Link to="/components" style={theme.Site.CrumbLink}>Components</router.Link>
+					<span>/</span>
+					<span>File Upload</span>
+				</div>
+
+				<header style={theme.Site.DocHeader}>
+					<h1 style={theme.Site.DocTitle}>File Upload</h1>
+					<p style={theme.Site.DocLead}>
+						Built on GoVex's native <code>onUpload</code> and <code>onDropFiles</code> runtime with typed Go configuration via <code>import "vexui/upload"</code>, pre-confirmation preview cards, and an interactive image crop modal.
+					</p>
+				</header>
+
+				<PropsTable props={props} />
+
+				<ComponentExample
+					id="upload-demo"
+					title="Image upload with preview & crop"
+					description="Drop or select images (up to 5 MB). Preview, crop, or remove files before confirming."
+					code={`from "vexui" use { FileUpload }
+import "vexui/upload"
+
+cfg := upload.ImageConfig(5 << 20)
+<FileUpload config={cfg} onConfirm={handleConfirm} />`}
+				>
+					<FileUpload
+						config={cfg}
+						onConfirm={(items []upload.Item) => {
+							status = fmt.Sprintf("Confirmed %d file(s).", len(items))
+						}}
+					/>
+					@go(if status != "" {
+						<p style={theme.Site.DocLead}>{status}</p>
+					})
+				</ComponentExample>
+
+				<ComponentExample
+					id="upload-overlay-demo"
+					title="Overlay preview mode"
+					description="Set PreviewMode to overlay to stage, crop, and confirm files inside a rounded blurred modal."
+					code={`cfg := upload.ImageConfig(5 << 20)
+cfg.PreviewMode = "overlay"
+<FileUpload config={cfg} onConfirm={handleConfirm} />`}
+				>
+					<FileUpload
+						config={overlayCfg}
+						onConfirm={(items []upload.Item) => {
+							overlayStatus = fmt.Sprintf("Confirmed %d file(s) from overlay.", len(items))
+						}}
+					/>
+					@go(if overlayStatus != "" {
+						<p style={theme.Site.DocLead}>{overlayStatus}</p>
+					})
+				</ComponentExample>
+			</div>
+		</div>
+	)
+}
