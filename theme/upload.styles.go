@@ -45,6 +45,7 @@ type UploadStyles struct {
 	CropViewport styles.Style
 	CropImage    styles.Style
 	CropFrame    styles.Style
+	CropHandle   styles.Style
 	CropControls styles.Style
 	CropRow      styles.Style
 	CropLabel    styles.Style
@@ -399,11 +400,29 @@ var Upload = UploadStyles{
 	},
 	CropFrame: styles.Style{
 		Position:      "absolute",
-		Inset:         "24px",
-		Border:        "2px solid rgba(255, 255, 255, 0.9)",
+		Top:           "24px",
+		Left:          "24px",
+		Width:         "calc(100% - 48px)",
+		Height:        "calc(100% - 48px)",
+		Border:        "2px solid rgba(255, 255, 255, 0.92)",
 		Radius:        "8px",
-		PointerEvents: "none",
-		Shadow:        "0 0 0 9999px rgba(2, 6, 23, 0.45)",
+		Cursor:        "move",
+		Shadow:        "0 0 0 9999px rgba(2, 6, 23, 0.5)",
+		Extra: map[string]string{
+			"touch-action": "none",
+		},
+	},
+	CropHandle: styles.Style{
+		Position: "absolute",
+		Width:    "14px",
+		Height:   "14px",
+		Radius:   "999px",
+		Bg:       "#ffffff",
+		Border:   "2px solid " + styles.Var("primary", "#2563eb"),
+		Shadow:   "0 2px 6px rgba(2, 6, 23, 0.45)",
+		Extra: map[string]string{
+			"touch-action": "none",
+		},
 	},
 	CropControls: styles.Style{
 		Padding:       "14px 18px",
