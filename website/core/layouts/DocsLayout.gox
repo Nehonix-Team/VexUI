@@ -63,7 +63,7 @@ export component DocsLayout() {
                 <div style={theme.Site.ContentInner}>
                     <router.Outlet />
                 </div>
-                <Footer />
+                <!-- <Footer /> -->
             </div>
         </div>
     )

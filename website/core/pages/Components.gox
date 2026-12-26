@@ -136,6 +136,17 @@ export component Components(nav *router.Nav) {
 						Multi-step onboarding wizard with per-step validation, progress stepper, persistence, and a review summary.
                         </p>
                     </router.Link>
+
+                    <router.Link to="/components/upload" style={theme.Site.CardLink}>
+                        <div style={theme.Site.PreviewBox}>
+                            <Badge variant="primary">Preview</Badge>
+                            <Badge variant="accent">Crop</Badge>
+                        </div>
+                        <h2 style={theme.Site.CardLinkTitle}>File Upload</h2>
+                        <p style={theme.Site.CardLinkDesc}>
+						Drag-and-drop uploader built on native GoVex uploads with typed Go config, image preview, and cropping before confirmation.
+                        </p>
+                    </router.Link>
                 </div>
             </div>
         </div>

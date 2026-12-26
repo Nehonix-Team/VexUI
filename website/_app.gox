@@ -3,7 +3,7 @@ mod __app__
 from "layouts" use { Main, DocsLayout }
 from "pages" use { Home, Docs, Components, ButtonDoc, BadgeDoc, AlertDoc, CardDoc, InputDoc, CheckboxDoc, NotFound }
 from "pages" use { SelectDoc, ModalDoc, CalendarDoc, ToastDoc, Templates, ChristmasTemplate, BeyondMidnightTemplate }
-from "pages" use { WizardDoc }
+from "pages" use { WizardDoc, UploadDoc }
 
 app {
     lang = "en"
@@ -60,6 +60,7 @@ routes {
             "/components/select"   -> SelectDoc
             "/components/calendar" -> CalendarDoc
             "/components/wizard"   -> WizardDoc
+            "/components/upload"   -> UploadDoc
             "/components/modal"    -> ModalDoc
             "/components/toast"    -> ToastDoc
         }
