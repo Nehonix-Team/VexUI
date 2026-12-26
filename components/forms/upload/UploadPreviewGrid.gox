@@ -1,0 +1,66 @@
+mod upload
+
+from "icons" use { Crop, FileText, Trash }
+import "github.com/Nehonix-Team/VexUI/theme"
+
+// UploadPreviewGrid renders the staged upload preview cards.
+export component UploadPreviewGrid(
+	items []theme.UploadItem = nil,
+	enableCrop bool = true,
+	onCrop func(index int) = nil,
+	onRemove func(index int) = nil,
+) {
+	return (
+		<div style={theme.Upload.PreviewGrid}>
+			@go(for i, item := range items {
+				<article style={theme.Upload.Card}>
+					<div style={theme.Upload.ThumbWrap}>
+						@go(if item.IsImage && item.DataURL != "" {
+							<img src={item.DataURL} alt={item.Name} style={theme.Upload.ThumbImg} />
+						} else {
+							<span style={theme.Upload.ThumbIcon} aria-hidden="true">
+								<FileText size={28} />
+							</span>
+						})
+						@go(if item.Cropped {
+							<span style={theme.Upload.CroppedBadge}>Cropped</span>
+						})
+					</div>
+					<div style={theme.Upload.CardBody}>
+						<div style={theme.Upload.FileName} title={item.Name}>{item.Name}</div>
+						<div style={theme.Upload.FileMeta}>{theme.FormatUploadBytes(item.Size)}</div>
+						<div style={theme.Upload.CardActions}>
+							@go(if item.IsImage && enableCrop && item.DataURL != "" {
+								<button
+									type="button"
+									style={theme.Upload.ActionBtn}
+									onClick={() => {
+										if onCrop != nil {
+											onCrop(i)
+										}
+									}}
+								>
+									<Crop size={12} />
+									<span>Crop</span>
+								</button>
+							})
+							<button
+								type="button"
+								style={theme.Upload.ActionDanger}
+								aria-label={"Remove " + item.Name}
+								onClick={() => {
+									if onRemove != nil {
+										onRemove(i)
+									}
+								}}
+							>
+								<Trash size={12} />
+								<span>Remove</span>
+							</button>
+						</div>
+					</div>
+				</article>
+			})
+		</div>
+	)
+}
