@@ -5,6 +5,7 @@ from "icons" use { Check, CloudUpload, X }
 import (
 	"fmt"
 	"govex/runtime"
+	"govex/styles"
 	"github.com/Nehonix-Team/VexUI/theme"
 )
 
@@ -21,6 +22,8 @@ import (
 export component FileUpload(
 	config theme.UploadConfig = theme.DefaultUploadConfig(),
 	disabled bool = false,
+	showProgress bool = true,
+	progress int = -1,
 	onConfirm func(items []theme.UploadItem) = nil,
 	onChange func(items []theme.UploadItem) = nil,
 ) {
@@ -181,6 +184,18 @@ export component FileUpload(
 					upload:onError={(msg string) => uploadErr = msg}
 				/>
 			</div>
+
+			@go(if showProgress && progress >= 0 {
+				<div style={theme.Upload.ProgressWrap} role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow={fmt.Sprintf("%d", progress)}>
+					<div style={theme.Upload.ProgressMeta}>
+						<span>Uploading…</span>
+						<span>{fmt.Sprintf("%d%%", progress)}</span>
+					</div>
+					<div style={theme.Upload.ProgressTrack}>
+						<div style={theme.Upload.ProgressFill.Merge(styles.Style{Width: fmt.Sprintf("%d%%", progress)})}></div>
+					</div>
+				</div>
+			})
 
 			@go(if uploadErr != "" {
 				<div style={theme.Upload.ErrorBanner} role="alert">

@@ -10,7 +10,11 @@
 //	<FileUpload config={cfg} onConfirm={handleConfirm} />
 package upload
 
-import "github.com/Nehonix-Team/VexUI/theme"
+import (
+	"io"
+
+	"github.com/Nehonix-Team/VexUI/theme"
+)
 
 // DefaultMaxBytes is the default per-file size limit (10 MiB).
 const DefaultMaxBytes = theme.DefaultMaxUploadBytes
@@ -18,11 +22,22 @@ const DefaultMaxBytes = theme.DefaultMaxUploadBytes
 // DefaultMaxFiles is the default maximum number of queued files.
 const DefaultMaxFiles = theme.DefaultMaxUploadFiles
 
+// DefaultChunkSize is the default streaming chunk size (256 KiB).
+const DefaultChunkSize = theme.DefaultUploadChunkSize
+
 // Config defines typed configuration options for <FileUpload />.
 type Config = theme.UploadConfig
 
 // Item represents one file staged in the upload preview queue.
 type Item = theme.UploadItem
+
+// Chunk represents one streamed slice of an uploaded file.
+type Chunk = theme.UploadChunk
+
+// StreamChunks reads r in fixed-size slices and calls onChunk with progress (0..100).
+func StreamChunks(r io.Reader, totalSize int64, chunkSize int, onChunk func(chunk Chunk) error) error {
+	return theme.StreamUploadChunks(r, totalSize, chunkSize, onChunk)
+}
 
 // DefaultConfig returns sensible defaults for general file uploads with preview.
 func DefaultConfig() Config {

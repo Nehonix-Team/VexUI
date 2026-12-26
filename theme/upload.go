@@ -3,6 +3,7 @@ package theme
 import (
 	"encoding/base64"
 	"fmt"
+	"io"
 	"strings"
 )
 
@@ -11,6 +12,9 @@ const DefaultMaxUploadBytes int64 = 10 << 20
 
 // DefaultMaxUploadFiles is the default maximum number of queued files.
 const DefaultMaxUploadFiles = 8
+
+// DefaultUploadChunkSize is the default streaming chunk size (256 KiB).
+const DefaultUploadChunkSize = 256 << 10
 
 // UploadConfig defines typed configuration options for <FileUpload />.
 // It can be constructed from any Go package or flow via `import "vexui/upload"`.
@@ -63,13 +67,76 @@ func ImageUploadConfig(maxBytes int64) UploadConfig {
 
 // UploadItem represents one file staged in the upload preview queue.
 type UploadItem struct {
-	ID      string
-	Name    string
-	Size    int64
-	MIME    string
-	DataURL string
-	IsImage bool
-	Cropped bool
+	ID       string
+	Name     string
+	Size     int64
+	MIME     string
+	DataURL  string
+	IsImage  bool
+	Cropped  bool
+	Progress int // 0..100 upload progress percentage
+}
+
+// UploadChunk represents one streamed slice of an uploaded file.
+type UploadChunk struct {
+	Index       int
+	TotalChunks int
+	Data        []byte
+	BytesSent   int64
+	TotalBytes  int64
+	Progress    int // 0..100
+}
+
+// StreamUploadChunks reads r sequentially in chunkSize slices and invokes
+// onChunk for each chunk with cumulative byte counts and progress (0..100).
+func StreamUploadChunks(r io.Reader, totalSize int64, chunkSize int, onChunk func(chunk UploadChunk) error) error {
+	if r == nil {
+		return fmt.Errorf("upload reader is nil")
+	}
+	if chunkSize <= 0 {
+		chunkSize = DefaultUploadChunkSize
+	}
+	totalChunks := 0
+	if totalSize > 0 {
+		totalChunks = int((totalSize + int64(chunkSize) - 1) / int64(chunkSize))
+	}
+	buf := make([]byte, chunkSize)
+	var sent int64
+	idx := 0
+	for {
+		n, err := r.Read(buf)
+		if n > 0 {
+			sent += int64(n)
+			pct := 0
+			if totalSize > 0 {
+				pct = int((sent * 100) / totalSize)
+				if pct > 100 {
+					pct = 100
+				}
+			}
+			slice := make([]byte, n)
+			copy(slice, buf[:n])
+			if onChunk != nil {
+				if cerr := onChunk(UploadChunk{
+					Index:       idx,
+					TotalChunks: totalChunks,
+					Data:        slice,
+					BytesSent:   sent,
+					TotalBytes:  totalSize,
+					Progress:    pct,
+				}); cerr != nil {
+					return cerr
+				}
+			}
+			idx++
+		}
+		if err == io.EOF {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+	}
 }
 
 // FormatUploadBytes formats a byte size into a human-readable string (B, KB, MB, GB).

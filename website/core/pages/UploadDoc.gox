@@ -3,7 +3,11 @@ mod pages
 from "vexui" use { FileUpload }
 from "ui" use { ComponentExample, PropsTable }
 import (
+	"bytes"
+	"encoding/base64"
 	"fmt"
+	"strings"
+	"time"
 	"govex/router"
 	"vexui/upload"
 	"website/core/theme"
@@ -14,14 +18,60 @@ export component UploadDoc(nav *router.Nav) {
 
 	state status = ""
 	state overlayStatus = ""
+	state streamProgress = -1
+	state streamStatus = ""
 	cfg := upload.ImageConfig(5 << 20)
 	overlayCfg := upload.ImageConfig(5 << 20)
 	overlayCfg.PreviewMode = "overlay"
 	overlayCfg.Label = "Drop images to open the overlay preview"
 
+	runStream := func(items []upload.Item) {
+		if len(items) == 0 {
+			return
+		}
+		var total int64
+		var buf bytes.Buffer
+		for _, it := range items {
+			if idx := strings.Index(it.DataURL, ","); idx >= 0 {
+				if raw, err := base64.StdEncoding.DecodeString(it.DataURL[idx+1:]); err == nil {
+					buf.Write(raw)
+					total += int64(len(raw))
+					continue
+				}
+			}
+			buf.WriteString(it.Name)
+			total += int64(len(it.Name))
+		}
+		streamProgress = 0
+		streamStatus = fmt.Sprintf("Streaming %s…", upload.FormatBytes(total))
+		data := buf.Bytes()
+		go func() {
+			chunkSize := int(total / 8)
+			if chunkSize < 1024 {
+				chunkSize = 1024
+			}
+			_ = upload.StreamChunks(bytes.NewReader(data), total, chunkSize, func(ch upload.Chunk) error {
+				pct := ch.Progress
+				sent := ch.BytesSent
+				ctx.Update(func() {
+					streamProgress = pct
+					streamStatus = fmt.Sprintf("Streamed %s / %s (%d%%)", upload.FormatBytes(sent), upload.FormatBytes(total), pct)
+				})
+				time.Sleep(120 * time.Millisecond)
+				return nil
+			})
+			ctx.Update(func() {
+				streamProgress = 100
+				streamStatus = fmt.Sprintf("Done — streamed %d file(s) (%s).", len(items), upload.FormatBytes(total))
+			})
+		}()
+	}
+
 	props := []theme.PropDoc{
 		theme.Prop("config", "upload.Config", "upload.DefaultConfig()", "Typed upload configuration (Accept, Multiple, MaxSizeBytes, MaxFiles, EnablePreview, EnableCrop, labels)"),
 		theme.Prop("disabled", "bool", "false", "Disables file selection and drop handling"),
+		theme.Prop("showProgress", "bool", "true", "Shows the upload progress bar when progress is between 0 and 100"),
+		theme.Prop("progress", "int", "-1", "Current upload percentage (0..100). Hidden when negative"),
 		theme.Prop("onConfirm", "func([]upload.Item)", "nil", "Called when the user clicks Confirm Upload with the staged files"),
 		theme.Prop("onChange", "func([]upload.Item)", "nil", "Called whenever files are added, cropped, removed, or cleared"),
 	}
@@ -99,6 +149,30 @@ onClick={() => upload.Open(ctx, "chat-media")}`}
 					<p style={theme.Site.DocLead}>
 						Wrap custom menu items in <code>&lt;FilePicker&gt;</code>, or mount one once with an <code>id</code> and call <code>upload.Open(ctx, id)</code> from any Go handler.
 					</p>
+				</ComponentExample>
+
+				<ComponentExample
+					id="upload-streaming-progress"
+					title="Chunk streaming & progress bar"
+					description="Stream large files in fixed-size slices via upload.StreamChunks() and bind the progress percentage (0..100) to <FileUpload />."
+					code={`import "vexui/upload"
+
+err := upload.StreamChunks(file, size, upload.DefaultChunkSize, func(ch upload.Chunk) error {
+    pct = ch.Progress // 0..100
+    return sendChunk(ch.Index, ch.Data)
+})
+
+<FileUpload config={cfg} showProgress={true} progress={pct} />`}
+				>
+					<FileUpload
+						config={cfg}
+						showProgress={true}
+						progress={streamProgress}
+						onConfirm={runStream}
+					/>
+					@go(if streamStatus != "" {
+						<p style={theme.Site.DocLead}>{streamStatus}</p>
+					})
 				</ComponentExample>
 			</div>
 		</div>

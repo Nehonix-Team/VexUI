@@ -28,6 +28,10 @@ type UploadStyles struct {
 	FooterBtns   styles.Style
 	BtnPrimary   styles.Style
 	BtnGhost     styles.Style
+	ProgressWrap styles.Style
+	ProgressMeta styles.Style
+	ProgressTrack styles.Style
+	ProgressFill styles.Style
 
 	// Rounded preview overlay
 	PreviewOverlay styles.Style
@@ -277,6 +281,33 @@ var Upload = UploadStyles{
 		FontWeight: "500",
 		Cursor:     "pointer",
 		Dark:       &styles.Style{Border: "1px solid rgba(148, 163, 184, 0.28)", Color: "#e2e8f0"},
+	},
+	ProgressWrap: styles.Style{
+		Display:       "flex",
+		FlexDirection: "column",
+		Gap:           "6px",
+		Width:         "100%",
+	},
+	ProgressMeta: styles.Style{
+		Display:        "flex",
+		AlignItems:     "center",
+		JustifyContent: "space-between",
+		FontSize:       "0.78rem",
+		FontWeight:     "600",
+		Color:          styles.Var("text-muted", "#64748b"),
+	},
+	ProgressTrack: styles.Style{
+		Width:    "100%",
+		Height:   "8px",
+		Radius:   "999px",
+		Bg:       "rgba(148, 163, 184, 0.22)",
+		Overflow: "hidden",
+	},
+	ProgressFill: styles.Style{
+		Height:     "100%",
+		Radius:     "999px",
+		Bg:         "linear-gradient(90deg, #2563eb 0%, #38bdf8 100%)",
+		Transition: "width 180ms ease",
 	},
 
 	// Rounded preview overlay
