@@ -8,6 +8,7 @@ import (
 	"govex/router"
 	"govex/styles"
 	"vexui/toast"
+	vxtheme "vexui/theme"
 	"website/core/theme"
 )
 
@@ -205,7 +206,7 @@ export component ChristmasTemplate(nav *router.Nav) {
 
 			<FinalScene />
 
-			<Modal open={modalOpen} title={activeGiftTitle} onClose={() => modalOpen = false}>
+			<Modal open={modalOpen} options={vxtheme.ModalOptions{Title: activeGiftTitle, Size: "md", Blur: true, CloseOnBackdrop: true, Closable: true}} onClose={() => modalOpen = false}>
 				<p style={styles.Style{FontFamily: "Georgia, 'Times New Roman', serif", FontSize: "1.15rem", LineHeight: "1.7", Margin: "0 0 20px"}}>
 					{activeGiftMsg}
 				</p>

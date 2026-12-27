@@ -1,0 +1,45 @@
+mod charts
+
+import (
+	"fmt"
+	"govex/styles"
+	"github.com/Nehonix-Team/VexUI/charts"
+)
+
+// Sparkline renders a compact inline SVG trendline with optional area fill.
+export component Sparkline(
+	values []float64 = nil,
+	color string = "#06b6d4",
+	width int = 160,
+	height int = 44,
+	showArea bool = true,
+) {
+	svgW := float64(width)
+	h := float64(height)
+	maxV := charts.MaxValue(values)
+
+	return (
+		<svg
+			viewBox={fmt.Sprintf("0 0 %.0f %.0f", svgW, h)}
+			style={styles.Style{Width: fmt.Sprintf("%dpx", width), Height: fmt.Sprintf("%dpx", height), Display: "block"}}
+			role="img"
+			aria-label="Sparkline"
+		>
+			@go(if showArea {
+				<path
+					d={charts.AreaPath(values, 2, 4, svgW-4, h-8, maxV)}
+					fill={color}
+					fill-opacity="0.16"
+				/>
+			})
+			<path
+				d={charts.LinePath(values, 2, 4, svgW-4, h-8, maxV)}
+				fill="none"
+				stroke={color}
+				stroke-width="2"
+				stroke-linecap="round"
+				stroke-linejoin="round"
+			/>
+		</svg>
+	)
+}

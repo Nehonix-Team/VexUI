@@ -3,6 +3,7 @@ mod home
 from "vexui" use { AuroraInput, Checkbox, GlowSlider, OTPInput, PasswordInput }
 from "icons" use { Zap }
 import (
+	formstyles "vexui/theme/forms"
 	"govex/router"
 	"website/core/theme"
 )
@@ -57,17 +58,19 @@ export component FormsBand() {
                         <div style={theme.Site.Col}>
                             <GlowSlider initial={55} minVal={0} maxVal={100} unit="%" />
                             <div style={theme.Site.Row}>
-                                <Checkbox kind="switch-labeled" label="Live FX" variant="primary" checked={demoSwitch} onChange={toggleSwitch} />
-                                <Checkbox kind="ring" label="Ring" variant="accent" checked={true} />
-                                <Checkbox kind="rounded" label="Soft" variant="accent" checked={true} />
+                                <Checkbox checked={demoSwitch} options={formstyles.CheckboxOptions{Kind: "switch-labeled", Label: "Live FX", Variant: "primary"}} onChange={toggleSwitch} />
+                                <Checkbox checked={true} options={formstyles.CheckboxOptions{Kind: "ring", Label: "Ring", Variant: "accent"}} />
+                                <Checkbox checked={true} options={formstyles.CheckboxOptions{Kind: "rounded", Label: "Soft", Variant: "accent"}} />
                             </div>
                             <Checkbox
-                                kind="card"
-                                label="Interactive selectable card"
-                                badge="Pure Go"
-                                hint="Highlights smoothly using CSS :has(input:checked)."
-                                variant="primary"
                                 checked={demoCard}
+                                options={formstyles.CheckboxOptions{
+                                    Kind:    "card",
+                                    Label:   "Interactive selectable card",
+                                    Badge:   "Pure Go",
+                                    Hint:    "Highlights smoothly using CSS :has(input:checked).",
+                                    Variant: "primary",
+                                }}
                                 onChange={toggleCard}
                             />
                         </div>

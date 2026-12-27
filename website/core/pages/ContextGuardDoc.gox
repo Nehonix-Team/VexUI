@@ -4,6 +4,7 @@ from "vexui" use { Button, ContextGuard, Modal }
 from "ui" use { ComponentExample, PropsTable }
 import (
 	"govex/router"
+	vxtheme "vexui/theme"
 	"website/core/theme"
 )
 
@@ -58,7 +59,7 @@ export component ContextGuardDoc(nav *router.Nav) {
 						<Button variant="primary">Right-click or long-press me</Button>
 					</ContextGuard>
 
-					<Modal open={modalOpen} title="Custom Context Action" onClose={() => modalOpen = false}>
+					<Modal open={modalOpen} options={vxtheme.ModalOptions{Title: "Custom Context Action", Size: "sm", Blur: true, CloseOnBackdrop: true, Closable: true}} onClose={() => modalOpen = false}>
 						<p style={theme.Site.DocLead}>
 							Native browser menu was blocked! Triggered from Go via <code>onContextMenu</code>.
 						</p>

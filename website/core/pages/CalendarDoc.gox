@@ -95,9 +95,9 @@ export component CalendarDoc(nav *router.Nav) {
 <Calendar value={today} quickJump={true} variant="elevated" />
 <Calendar value={today} variant="glass" size="sm" mondayFirst={false} />`}
                 >
-                    <Calendar value={today} markers={markers} onChange={onPick} />
-                    <Calendar value={today} quickJump={true} variant="elevated" />
-                    <Calendar value={today} variant="glass" size="sm" mondayFirst={false} />
+                    <Calendar value={today} options={formstyles.CalendarOptions{Markers: markers, MondayFirst: true, ShowToday: true}} onChange={onPick} />
+                    <Calendar value={today} options={formstyles.CalendarOptions{QuickJump: true, Variant: "elevated", MondayFirst: true, ShowToday: true}} />
+                    <Calendar value={today} options={formstyles.CalendarOptions{Variant: "glass", Size: "sm", ShowToday: true}} />
                     <span style={theme.Site.HeroMeta}>Selected: {picked}</span>
                 </ComponentExample>
 
@@ -118,8 +118,7 @@ export component CalendarDoc(nav *router.Nav) {
                     <RangeCalendar
                         startDate={today}
                         endDate={formstyles.AddDaysISO(today, 6)}
-                        months={2}
-                        showPresets={true}
+                        options={formstyles.CalendarOptions{Months: 2, ShowPresets: true, MondayFirst: true}}
                         onChange={onRange}
                     />
                     <span style={theme.Site.HeroMeta}>Range: {rangeText}</span>
@@ -136,10 +135,10 @@ export component CalendarDoc(nav *router.Nav) {
 <DatePicker label="Due date" errorText="Please choose a valid date" />
 <DatePicker label="Archived" variant="filled" value={today} disabled={true} />`}
                 >
-                    <DatePicker label="Date of birth" maxDate={today} placeholder="Pick your birth date" hint="Quick-jump back to 1900" />
-                    <DatePicker label="Launch date" value={today} onChange={onDP} hint="Click to open calendar popover" />
-                    <DatePicker label="Due date" errorText="Please choose a valid date" />
-                    <DatePicker label="Archived" variant="filled" value={today} disabled={true} />
+                    <DatePicker options={formstyles.CalendarOptions{Label: "Date of birth", MaxDate: today, Placeholder: "Pick your birth date", Hint: "Quick-jump back to 1900", QuickJump: true, MondayFirst: true, Clearable: true}} />
+                    <DatePicker value={today} options={formstyles.CalendarOptions{Label: "Launch date", Hint: "Click to open calendar popover", QuickJump: true, MondayFirst: true, Clearable: true}} onChange={onDP} />
+                    <DatePicker options={formstyles.CalendarOptions{Label: "Due date", ErrorText: "Please choose a valid date", QuickJump: true, MondayFirst: true, Clearable: true}} />
+                    <DatePicker value={today} options={formstyles.CalendarOptions{Label: "Archived", Variant: "filled", Disabled: true, QuickJump: true, MondayFirst: true, Clearable: true}} />
                     <span style={theme.Site.HeroMeta}>Picked: {dpDate}</span>
                 </ComponentExample>
 

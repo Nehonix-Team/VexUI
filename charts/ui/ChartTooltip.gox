@@ -1,0 +1,61 @@
+mod charts
+
+import "govex/styles"
+
+// ChartTooltip mounts a single shared, zero-dependency floating tooltip that
+// automatically activates on hover over any chart element carrying `data-vx-tip`.
+// Mount it once at page/app level (or inside a chart container).
+export component ChartTooltip() {
+	// Minimal scoped ClientEffect: dynamic cursor-following tooltips cannot be expressed in pure HTML/CSS.
+	derived tipFx = func() bool {
+		ctx.ClientEffectKey("vx-chart-tooltip", `
+			var tip = document.querySelector('[data-vx-chart-tip]');
+			if (!tip) return;
+			var onMove = function(e) {
+				var el = e.target && e.target.closest ? e.target.closest('[data-vx-tip]') : null;
+				if (!el) {
+					tip.style.opacity = '0';
+					return;
+				}
+				tip.textContent = el.getAttribute('data-vx-tip') || '';
+				tip.style.left = (e.clientX + 12) + 'px';
+				tip.style.top = (e.clientY - 10) + 'px';
+				tip.style.opacity = '1';
+			};
+			var onLeave = function() { tip.style.opacity = '0'; };
+			document.addEventListener('pointermove', onMove, { passive: true });
+			document.addEventListener('pointerdown', onLeave, { passive: true });
+			return function() {
+				document.removeEventListener('pointermove', onMove);
+				document.removeEventListener('pointerdown', onLeave);
+			};
+		`)
+		return true
+	}()
+
+	return (
+		<div
+			data-vx-chart-tip="1"
+			aria-hidden="true"
+			style={styles.Style{
+				Position:      "fixed",
+				ZIndex:        "120",
+				PointerEvents: "none",
+				Padding:       "6px 10px",
+				Radius:        "8px",
+				FontSize:      "0.78rem",
+				FontWeight:    "600",
+				Color:         "#f8fafc",
+				Bg:            "rgba(15, 23, 42, 0.92)",
+				Border:        "1px solid rgba(148, 163, 184, 0.28)",
+				Shadow:        "0 8px 24px rgba(2, 6, 23, 0.35)",
+				Opacity:       "0",
+				Transform:     "translateY(-100%)",
+				Transition:    "opacity 120ms ease",
+				Extra: map[string]string{
+					"backdrop-filter": "blur(8px)",
+				},
+			}}
+		></div>
+	)
+}

@@ -25,15 +25,22 @@ export component WeekCalendar(
 	value string = "",
 	selectedSlot string = "",
 	slots []string = nil,
-	showSlots bool = true,
-	mondayFirst bool = true,
-	minDate string = "",
-	maxDate string = "",
-	variant string = "default",
-	ariaLabel string = "Weekly calendar",
+	options formstyles.CalendarOptions = formstyles.DefaultCalendarOptions(),
 	onChange func(string) = nil,
 	onSlotChange func(string, string) = nil,
 ) {
+	showSlots := options.ShowSlots
+	mondayFirst := options.MondayFirst
+	minDate := options.MinDate
+	maxDate := options.MaxDate
+	variant := options.Variant
+	if variant == "" {
+		variant = "default"
+	}
+	ariaLabel := options.AriaLabel
+	if ariaLabel == "" {
+		ariaLabel = "Weekly calendar"
+	}
 	initialDate := value
 	if initialDate == "" {
 		initialDate = formstyles.TodayISO()

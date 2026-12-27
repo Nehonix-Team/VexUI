@@ -1,0 +1,93 @@
+mod charts
+
+import (
+	"fmt"
+	"govex/styles"
+	"github.com/Nehonix-Team/VexUI/charts"
+)
+
+// ScatterChart renders a pure-Go XY scatter / bubble SVG chart.
+export component ScatterChart(
+	points []charts.ScatterPoint = nil,
+	title string = "",
+	height int = 240,
+) {
+	svgW := 560.0
+	h := float64(height)
+	padL := 38.0
+	padR := 20.0
+	padT := 20.0
+	padB := 30.0
+	innerW := svgW - padL - padR
+	innerH := h - padT - padB
+
+	maxX, maxY := charts.ScatterBounds(points)
+
+	return (
+		<figure style={styles.Style{
+			Margin:        "0",
+			Padding:       "18px",
+			Radius:        "16px",
+			Border:        "1px solid " + styles.Var("border", "#e2e8f0"),
+			Bg:            styles.Var("surface", "#ffffff"),
+			Display:       "flex",
+			FlexDirection: "column",
+			Gap:           "12px",
+			Dark: &styles.Style{
+				Border: "1px solid rgba(148, 163, 184, 0.18)",
+				Bg:     "rgba(15, 23, 42, 0.72)",
+			},
+		}}>
+			@go(if title != "" {
+				<figcaption style={styles.Style{
+					FontSize:   "0.95rem",
+					FontWeight: "700",
+					Color:      styles.Var("text", "#0f172a"),
+					Dark:       &styles.Style{Color: "#f8fafc"},
+				}}>{title}</figcaption>
+			})
+
+			<svg viewBox={fmt.Sprintf("0 0 %.0f %.0f", svgW, h)} style={styles.Style{Width: "100%", Height: "auto", Display: "block"}} role="img" aria-label={func() string {
+				if title != "" {
+					return title
+				}
+				return "Scatter chart"
+			}()}>
+				@go(for g := 0; g <= 3; g++ {
+					<line
+						x1={fmt.Sprintf("%.1f", padL)}
+						y1={fmt.Sprintf("%.1f", padT+innerH*float64(g)/3.0)}
+						x2={fmt.Sprintf("%.1f", svgW-padR)}
+						y2={fmt.Sprintf("%.1f", padT+innerH*float64(g)/3.0)}
+						stroke="rgba(148, 163, 184, 0.24)"
+						stroke-dasharray="4 4"
+					/>
+					<text x={fmt.Sprintf("%.1f", padL-8)} y={fmt.Sprintf("%.1f", padT+innerH*float64(g)/3.0+4)} text-anchor="end" font-size="10" fill="rgba(100, 116, 139, 0.9)">{fmt.Sprintf("%.0f", maxY*float64(3-g)/3.0)}</text>
+				})
+
+				@go(for i, p := range points {
+					cx := padL + (p.X/maxX)*innerW
+					cy := padT + innerH - (p.Y/maxY)*innerH
+					r := p.R
+					if r <= 0 {
+						r = 6
+					}
+					col := p.Color
+					if col == "" {
+						col = charts.ColorAt(i)
+					}
+					<circle
+						cx={fmt.Sprintf("%.1f", cx)}
+						cy={fmt.Sprintf("%.1f", cy)}
+						r={fmt.Sprintf("%.1f", r)}
+						fill={col}
+						fill-opacity="0.72"
+						stroke={col}
+						stroke-width="1.5"
+						data-vx-tip={fmt.Sprintf("(%.0f, %.0f)", p.X, p.Y)}
+					/>
+				})
+			</svg>
+		</figure>
+	)
+}

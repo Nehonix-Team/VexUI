@@ -56,6 +56,9 @@ export component SidebarNav() {
                     <router.Link to="/components/card" style={theme.Site.SidebarLink} activeStyle={theme.Site.SidebarLinkActive}>
 						Card
                     </router.Link>
+                    <router.Link to="/components/charts" style={theme.Site.SidebarLink} activeStyle={theme.Site.SidebarLinkActive}>
+						Charts
+                    </router.Link>
                 </div>
 
                 <div style={theme.Site.SidebarDivider} aria-hidden="true"></div>

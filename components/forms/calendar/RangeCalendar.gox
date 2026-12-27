@@ -25,15 +25,25 @@ import (
 export component RangeCalendar(
 	startDate string = "",
 	endDate string = "",
-	minDate string = "",
-	maxDate string = "",
-	months int = 2,
-	mondayFirst bool = true,
-	showPresets bool = true,
-	variant string = "default",
-	ariaLabel string = "Date range calendar",
+	options formstyles.CalendarOptions = formstyles.DefaultCalendarOptions(),
 	onChange func(string, string) = nil,
 ) {
+	minDate := options.MinDate
+	maxDate := options.MaxDate
+	months := options.Months
+	if months == 0 {
+		months = 2
+	}
+	mondayFirst := options.MondayFirst
+	showPresets := options.ShowPresets
+	variant := options.Variant
+	if variant == "" {
+		variant = "default"
+	}
+	ariaLabel := options.AriaLabel
+	if ariaLabel == "" {
+		ariaLabel = "Date range calendar"
+	}
 	initY, initM := formstyles.ResolveInitialMonth(startDate, endDate)
 	state startISO = startDate
 	state endISO = endDate

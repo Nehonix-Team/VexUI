@@ -10,23 +10,42 @@ import formstyles "vexui/theme/forms"
  * tag chips, keyboard navigation, optional maxSelections cap, and Select all / Clear footer.
  */
 export component MultiSelect(
-	options []formstyles.SelectOption = nil,
+	items []formstyles.SelectOption = nil,
 	values []string = nil,
-	defaultValues []string = nil,
-	label string = "",
-	placeholder string = "Select options...",
-	searchPlaceholder string = "Filter options...",
-	emptyText string = "No matching options",
-	variant string = "bordered",
-	size string = "md",
-	status string = "",
-	hint string = "",
-	errorText string = "",
-	maxSelections int = 0,
-	disabled bool = false,
-	ariaLabel string = "",
+	options formstyles.SelectOptions = formstyles.DefaultSelectOptions(),
 	onChange func([]string) = nil,
 ) {
+	opts := items
+	defaultValues := options.DefaultValues
+	label := options.Label
+	placeholder := options.Placeholder
+	if placeholder == "" {
+		placeholder = "Select options..."
+	}
+	searchPlaceholder := options.SearchPlaceholder
+	if searchPlaceholder == "" {
+		searchPlaceholder = "Filter options..."
+	}
+	emptyText := options.EmptyText
+	if emptyText == "" {
+		emptyText = "No matching options"
+	}
+	variant := options.Variant
+	if variant == "" {
+		variant = "bordered"
+	}
+	size := options.Size
+	if size == "" {
+		size = "md"
+	}
+	status := options.Status
+	hint := options.Hint
+	errorText := options.ErrorText
+	maxSelections := options.MaxSelections
+	disabled := options.Disabled
+	ariaLabel := options.AriaLabel
+	_ = opts
+
 	state open = false
 	state query = ""
 	state activeIdx = 0
@@ -63,7 +82,7 @@ export component MultiSelect(
 		return placeholder
 	}()
 
-	derived filtered = formstyles.FilterSelectOptions(options, query)
+	derived filtered = formstyles.FilterSelectOptions(items, query)
 	derived countLabel = func() string {
 		if maxSelections > 0 {
 			return fmt.Sprintf("%d / %d selected", len(currentVals), maxSelections)
@@ -87,7 +106,7 @@ export component MultiSelect(
 		}
 		open = true
 		query = ""
-		activeIdx = formstyles.NextEnabledIndex(options, -1, 1)
+		activeIdx = formstyles.NextEnabledIndex(items, -1, 1)
 	}
 
 	commit := func(next []string) {
@@ -123,7 +142,7 @@ export component MultiSelect(
 		if disabled || maxSelections > 0 {
 			return
 		}
-		commit(formstyles.AllEnabledValues(options))
+		commit(formstyles.AllEnabledValues(items))
 	}
 
 	clearAll := func() {
@@ -135,11 +154,11 @@ export component MultiSelect(
 
 	onSearchInput := func(v string) {
 		query = v
-		activeIdx = formstyles.NextEnabledIndex(formstyles.FilterSelectOptions(options, v), -1, 1)
+		activeIdx = formstyles.NextEnabledIndex(formstyles.FilterSelectOptions(items, v), -1, 1)
 	}
 
 	onSearchKeyDown := func(key string) {
-		list := formstyles.FilterSelectOptions(options, query)
+		list := formstyles.FilterSelectOptions(items, query)
 		switch key {
 		case "ArrowDown":
 			activeIdx = formstyles.NextEnabledIndex(list, activeIdx, 1)
@@ -203,7 +222,7 @@ export component MultiSelect(
                                 </button>
 						} else {
 							for _, v := range currentVals {
-								opt, ok := formstyles.FindSelectOption(options, v)
+								opt, ok := formstyles.FindSelectOption(items, v)
 								chipLabel := v
 								if ok && opt.Label != "" {
 									chipLabel = opt.Label
@@ -281,7 +300,7 @@ export component MultiSelect(
                                             style={formstyles.ComboClearBtnStyle()}
                                             onClick={() => {
 										query = ""
-										activeIdx = formstyles.NextEnabledIndex(options, -1, 1)
+										activeIdx = formstyles.NextEnabledIndex(items, -1, 1)
 									}}
                                         >
                                             <X size={13} />

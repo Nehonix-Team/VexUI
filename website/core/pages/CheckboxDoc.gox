@@ -4,6 +4,7 @@ from "vexui" use { Checkbox }
 from "ui" use { ComponentExample, PropsTable }
 import (
 	"govex/router"
+	formstyles "vexui/theme/forms"
 	"website/core/theme"
 )
 
@@ -78,12 +79,7 @@ toggle := func(_ string) { accepted = !accepted }
     onChange={toggle}
 />`}
                 >
-                    <Checkbox
-                        label="Accept terms and conditions"
-                        hint="You can update your preferences at any time."
-                        checked={accepted}
-                        onChange={onToggle}
-                    />
+                    <Checkbox checked={accepted} onChange={onToggle} options={formstyles.CheckboxOptions{Label: "Accept terms and conditions", Hint: "You can update your preferences at any time."}} />
                     <span style={theme.Site.HeroMeta}>Status: {statusText}</span>
                 </ComponentExample>
 
@@ -99,11 +95,11 @@ toggle := func(_ string) { accepted = !accepted }
 <Checkbox kind="ring" label="Donut ring" hint="Bold colored ring with crisp center" checked={true} />
 <Checkbox kind="rounded" label="Well-rounded" hint="Soft inner pill fill" checked={true} />`}
                 >
-                    <Checkbox kind="outline" label="Classic outline" hint="With visibility in mind" checked={true} />
-                    <Checkbox kind="box" label="Flat style" hint="Most prominent filled square" checked={true} />
-                    <Checkbox kind="circle" label="Circular style" hint="Like a radio button with a checkmark" checked={true} />
-                    <Checkbox kind="ring" label="Donut ring" hint="Bold colored ring with crisp center" checked={true} />
-                    <Checkbox kind="rounded" label="Well-rounded" hint="Soft inner pill fill" checked={true} />
+                    <Checkbox checked={true} options={formstyles.CheckboxOptions{Kind: "outline", Label: "Classic outline", Hint: "With visibility in mind"}} />
+                    <Checkbox checked={true} options={formstyles.CheckboxOptions{Kind: "box", Label: "Flat style", Hint: "Most prominent filled square"}} />
+                    <Checkbox checked={true} options={formstyles.CheckboxOptions{Kind: "circle", Label: "Circular style", Hint: "Like a radio button with a checkmark"}} />
+                    <Checkbox checked={true} options={formstyles.CheckboxOptions{Kind: "ring", Label: "Donut ring", Hint: "Bold colored ring with crisp center"}} />
+                    <Checkbox checked={true} options={formstyles.CheckboxOptions{Kind: "rounded", Label: "Well-rounded", Hint: "Soft inner pill fill"}} />
                 </ComponentExample>
 
                 <ComponentExample
@@ -116,10 +112,10 @@ toggle := func(_ string) { accepted = !accepted }
 <Checkbox kind="switch-labeled" label="Power mode" variant="success" checked={true} />
 <Checkbox kind="switch-labeled" label="Maintenance" variant="warning" checked={false} />`}
                 >
-                    <Checkbox kind="switch" label="Notifications" variant="primary" checked={true} />
-                    <Checkbox kind="switch" label="Auto-save" variant="accent" checked={true} />
-                    <Checkbox kind="switch-labeled" label="Power mode" variant="success" checked={true} />
-                    <Checkbox kind="switch-labeled" label="Maintenance" variant="warning" checked={false} />
+                    <Checkbox checked={true} options={formstyles.CheckboxOptions{Kind: "switch", Label: "Notifications", Variant: "primary"}} />
+                    <Checkbox checked={true} options={formstyles.CheckboxOptions{Kind: "switch", Label: "Auto-save", Variant: "accent"}} />
+                    <Checkbox checked={true} options={formstyles.CheckboxOptions{Kind: "switch-labeled", Label: "Power mode", Variant: "success"}} />
+                    <Checkbox checked={false} options={formstyles.CheckboxOptions{Kind: "switch-labeled", Label: "Maintenance", Variant: "warning"}} />
                 </ComponentExample>
 
                 <ComponentExample
@@ -132,9 +128,9 @@ toggle := func(_ string) { accepted = !accepted }
 <Checkbox kind="row" label="Bars" checked={false} />
 <Checkbox kind="row" label="Nightlife" checked={true} />`}
                 >
-                    <Checkbox kind="row" label="Restaurants" checked={catFood} onChange={toggleFood} />
-                    <Checkbox kind="row" label="Bars" checked={catBars} onChange={toggleBars} />
-                    <Checkbox kind="row" label="Nightlife" checked={catNightlife} onChange={toggleNightlife} />
+                    <Checkbox checked={catFood} onChange={toggleFood} options={formstyles.CheckboxOptions{Kind: "row", Label: "Restaurants"}} />
+                    <Checkbox checked={catBars} onChange={toggleBars} options={formstyles.CheckboxOptions{Kind: "row", Label: "Bars"}} />
+                    <Checkbox checked={catNightlife} onChange={toggleNightlife} options={formstyles.CheckboxOptions{Kind: "row", Label: "Nightlife"}} />
                 </ComponentExample>
 
                 <ComponentExample
@@ -160,24 +156,8 @@ toggle := func(_ string) { accepted = !accepted }
     checked={false}
 />`}
                 >
-                    <Checkbox
-                        kind="card"
-                        label="Priority Support"
-                        badge="Popular"
-                        hint="24/7 response channel and dedicated onboarding."
-                        variant="primary"
-                        checked={planPro}
-                        onChange={togglePro}
-                    />
-                    <Checkbox
-                        kind="card"
-                        label="Audit Logs"
-                        badge="Security"
-                        hint="Export immutable activity trails for compliance."
-                        variant="accent"
-                        checked={planAudit}
-                        onChange={toggleAudit}
-                    />
+                    <Checkbox checked={planPro} onChange={togglePro} options={formstyles.CheckboxOptions{Kind: "card", Label: "Priority Support", Badge: "Popular", Hint: "24/7 response channel and dedicated onboarding.", Variant: "primary"}} />
+                    <Checkbox checked={planAudit} onChange={toggleAudit} options={formstyles.CheckboxOptions{Kind: "card", Label: "Audit Logs", Badge: "Security", Hint: "Export immutable activity trails for compliance.", Variant: "accent"}} />
                 </ComponentExample>
 
                 <ComponentExample
@@ -191,12 +171,12 @@ toggle := func(_ string) { accepted = !accepted }
 <Checkbox label="Warning" variant="warning" checked={true} />
 <Checkbox label="Error" variant="error" checked={true} />`}
                 >
-                    <Checkbox label="Primary" variant="primary" checked={true} />
-                    <Checkbox label="Secondary" variant="secondary" checked={true} />
-                    <Checkbox label="Accent" variant="accent" checked={true} />
-                    <Checkbox label="Success" variant="success" checked={true} />
-                    <Checkbox label="Warning" variant="warning" checked={true} />
-                    <Checkbox label="Error" variant="error" checked={true} />
+                    <Checkbox checked={true} options={formstyles.CheckboxOptions{Label: "Primary", Variant: "primary"}} />
+                    <Checkbox checked={true} options={formstyles.CheckboxOptions{Label: "Secondary", Variant: "secondary"}} />
+                    <Checkbox checked={true} options={formstyles.CheckboxOptions{Label: "Accent", Variant: "accent"}} />
+                    <Checkbox checked={true} options={formstyles.CheckboxOptions{Label: "Success", Variant: "success"}} />
+                    <Checkbox checked={true} options={formstyles.CheckboxOptions{Label: "Warning", Variant: "warning"}} />
+                    <Checkbox checked={true} options={formstyles.CheckboxOptions{Label: "Error", Variant: "error"}} />
                 </ComponentExample>
 
                 <ComponentExample
@@ -209,11 +189,11 @@ toggle := func(_ string) { accepted = !accepted }
 <Checkbox kind="switch-labeled" label="Large ON/OFF" size="lg" variant="success" checked={true} />
 <Checkbox label="Disabled" checked={true} disabled={true} />`}
                 >
-                    <Checkbox label="Small" size="sm" checked={true} />
-                    <Checkbox label="Medium" size="md" checked={true} />
-                    <Checkbox label="Large" size="lg" checked={true} />
-                    <Checkbox kind="switch-labeled" label="Large ON/OFF" size="lg" variant="success" checked={true} />
-                    <Checkbox label="Disabled" checked={true} disabled={true} />
+                    <Checkbox checked={true} options={formstyles.CheckboxOptions{Label: "Small", Size: "sm"}} />
+                    <Checkbox checked={true} options={formstyles.CheckboxOptions{Label: "Medium", Size: "md"}} />
+                    <Checkbox checked={true} options={formstyles.CheckboxOptions{Label: "Large", Size: "lg"}} />
+                    <Checkbox checked={true} options={formstyles.CheckboxOptions{Kind: "switch-labeled", Label: "Large ON/OFF", Size: "lg", Variant: "success"}} />
+                    <Checkbox checked={true} options={formstyles.CheckboxOptions{Label: "Disabled", Disabled: true}} />
                 </ComponentExample>
             </div>
         </div>

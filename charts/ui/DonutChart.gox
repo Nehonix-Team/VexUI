@@ -1,0 +1,93 @@
+mod charts
+
+import (
+	"fmt"
+	"govex/styles"
+	"github.com/Nehonix-Team/VexUI/charts"
+)
+
+// DonutChart renders a pure-Go, zero-JS SVG donut chart with legend.
+export component DonutChart(
+	slices []charts.DonutSlice = nil,
+	title string = "",
+	centerLabel string = "Total",
+) {
+	radius := 42.0
+	segs, total := charts.ComputeDonutSegments(slices, radius)
+
+	return (
+		<figure style={styles.Style{
+			Margin:        "0",
+			Padding:       "18px",
+			Radius:        "16px",
+			Border:        "1px solid " + styles.Var("border", "#e2e8f0"),
+			Bg:            styles.Var("surface", "#ffffff"),
+			Display:       "flex",
+			FlexDirection: "column",
+			Gap:           "14px",
+			Dark: &styles.Style{
+				Border: "1px solid rgba(148, 163, 184, 0.18)",
+				Bg:     "rgba(15, 23, 42, 0.72)",
+			},
+		}}>
+			@go(if title != "" {
+				<figcaption style={styles.Style{
+					FontSize:   "0.95rem",
+					FontWeight: "700",
+					Color:      styles.Var("text", "#0f172a"),
+					Dark:       &styles.Style{Color: "#f8fafc"},
+				}}>{title}</figcaption>
+			})
+
+			<div style={styles.Style{Display: "flex", AlignItems: "center", Gap: "22px", FlexWrap: "wrap"}}>
+				<div style={styles.Style{Position: "relative", Width: "136px", Height: "136px", FlexShrink: "0"}}>
+					<svg viewBox="0 0 120 120" style={styles.Style{Width: "100%", Height: "100%", Transform: "rotate(-90deg)"}} role="img" aria-label={func() string {
+						if title != "" {
+							return title
+						}
+						return "Donut chart"
+					}()}>
+						<circle cx="60" cy="60" r="42" fill="none" stroke="rgba(148, 163, 184, 0.18)" stroke-width="14" />
+						@go(for _, seg := range segs {
+							<circle
+								cx="60"
+								cy="60"
+								r="42"
+								fill="none"
+								stroke={seg.Color}
+								stroke-width="14"
+								stroke-dasharray={seg.DashArray}
+								stroke-dashoffset={seg.Offset}
+								data-vx-tip={fmt.Sprintf("%s: %.0f (%.0f%%)", seg.Label, seg.Value, seg.Percent)}
+							/>
+						})
+					</svg>
+					<div style={styles.Style{
+						Position:       "absolute",
+						Inset:          "0",
+						Display:        "flex",
+						FlexDirection:  "column",
+						AlignItems:     "center",
+						JustifyContent: "center",
+						TextAlign:      "center",
+					}}>
+						<span style={styles.Style{FontSize: "1.1rem", FontWeight: "800", Color: styles.Var("text", "#0f172a"), Dark: &styles.Style{Color: "#f8fafc"}}}>{fmt.Sprintf("%.0f", total)}</span>
+						<span style={styles.Style{FontSize: "0.7rem", Color: styles.Var("text-muted", "#64748b")}}>{centerLabel}</span>
+					</div>
+				</div>
+
+				<div style={styles.Style{Display: "flex", FlexDirection: "column", Gap: "8px", MinWidth: "140px"}}>
+					@go(for _, seg := range segs {
+						<div style={styles.Style{Display: "flex", AlignItems: "center", JustifyContent: "space-between", Gap: "12px", FontSize: "0.82rem"}}>
+							<span style={styles.Style{Display: "inline-flex", AlignItems: "center", Gap: "7px", Color: styles.Var("text", "#334155"), Dark: &styles.Style{Color: "#e2e8f0"}}}>
+								<span style={styles.Style{Width: "9px", Height: "9px", Radius: "999px", Bg: seg.Color}}></span>
+								<span>{seg.Label}</span>
+							</span>
+							<span style={styles.Style{FontWeight: "600", Color: styles.Var("text-muted", "#64748b")}}>{fmt.Sprintf("%.0f%%", seg.Percent)}</span>
+						</div>
+					})
+				</div>
+			</div>
+		</figure>
+	)
+}
