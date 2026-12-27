@@ -5,33 +5,30 @@ import formstyles "vexui/theme/forms"
 /**
  * Checkbox renders a custom animated checkbox, outline, circle, ring, well-rounded box,
  * toggle switch, ON/OFF labeled switch, selectable row, or selectable card — 100% govex/styles.
- *
- * Props:
- *   - label: visible label text next to the control
- *   - hint: optional helper text shown below the label
- *   - name: optional HTML name attribute
- *   - kind: "box" (default), "outline", "circle", "ring", "rounded", "switch", "switch-labeled", "row", "card"
- *   - badge: optional pill badge shown in the header of kind="card"
- *   - checked: whether the checkbox is checked
- *   - disabled: disables interaction
- *   - variant: "primary" (default), "secondary", "accent", "success", "warning", "error"
- *   - size: "sm", "md" (default), "lg"
- *   - ariaLabel: fallback accessible label when no visible label is provided
- *   - onChange: optional change handler func(string)
  */
 export component Checkbox(
-	label string = "",
-	hint string = "",
-	name string = "",
-	kind string = "box",
-	badge string = "",
 	checked bool = false,
-	disabled bool = false,
-	variant string = "primary",
-	size string = "md",
-	ariaLabel string = "",
+	options formstyles.CheckboxOptions = formstyles.DefaultCheckboxOptions(),
 	onChange func(string) = nil,
 ) {
+	derived kind = func() string {
+		if options.Kind != "" {
+			return options.Kind
+		}
+		return "box"
+	}()
+	derived variant = func() string {
+		if options.Variant != "" {
+			return options.Variant
+		}
+		return "primary"
+	}()
+	derived size = func() string {
+		if options.Size != "" {
+			return options.Size
+		}
+		return "md"
+	}()
 	derived inputKind = func() string {
 		if kind == "card" {
 			return "box"
@@ -44,12 +41,12 @@ export component Checkbox(
 	derived isSwitch = kind == "switch" || kind == "switch-labeled"
 	derived isCard = kind == "card"
 	derived boxStyle = formstyles.CheckboxInputStyle(inputKind, variant, size)
-	derived wrapStyle = formstyles.CheckboxWrapperStyle(kind, variant, disabled)
+	derived wrapStyle = formstyles.CheckboxWrapperStyle(kind, variant, options.Disabled)
 	derived effectiveAria = func() string {
-		if ariaLabel != "" {
-			return ariaLabel
+		if options.AriaLabel != "" {
+			return options.AriaLabel
 		}
-		return label
+		return options.Label
 	}()
 
 	return (
@@ -58,9 +55,9 @@ export component Checkbox(
 				<input
 					type="checkbox"
 					role="switch"
-					name={name}
+					name={options.Name}
 					checked={checked}
-					disabled={disabled}
+					disabled={options.Disabled}
 					aria-label={effectiveAria}
 					style={boxStyle}
 					onChange={onChange}
@@ -68,28 +65,28 @@ export component Checkbox(
 			} else {
 				<input
 					type="checkbox"
-					name={name}
+					name={options.Name}
 					checked={checked}
-					disabled={disabled}
+					disabled={options.Disabled}
 					aria-label={effectiveAria}
 					style={boxStyle}
 					onChange={onChange}
 				/>
 			})
-			@go(if label != "" || hint != "" || badge != "" {
+			@go(if options.Label != "" || options.Hint != "" || options.Badge != "" {
 				<span style={formstyles.CheckboxTextGroupStyle()}>
-					@go(if isCard && (label != "" || badge != "") {
+					@go(if isCard && (options.Label != "" || options.Badge != "") {
 						<span style={formstyles.CheckboxCardHeaderStyle()}>
-							<span>{label}</span>
-							@go(if badge != "" {
-								<span style={formstyles.CheckboxCardBadgeStyle(variant)}>{badge}</span>
+							<span>{options.Label}</span>
+							@go(if options.Badge != "" {
+								<span style={formstyles.CheckboxCardBadgeStyle(variant)}>{options.Badge}</span>
 							})
 						</span>
-					} else if label != "" {
-						<span>{label}</span>
+					} else if options.Label != "" {
+						<span>{options.Label}</span>
 					})
-					@go(if hint != "" {
-						<span style={formstyles.HintStyle()}>{hint}</span>
+					@go(if options.Hint != "" {
+						<span style={formstyles.HintStyle()}>{options.Hint}</span>
 					})
 				</span>
 			})
