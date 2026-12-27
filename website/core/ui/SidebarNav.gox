@@ -35,6 +35,9 @@ export component SidebarNav() {
                     <router.Link to="/components/button" style={theme.Site.SidebarLink} activeStyle={theme.Site.SidebarLinkActive}>
 						Button
                     </router.Link>
+                    <router.Link to="/components/context-guard" style={theme.Site.SidebarLink} activeStyle={theme.Site.SidebarLinkActive}>
+						ContextGuard
+                    </router.Link>
                 </div>
 
                 <div style={theme.Site.SidebarDivider} aria-hidden="true"></div>
