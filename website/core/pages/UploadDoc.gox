@@ -140,8 +140,12 @@ cfg.PreviewMode = "overlay"
 					code={`from "vexui" use { FilePicker }
 import "vexui/upload"
 
+opts := upload.DefaultPickerOptions()
+opts.Accept = "image/*,video/*"
+opts.Multiple = true
+
 // Mount once (optionally with no children when opened via upload.Open)
-<FilePicker id="chat-media" accept="image/*,video/*" multiple={true} onSelect={handleMedia} />
+<FilePicker id="chat-media" options={opts} onSelect={handleMedia} />
 
 // Open from any Go onClick handler
 onClick={() => upload.Open(ctx, "chat-media")}`}
