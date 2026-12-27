@@ -9,33 +9,48 @@ import (
 
 /**
  * ConfirmDialog renders an accessible confirmation/alert dialog with a semantic icon badge,
- * Escape support, safe-action focus management (focusing Cancel on danger/warning dialogs),
- * and customizable confirm/cancel actions.
+ * Escape support, safe-action focus management, and customizable confirm/cancel actions.
  */
 export component ConfirmDialog(
 	open bool = false,
-	kind string = "danger",
-	title string = "Confirm action",
-	description string = "",
-	confirmLabel string = "Confirm",
-	cancelLabel string = "Cancel",
-	confirmVariant string = "",
-	loading bool = false,
-	closeOnBackdrop bool = false,
+	options theme.ConfirmOptions = theme.DefaultConfirmOptions(),
 	onConfirm func() = nil,
 	onCancel func() = nil,
 	children runtime.Children = nil,
 ) {
+	derived kind = func() string {
+		if options.Kind != "" {
+			return options.Kind
+		}
+		return "danger"
+	}()
+	derived title = func() string {
+		if options.Title != "" {
+			return options.Title
+		}
+		return "Confirm action"
+	}()
+	derived confirmLabel = func() string {
+		if options.ConfirmLabel != "" {
+			return options.ConfirmLabel
+		}
+		return "Confirm"
+	}()
+	derived cancelLabel = func() string {
+		if options.CancelLabel != "" {
+			return options.CancelLabel
+		}
+		return "Cancel"
+	}()
 	derived effectiveRole = func() string {
 		if kind == "danger" || kind == "warning" {
 			return "alertdialog"
 		}
 		return "dialog"
 	}()
-
 	derived effectiveConfirmVariant = func() string {
-		if confirmVariant != "" {
-			return confirmVariant
+		if options.ConfirmVariant != "" {
+			return options.ConfirmVariant
 		}
 		switch kind {
 		case "danger":
@@ -46,7 +61,6 @@ export component ConfirmDialog(
 			return "primary"
 		}
 	}()
-
 	derived iconBadgeStyle = theme.ConfirmIconBadgeStyle(kind)
 
 	handleCancel := func() {
@@ -54,15 +68,13 @@ export component ConfirmDialog(
 			onCancel()
 		}
 	}
-
 	handleBackdrop := func() {
-		if closeOnBackdrop && onCancel != nil {
+		if options.CloseOnBackdrop && onCancel != nil {
 			onCancel()
 		}
 	}
-
 	handleConfirm := func() {
-		if loading {
+		if options.Loading {
 			return
 		}
 		if onConfirm != nil {
@@ -84,68 +96,68 @@ export component ConfirmDialog(
 		return open
 	}()
 
-    return (
-        <div>
-            @go(if open {
-                    <div style={theme.ModalRootStyle()}>
-                        <button
-                            type="button"
-                            tabIndex={-1}
-                            aria-label="Dismiss dialog"
-                            style={theme.ModalBackdropStyle(true)}
-                            onClick={handleBackdrop}
-                        ></button>
-                        <button
-                            type="button"
-                            tabIndex={-1}
-                            aria-hidden="true"
-                            data-vx-confirm-esc="1"
-                            style={theme.ModalHiddenStyle()}
-                            onClick={handleCancel}
-                        ></button>
+	return (
+		<div>
+			@go(if open {
+				<div style={theme.ModalRootStyle()}>
+					<button
+						type="button"
+						tabIndex={-1}
+						aria-label="Dismiss dialog"
+						style={theme.ModalBackdropStyle(true)}
+						onClick={handleBackdrop}
+					></button>
+					<button
+						type="button"
+						tabIndex={-1}
+						aria-hidden="true"
+						data-vx-confirm-esc="1"
+						style={theme.ModalHiddenStyle()}
+						onClick={handleCancel}
+					></button>
 
-                        <div
-                            role={effectiveRole}
-                            aria-modal="true"
-                            aria-label={title}
-                            tabIndex={-1}
-                            data-vx-confirm-panel="1"
-                            style={theme.ModalPanelStyle("sm")}
-                        >
-                            <div style={theme.ConfirmHeaderLayoutStyle()}>
-                                <div aria-hidden="true" style={iconBadgeStyle}>
-                                    @go(switch kind {
+					<div
+						role={effectiveRole}
+						aria-modal="true"
+						aria-label={title}
+						tabIndex={-1}
+						data-vx-confirm-panel="1"
+						style={theme.ModalPanelStyle("sm")}
+					>
+						<div style={theme.ConfirmHeaderLayoutStyle()}>
+							<div aria-hidden="true" style={iconBadgeStyle}>
+								@go(switch kind {
 								case "warning":
-                                            <TriangleExclamationPoint size={20} />
+									<TriangleExclamationPoint size={20} />
 								case "success":
-                                            <CircleCheck size={20} />
+									<CircleCheck size={20} />
 								case "info":
-                                            <Info size={20} />
+									<Info size={20} />
 								default:
-                                            <Trash size={20} />
+									<Trash size={20} />
 								})
-                                </div>
-                                <div style={theme.ConfirmTitleWrapStyle()}>
-                                    <h2 style={theme.ModalTitleStyle()}>{title}</h2>
-                                    @go(if description != "" {
-                                            <p style={theme.ModalDescriptionStyle()}>{description}</p>
+							</div>
+							<div style={theme.ConfirmTitleWrapStyle()}>
+								<h2 style={theme.ModalTitleStyle()}>{title}</h2>
+								@go(if options.Description != "" {
+									<p style={theme.ModalDescriptionStyle()}>{options.Description}</p>
 								})
-                                </div>
-                            </div>
+							</div>
+						</div>
 
-                            @go(if children != nil {
-                                    <div style={theme.ConfirmBodyContentStyle()}>{children}</div>
+						@go(if children != nil {
+							<div style={theme.ConfirmBodyContentStyle()}>{children}</div>
 						})
 
-                            <footer style={theme.ConfirmActionsStyle()}>
-                                <span data-vx-safe-focus="1">
-                                    <Button variant="ghost" onClick={handleCancel}>{cancelLabel}</Button>
-                                </span>
-                                <Button variant={effectiveConfirmVariant} loading={loading} onClick={handleConfirm}>{confirmLabel}</Button>
-                            </footer>
-                        </div>
-                    </div>
+						<footer style={theme.ConfirmActionsStyle()}>
+							<span data-vx-safe-focus="1">
+								<Button variant="ghost" onClick={handleCancel}>{cancelLabel}</Button>
+							</span>
+							<Button variant={effectiveConfirmVariant} loading={options.Loading} onClick={handleConfirm}>{confirmLabel}</Button>
+						</footer>
+					</div>
+				</div>
 			})
-        </div>
-    )
+		</div>
+	)
 }

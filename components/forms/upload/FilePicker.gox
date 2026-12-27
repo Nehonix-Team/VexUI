@@ -14,34 +14,27 @@ import (
  * wrap any custom button, menu item, or icon row as `children` to open the OS
  * file dialog with an `accept` filter and receive validated `[]theme.UploadItem`
  * (including `DataURL` for images) directly in Go.
- *
- * Example:
- *
- *	<FilePicker accept="image/*,video/*" onSelect={handleMedia} onError={handleErr}>
- *	    <span>Photos &amp; videos</span>
- *	</FilePicker>
  */
 export component FilePicker(
 	id string = "",
-	accept string = "",
-	multiple bool = false,
-	maxSizeBytes int64 = 10 << 20,
-	includeDataURL bool = true,
-	disabled bool = false,
-	ariaLabel string = "Choose file",
+	options theme.UploadPickerConfig = theme.DefaultUploadPickerConfig(),
 	onSelect func(items []theme.UploadItem) = nil,
 	onProgress func(pct int, loaded int64, total int64) = nil,
 	onError func(msg string) = nil,
 	children runtime.Children = nil,
 ) {
 	handleFiles := func(files []runtime.UploadFile) {
-		if disabled {
+		if options.Disabled {
 			return
 		}
+		maxBytes := options.MaxSizeBytes
+		if maxBytes <= 0 {
+			maxBytes = theme.DefaultMaxUploadBytes
+		}
 		cfg := theme.UploadConfig{
-			Accept:       accept,
-			Multiple:     multiple,
-			MaxSizeBytes: maxSizeBytes,
+			Accept:       options.Accept,
+			Multiple:     options.Multiple,
+			MaxSizeBytes: maxBytes,
 		}
 		picked := make([]theme.UploadItem, 0, len(files))
 		for _, f := range files {
@@ -53,7 +46,7 @@ export component FilePicker(
 			}
 			isImg := theme.IsImageMIME(f.MIME)
 			dataURL := ""
-			if isImg && includeDataURL {
+			if isImg && options.IncludeDataURL {
 				if raw, err := f.ReadAll(); err == nil {
 					dataURL = theme.UploadDataURL(f.MIME, raw)
 				}
@@ -72,6 +65,19 @@ export component FilePicker(
 		}
 	}
 
+	derived maxBytes = func() int64 {
+		if options.MaxSizeBytes > 0 {
+			return options.MaxSizeBytes
+		}
+		return theme.DefaultMaxUploadBytes
+	}()
+	derived label = func() string {
+		if options.AriaLabel != "" {
+			return options.AriaLabel
+		}
+		return "Choose file"
+	}()
+
 	return (
 		<label
 			style={styles.Style{
@@ -85,10 +91,10 @@ export component FilePicker(
 			<input
 				type="file"
 				data-vx-picker={id}
-				aria-label={ariaLabel}
-				accept={accept}
-				multiple={multiple}
-				disabled={disabled}
+				aria-label={label}
+				accept={options.Accept}
+				multiple={options.Multiple}
+				disabled={options.Disabled}
 				style={styles.Style{
 					Position: "absolute",
 					Inset:    "0",
@@ -98,7 +104,7 @@ export component FilePicker(
 					Cursor:   "pointer",
 				}}
 				onUpload={handleFiles}
-				upload:maxSize={maxSizeBytes}
+				upload:maxSize={maxBytes}
 				upload:onProgress={(pct int, loaded int64, total int64) => {
 					if onProgress != nil {
 						onProgress(pct, loaded, total)
