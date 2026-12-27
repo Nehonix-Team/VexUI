@@ -26,19 +26,32 @@ import (
  */
 export component Calendar(
 	value string = "",
-	minDate string = "",
-	maxDate string = "",
-	variant string = "default",
-	size string = "md",
-	mondayFirst bool = true,
-	quickJump bool = false,
-	minYear int = 1900,
-	maxYear int = 0,
-	showToday bool = true,
-	markers []string = nil,
-	ariaLabel string = "Calendar",
+	options formstyles.CalendarOptions = formstyles.DefaultCalendarOptions(),
 	onChange func(string) = nil,
 ) {
+	minDate := options.MinDate
+	maxDate := options.MaxDate
+	variant := options.Variant
+	if variant == "" {
+		variant = "default"
+	}
+	size := options.Size
+	if size == "" {
+		size = "md"
+	}
+	mondayFirst := options.MondayFirst
+	quickJump := options.QuickJump
+	minYear := options.MinYear
+	if minYear == 0 {
+		minYear = 1900
+	}
+	maxYear := options.MaxYear
+	showToday := options.ShowToday
+	markers := options.Markers
+	ariaLabel := options.AriaLabel
+	if ariaLabel == "" {
+		ariaLabel = "Calendar"
+	}
 	initYear, initMonth := formstyles.ResolveInitialMonth(value)
 	state selected = value
 	state viewYear = initYear

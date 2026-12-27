@@ -30,25 +30,38 @@ import (
  *   - onChange: callback invoked with ISO date (or "" when cleared)
  */
 export component DatePicker(
-	label string = "",
 	value string = "",
-	placeholder string = "Select a date",
-	minDate string = "",
-	maxDate string = "",
-	variant string = "bordered",
-	size string = "md",
-	status string = "",
-	hint string = "",
-	errorText string = "",
-	clearable bool = true,
-	quickJump bool = true,
-	minYear int = 1900,
-	maxYear int = 0,
-	mondayFirst bool = true,
-	disabled bool = false,
-	ariaLabel string = "",
+	options formstyles.CalendarOptions = formstyles.DefaultCalendarOptions(),
 	onChange func(string) = nil,
 ) {
+	label := options.Label
+	placeholder := options.Placeholder
+	if placeholder == "" {
+		placeholder = "Select a date"
+	}
+	minDate := options.MinDate
+	maxDate := options.MaxDate
+	variant := options.Variant
+	if variant == "" {
+		variant = "bordered"
+	}
+	size := options.Size
+	if size == "" {
+		size = "md"
+	}
+	status := options.Status
+	hint := options.Hint
+	errorText := options.ErrorText
+	clearable := options.Clearable
+	quickJump := options.QuickJump
+	minYear := options.MinYear
+	if minYear == 0 {
+		minYear = 1900
+	}
+	maxYear := options.MaxYear
+	mondayFirst := options.MondayFirst
+	disabled := options.Disabled
+	ariaLabel := options.AriaLabel
 	initY, initM := formstyles.ResolveInitialMonth(value)
 	state open = false
 	state selected = value
