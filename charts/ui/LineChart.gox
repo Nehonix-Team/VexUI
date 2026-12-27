@@ -1,0 +1,143 @@
+mod charts
+
+import (
+	"fmt"
+	"govex/styles"
+	"github.com/Nehonix-Team/VexUI/charts"
+)
+
+// LineChart renders a pure-Go, zero-JS SVG line chart (single or multi-series).
+export component LineChart(
+	series []charts.Series = nil,
+	labels []string = nil,
+	title string = "",
+	showArea bool = true,
+	showLegend bool = true,
+	height int = 220,
+) {
+	svgW := 560.0
+	h := float64(height)
+	padL := 36.0
+	padR := 16.0
+	padT := 18.0
+	padB := 30.0
+	innerW := svgW - padL - padR
+	innerH := h - padT - padB
+
+	derived maxV = charts.MaxSeriesValue(series)
+
+	return (
+		<figure style={styles.Style{
+			Margin:        "0",
+			Padding:       "18px",
+			Radius:        "16px",
+			Border:        "1px solid " + styles.Var("border", "#e2e8f0"),
+			Bg:            styles.Var("surface", "#ffffff"),
+			Display:       "flex",
+			FlexDirection: "column",
+			Gap:           "12px",
+			Dark: &styles.Style{
+				Border: "1px solid rgba(148, 163, 184, 0.18)",
+				Bg:     "rgba(15, 23, 42, 0.72)",
+			},
+		}}>
+			@go(if title != "" {
+				<figcaption style={styles.Style{
+					FontSize:   "0.95rem",
+					FontWeight: "700",
+					Color:      styles.Var("text", "#0f172a"),
+					Dark:       &styles.Style{Color: "#f8fafc"},
+				}}>{title}</figcaption>
+			})
+
+			<svg viewBox={fmt.Sprintf("0 0 %.0f %.0f", svgW, h)} style={styles.Style{Width: "100%", Height: "auto", Display: "block"}} role="img" aria-label={func() string {
+				if title != "" {
+					return title
+				}
+				return "Line chart"
+			}()}>
+				@go(for g := 0; g <= 3; g++ {
+					<line
+						x1={fmt.Sprintf("%.1f", padL)}
+						y1={fmt.Sprintf("%.1f", padT+innerH*float64(g)/3.0)}
+						x2={fmt.Sprintf("%.1f", svgW-padR)}
+						y2={fmt.Sprintf("%.1f", padT+innerH*float64(g)/3.0)}
+						stroke="rgba(148, 163, 184, 0.24)"
+						stroke-dasharray="4 4"
+					/>
+					<text
+						x={fmt.Sprintf("%.1f", padL-8)}
+						y={fmt.Sprintf("%.1f", padT+innerH*float64(g)/3.0+4)}
+						text-anchor="end"
+						font-size="10"
+						fill="rgba(100, 116, 139, 0.9)"
+					>{fmt.Sprintf("%.0f", maxV*float64(3-g)/3.0)}</text>
+				})
+
+				@go(for i, s := range series {
+					<path
+						d={charts.LinePath(s.Values, padL, padT, innerW, innerH, maxV)}
+						fill="none"
+						stroke={func() string {
+							if s.Color != "" {
+								return s.Color
+							}
+							return charts.ColorAt(i)
+						}()}
+						stroke-width="2.5"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+					/>
+					@go(if showArea {
+						<path
+							d={charts.AreaPath(s.Values, padL, padT, innerW, innerH, maxV)}
+							fill={func() string {
+								if s.Color != "" {
+									return s.Color
+								}
+								return charts.ColorAt(i)
+							}()}
+							fill-opacity="0.1"
+						/>
+					})
+				})
+
+				@go(for i, lbl := range labels {
+					<text
+						x={fmt.Sprintf("%.1f", func() float64 {
+							if len(labels) <= 1 {
+								return padL
+							}
+							return padL + innerW*float64(i)/float64(len(labels)-1)
+						}())}
+						y={fmt.Sprintf("%.1f", h-8)}
+						text-anchor="middle"
+						font-size="10"
+						fill="rgba(100, 116, 139, 0.9)"
+					>{lbl}</text>
+				})
+			</svg>
+
+			@go(if showLegend && len(series) > 0 {
+				<div style={styles.Style{Display: "flex", FlexWrap: "wrap", Gap: "14px"}}>
+					@go(for i, s := range series {
+						<span style={styles.Style{Display: "inline-flex", AlignItems: "center", Gap: "6px", FontSize: "0.8rem", Color: styles.Var("text-muted", "#64748b")}}>
+							<span style={styles.Style{
+								Width:  "10px",
+								Height: "10px",
+								Radius: "999px",
+								Bg: func() string {
+									if s.Color != "" {
+										return s.Color
+									}
+									return charts.ColorAt(i)
+								}(),
+							}}></span>
+							<span>{s.Name}</span>
+						</span>
+					})
+				</div>
+			})
+		</figure>
+	)
+}
