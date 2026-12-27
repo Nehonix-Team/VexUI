@@ -4,81 +4,67 @@ import formstyles "vexui/theme/forms"
 
 /**
  * Select renders an accessible native <select> styled 100% with govex/styles.
- *
- * Props:
- *   - label: visible label above the field
- *   - options: typed options, build them with formstyles.Opts("a", "b") or []formstyles.SelectOption{{Value, Label, Disabled}}
- *   - value: currently selected value (controlled)
- *   - placeholder: optional disabled first entry shown while value is empty
- *   - name: optional HTML name attribute
- *   - variant: "bordered" (default), "filled", "ghost"
- *   - size: "sm", "md" (default), "lg"
- *   - status: "", "success", "warning", "error"
- *   - hint: helper text shown below the field
- *   - errorText: error message (forces status="error", sets aria-invalid)
- *   - disabled: disables interaction
- *   - required: marks the field as required
- *   - ariaLabel: fallback accessible label when no visible label is provided
- *   - onChange: change handler func(string) receiving the selected value
  */
 export component Select(
-	label string = "",
-	options []formstyles.SelectOption = nil,
 	value string = "",
-	placeholder string = "",
-	name string = "",
-	variant string = "bordered",
-	size string = "md",
-	status string = "",
-	hint string = "",
-	errorText string = "",
-	disabled bool = false,
-	required bool = false,
-	ariaLabel string = "",
+	items []formstyles.SelectOption = nil,
+	options formstyles.SelectOptions = formstyles.DefaultSelectOptions(),
 	onChange func(string) = nil,
 ) {
+	derived variant = func() string {
+		if options.Variant != "" {
+			return options.Variant
+		}
+		return "bordered"
+	}()
+	derived size = func() string {
+		if options.Size != "" {
+			return options.Size
+		}
+		return "md"
+	}()
 	derived effectiveStatus = func() string {
-		if errorText != "" {
+		if options.ErrorText != "" {
 			return "error"
 		}
-		return status
+		return options.Status
 	}()
-	derived ctrlStyle = formstyles.SelectControlStyle(variant, size, effectiveStatus, disabled)
+	derived ctrlStyle = formstyles.SelectControlStyle(variant, size, effectiveStatus, options.Disabled)
 	derived effectiveAria = func() string {
-		if ariaLabel != "" {
-			return ariaLabel
+		if options.AriaLabel != "" {
+			return options.AriaLabel
 		}
-		if label != "" {
-			return label
+		if options.Label != "" {
+			return options.Label
 		}
-		return placeholder
+		return options.Placeholder
 	}()
 
 	return (
 		<label style={formstyles.FieldWrapperStyle()}>
-			@go(if label != "" {
-				<span style={formstyles.LabelStyle()}>{label}</span>
+			@go(if options.Label != "" {
+				<span style={formstyles.LabelStyle()}>{options.Label}</span>
 			})
 			<select
-				name={name}
-				disabled={disabled}
-				required={required}
+				name={options.Name}
+				disabled={options.Disabled}
+				required={options.Required}
 				aria-label={effectiveAria}
 				aria-invalid={effectiveStatus == "error"}
 				style={ctrlStyle}
 				onChange={onChange}
 			>
-				@go(if placeholder != "" {
-					<option value="" disabled={true} selected={value == ""}>{placeholder}</option>
+				@go(if options.Placeholder != "" {
+					<option value="" disabled={true} selected={value == ""}>{options.Placeholder}</option>
 				})
-				@go(for _, o := range options {
+				@go(for _, o := range items {
 					<option key={o.Value} value={o.Value} disabled={o.Disabled} selected={o.Value == value}>{o.Label}</option>
 				})
 			</select>
-			@go(if errorText != "" {
-				<span role="alert" style={formstyles.ErrorStyle()}>{errorText}</span>
-			} else if hint != "" {
-				<span style={formstyles.HintStyle()}>{hint}</span>
+			@go(if options.ErrorText != "" {
+				<span role="alert" style={formstyles.ErrorStyle()}>{options.ErrorText}</span>
+			} else if options.Hint != "" {
+				<span style={formstyles.HintStyle()}>{options.Hint}</span>
 			})
 		</label>
 	)
