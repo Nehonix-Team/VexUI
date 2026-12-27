@@ -9,23 +9,42 @@ import formstyles "vexui/theme/forms"
  * descriptions and badges, clear action, and full Light/Dark & theme support.
  */
 export component SearchableSelect(
-	options []formstyles.SelectOption = nil,
+	items []formstyles.SelectOption = nil,
 	value string = "",
-	defaultValue string = "",
-	label string = "",
-	placeholder string = "Select an option...",
-	searchPlaceholder string = "Search options...",
-	emptyText string = "No matching options",
-	variant string = "bordered",
-	size string = "md",
-	status string = "",
-	hint string = "",
-	errorText string = "",
-	clearable bool = true,
-	disabled bool = false,
-	ariaLabel string = "",
+	options formstyles.SelectOptions = formstyles.DefaultSelectOptions(),
 	onChange func(string) = nil,
 ) {
+	opts := items
+	defaultValue := options.DefaultValue
+	label := options.Label
+	placeholder := options.Placeholder
+	if placeholder == "" {
+		placeholder = "Select an option..."
+	}
+	searchPlaceholder := options.SearchPlaceholder
+	if searchPlaceholder == "" {
+		searchPlaceholder = "Search options..."
+	}
+	emptyText := options.EmptyText
+	if emptyText == "" {
+		emptyText = "No matching options"
+	}
+	variant := options.Variant
+	if variant == "" {
+		variant = "bordered"
+	}
+	size := options.Size
+	if size == "" {
+		size = "md"
+	}
+	status := options.Status
+	hint := options.Hint
+	errorText := options.ErrorText
+	clearable := options.Clearable
+	disabled := options.Disabled
+	ariaLabel := options.AriaLabel
+	_ = opts
+
 	state open = false
 	state query = ""
 	state activeIdx = 0

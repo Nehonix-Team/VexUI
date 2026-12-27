@@ -1,0 +1,163 @@
+mod pages
+
+from "vexui" use { BarChart, ChartTooltip, DonutChart, GaugeChart, LineChart, RadarChart, ScatterChart, Sparkline, StackedBarChart }
+from "ui" use { ComponentExample }
+import (
+	"govex/router"
+	"govex/styles"
+	"vexui/charts"
+	"website/core/theme"
+)
+
+export component ChartsDoc(nav *router.Nav) {
+	theme.ApplyComponentSEO(nav, "Charts", "Pure-Go, zero-JS SVG chart components for GoVex: LineChart, BarChart, DonutChart, and Sparkline.")
+
+	lineSeries := []charts.Series{
+		{Name: "Visitors", Color: "#2563eb", Values: []float64{120, 190, 240, 310, 290, 420, 480}},
+		{Name: "Signups", Color: "#06b6d4", Values: []float64{40, 75, 110, 145, 160, 210, 260}},
+	}
+	weekLabels := []string{"Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"}
+
+	barData := []charts.Point{
+		{Label: "Jan", Value: 320},
+		{Label: "Feb", Value: 480},
+		{Label: "Mar", Value: 410},
+		{Label: "Apr", Value: 620},
+		{Label: "May", Value: 540},
+		{Label: "Jun", Value: 710},
+	}
+
+	donutData := []charts.DonutSlice{
+		{Label: "GoVex", Value: 52, Color: "#2563eb"},
+		{Label: "SVG", Value: 28, Color: "#06b6d4"},
+		{Label: "Styles", Value: 20, Color: "#7c3aed"},
+	}
+
+	radarLabels := []string{"Speed", "DX", "A11y", "Themes", "Size", "Safety"}
+	radarSeries := []charts.Series{
+		{Name: "VexUI", Color: "#2563eb", Values: []float64{95, 92, 96, 94, 98, 95}},
+		{Name: "JS SPA", Color: "#f43f5e", Values: []float64{62, 74, 70, 82, 42, 68}},
+	}
+
+	scatterPoints := []charts.ScatterPoint{
+		{X: 12, Y: 38, R: 7, Color: "#2563eb"},
+		{X: 28, Y: 54, R: 11, Color: "#06b6d4"},
+		{X: 44, Y: 48, R: 8, Color: "#7c3aed"},
+		{X: 60, Y: 78, R: 13, Color: "#10b981"},
+		{X: 74, Y: 66, R: 9, Color: "#f59e0b"},
+		{X: 88, Y: 92, R: 12, Color: "#f43f5e"},
+	}
+
+	stackedSeries := []charts.Series{
+		{Name: "Desktop", Color: "#2563eb", Values: []float64{220, 290, 260, 340, 380}},
+		{Name: "Mobile", Color: "#06b6d4", Values: []float64{140, 180, 210, 240, 290}},
+		{Name: "Tablet", Color: "#7c3aed", Values: []float64{60, 75, 68, 92, 110}},
+	}
+	stackedLabels := []string{"Q1", "Q2", "Q3", "Q4", "Q5"}
+
+	return (
+		<div style={theme.Site.Container}>
+			<div style={theme.Site.DocLayout}>
+				<div style={theme.Site.Breadcrumb}>
+					<router.Link to="/components" style={theme.Site.CrumbLink}>Components</router.Link>
+					<span>/</span>
+					<span>Charts</span>
+				</div>
+
+				<header style={theme.Site.DocHeader}>
+					<h1 style={theme.Site.DocTitle}>Charts</h1>
+					<p style={theme.Site.DocLead}>
+						Pure-Go, zero-JS SVG chart components powered by <code>import "vexui/charts"</code>. All paths, arcs, and grids are computed server-side in Go with automatic Light &amp; Dark theme support.
+					</p>
+				</header>
+
+				<ComponentExample
+					id="charts-line"
+					title="LineChart"
+					description="Single- or multi-series SVG line chart with optional area fill and legend."
+					code={`import "vexui/charts"
+from "vexui" use { LineChart }
+
+series := []charts.Series{
+    {Name: "Visitors", Values: []float64{120, 190, 240, 310, 290, 420, 480}},
+}
+<LineChart title="Weekly Traffic" series={series} labels={weekLabels} />`}
+				>
+					<LineChart title="Weekly Traffic" series={lineSeries} labels={weekLabels} />
+				</ComponentExample>
+
+				<ComponentExample
+					id="charts-bar"
+					title="BarChart"
+					description="Vertical rounded bar chart scaled automatically from your data."
+					code={`<BarChart title="Monthly Downloads" data={barData} />`}
+				>
+					<BarChart title="Monthly Downloads" data={barData} />
+				</ComponentExample>
+
+				<ComponentExample
+					id="charts-donut"
+					title="DonutChart"
+					description="SVG donut chart with center total and automatic percentage legend."
+					code={`<DonutChart title="Bundle Breakdown" slices={donutData} centerLabel="KB" />`}
+				>
+					<DonutChart title="Bundle Breakdown" slices={donutData} centerLabel="KB" />
+				</ComponentExample>
+
+				<ComponentExample
+					id="charts-sparkline"
+					title="Sparkline"
+					description="Compact inline SVG trendline for KPI cards and tables."
+					code={`<Sparkline values={[]float64{12, 18, 14, 24, 22, 31, 38}} />`}
+				>
+					<div style={styles.Style{Display: "flex", AlignItems: "center", Gap: "24px", FlexWrap: "wrap"}}>
+						<Sparkline values={[]float64{12, 18, 14, 24, 22, 31, 38}} color="#2563eb" />
+						<Sparkline values={[]float64{40, 36, 30, 28, 32, 24, 19}} color="#f43f5e" />
+						<Sparkline values={[]float64{5, 11, 9, 16, 22, 21, 30}} color="#10b981" />
+					</div>
+				</ComponentExample>
+
+				<ComponentExample
+					id="charts-radar"
+					title="RadarChart"
+					description="Multi-series polygonal SVG radar chart with concentric rings and legend."
+					code={`<RadarChart title="Framework Comparison" series={radarSeries} labels={radarLabels} />`}
+				>
+					<RadarChart title="Framework Comparison" series={radarSeries} labels={radarLabels} />
+				</ComponentExample>
+
+				<ComponentExample
+					id="charts-stacked"
+					title="StackedBarChart"
+					description="Multi-series vertical stacked bar chart with automatic column sums."
+					code={`<StackedBarChart title="Traffic by Device" series={stackedSeries} labels={stackedLabels} />`}
+				>
+					<StackedBarChart title="Traffic by Device" series={stackedSeries} labels={stackedLabels} />
+				</ComponentExample>
+
+				<ComponentExample
+					id="charts-scatter"
+					title="ScatterChart"
+					description="XY scatter and bubble chart with variable point radii and colors."
+					code={`<ScatterChart title="Latency vs Throughput" points={scatterPoints} />`}
+				>
+					<ScatterChart title="Latency vs Throughput" points={scatterPoints} />
+				</ComponentExample>
+
+				<ComponentExample
+					id="charts-gauge"
+					title="GaugeChart"
+					description="Semi-circular KPI speedometer gauge (0..100%)."
+					code={`<GaugeChart title="Performance" value={94} label="Lighthouse" color="#10b981" />`}
+				>
+					<div style={styles.Style{Display: "flex", AlignItems: "center", Gap: "20px", FlexWrap: "wrap"}}>
+						<GaugeChart title="Performance" value={94} label="Lighthouse" color="#10b981" />
+						<GaugeChart title="CPU Load" value={62} label="Active" color="#2563eb" />
+						<GaugeChart title="Storage" value={81} label="Used" color="#f59e0b" />
+					</div>
+				</ComponentExample>
+			</div>
+			<ChartTooltip />
+		</div>
+	)
+}

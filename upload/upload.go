@@ -75,9 +75,11 @@ func DataURL(mime string, data []byte) string {
 }
 
 // PickerOptions configures a programmatic file picker triggered from Go code.
-type PickerOptions struct {
-	Accept   string
-	Multiple bool
+type PickerOptions = theme.UploadPickerConfig
+
+// DefaultPickerOptions returns sensible defaults for <FilePicker />.
+func DefaultPickerOptions() PickerOptions {
+	return theme.DefaultUploadPickerConfig()
 }
 
 // Open triggers the OS file picker for a mounted <FilePicker id="..."> (or any
