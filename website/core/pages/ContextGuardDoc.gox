@@ -1,0 +1,84 @@
+mod pages
+
+from "vexui" use { Button, ContextGuard, Modal }
+from "ui" use { ComponentExample, PropsTable }
+import (
+	"govex/router"
+	"website/core/theme"
+)
+
+export component ContextGuardDoc(nav *router.Nav) {
+	theme.ApplyComponentSEO(nav, "ContextGuard", "Wrap any GoVex element to control right-click (desktop) and long-press / text selection (mobile) with optional custom Go callbacks.")
+
+	state modalOpen = false
+	state count = 0
+
+	props := []theme.PropDoc{
+		theme.Prop("id", "string", `"vx-ctx-guard"`, "Unique identifier scoping the client listener when multiple instances coexist"),
+		theme.Prop("allowDefault", "bool", "false", "When false, suppresses the browser's default context menu and mobile callout"),
+		theme.Prop("disableSelect", "bool", "false", "Disables text selection (user-select: none) on the wrapped subtree"),
+		theme.Prop("onContextMenu", "func()", "nil", "Optional Go callback fired on right-click or mobile long-press (500ms)"),
+	}
+
+	return (
+		<div style={theme.Site.Container}>
+			<div style={theme.Site.DocLayout}>
+				<div style={theme.Site.Breadcrumb}>
+					<router.Link to="/components" style={theme.Site.CrumbLink}>Components</router.Link>
+					<span>/</span>
+					<span>ContextGuard</span>
+				</div>
+
+				<header style={theme.Site.DocHeader}>
+					<h1 style={theme.Site.DocTitle}>ContextGuard</h1>
+					<p style={theme.Site.DocLead}>
+						Wrap any element to disable the browser's native right-click menu or mobile long-press callout, disable text selection, or run a custom Go callback instead.
+					</p>
+				</header>
+
+				<PropsTable caption="ContextGuard props" props={props} />
+
+				<ComponentExample
+					id="contextguard-demo"
+					title="Custom right-click modal"
+					description="Right-click (or long-press on mobile) the button below to open a custom modal instead of the browser menu."
+					code={`<ContextGuard id="play-btn" allowDefault={false} disableSelect={true} onContextMenu={() => modalOpen = true}>
+    <Button variant="primary">Right-click or long-press me</Button>
+</ContextGuard>`}
+				>
+					<ContextGuard
+						id="play-btn-demo"
+						allowDefault={false}
+						disableSelect={true}
+						onContextMenu={() => {
+							count += 1
+							modalOpen = true
+						}}
+					>
+						<Button variant="primary">Right-click or long-press me</Button>
+					</ContextGuard>
+
+					<Modal open={modalOpen} title="Custom Context Action" onClose={() => modalOpen = false}>
+						<p style={theme.Site.DocLead}>
+							Native browser menu was blocked! Triggered from Go via <code>onContextMenu</code>.
+						</p>
+						<Button variant="outline" size="sm" onClick={() => modalOpen = false}>Close</Button>
+					</Modal>
+				</ComponentExample>
+
+				<ComponentExample
+					id="contextguard-disabled"
+					title="Silently disable right-click & selection"
+					description="Omit onContextMenu to simply suppress the context menu and text selection on a specific element."
+					code={`<ContextGuard id="protected-btn" allowDefault={false} disableSelect={true}>
+    <Button variant="outline">Protected action</Button>
+</ContextGuard>`}
+				>
+					<ContextGuard id="protected-btn-demo" allowDefault={false} disableSelect={true}>
+						<Button variant="outline">Protected action</Button>
+					</ContextGuard>
+				</ComponentExample>
+			</div>
+		</div>
+	)
+}
