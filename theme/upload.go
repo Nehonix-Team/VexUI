@@ -33,6 +33,25 @@ type UploadConfig struct {
 	ClearLabel    string // Label for the clear action button
 }
 
+// UploadPickerConfig groups options for the headless <FilePicker /> component.
+type UploadPickerConfig struct {
+	Accept         string
+	Multiple       bool
+	MaxSizeBytes   int64
+	IncludeDataURL bool
+	Disabled       bool
+	AriaLabel      string
+}
+
+// DefaultUploadPickerConfig returns sensible defaults for <FilePicker />.
+func DefaultUploadPickerConfig() UploadPickerConfig {
+	return UploadPickerConfig{
+		MaxSizeBytes:   DefaultMaxUploadBytes,
+		IncludeDataURL: true,
+		AriaLabel:      "Choose file",
+	}
+}
+
 // DefaultUploadConfig returns sensible defaults for general file uploads with preview.
 func DefaultUploadConfig() UploadConfig {
 	return UploadConfig{
