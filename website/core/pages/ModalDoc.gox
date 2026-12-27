@@ -6,6 +6,8 @@ import (
 	"vexui/toast"
 	"govex/router"
 	"govex/styles"
+	vxtheme "vexui/theme"
+	formstyles "vexui/theme/forms"
 	"website/core/theme"
 )
 
@@ -107,7 +109,7 @@ state open = false
 </Modal>`}
                 >
                     <Button onClick={openBasic}>Open modal</Button>
-                    <Modal open={basic} title="Welcome" description="Built with govex/styles only." onClose={closeBasic}>
+                    <Modal open={basic} onClose={closeBasic} options={vxtheme.ModalOptions{Title: "Welcome", Description: "Built with govex/styles only."}}>
                         <p>Press Escape, click outside or use the × button to close.</p>
                         <ModalFooter>
                             <Button variant="primary" onClick={closeBasic}>Got it</Button>
@@ -137,19 +139,13 @@ state open = false
 
                     <ConfirmDialog
                         open={confirmDanger}
-                        kind="danger"
-                        title="Delete project?"
-                        description="All environments, deployments, and logs will be removed permanently."
-                        confirmLabel="Delete project"
+                        options={vxtheme.ConfirmOptions{Kind: "danger", Title: "Delete project?", Description: "All environments, deployments, and logs will be removed permanently.", ConfirmLabel: "Delete project"}}
                         onConfirm={doDelete}
                         onCancel={() => confirmDanger = false}
                     />
                     <ConfirmDialog
                         open={confirmWarning}
-                        kind="warning"
-                        title="Pause auto-scaling?"
-                        description="Traffic spikes will no longer spin up extra workers automatically."
-                        confirmLabel="Pause scaling"
+                        options={vxtheme.ConfirmOptions{Kind: "warning", Title: "Pause auto-scaling?", Description: "Traffic spikes will no longer spin up extra workers automatically.", ConfirmLabel: "Pause scaling"}}
                         onConfirm={() => {
 							confirmWarning = false
 							toasts.Actions.Warning("Auto-scaling paused", "Remember to re-enable before peak hours.")
@@ -158,10 +154,7 @@ state open = false
                     />
                     <ConfirmDialog
                         open={confirmInfo}
-                        kind="info"
-                        title="Publish release v0.2?"
-                        description="Docs and package index metadata will refresh right away."
-                        confirmLabel="Publish now"
+                        options={vxtheme.ConfirmOptions{Kind: "info", Title: "Publish release v0.2?", Description: "Docs and package index metadata will refresh right away.", ConfirmLabel: "Publish now"}}
                         onConfirm={() => {
 							confirmInfo = false
 							toasts.Actions.Success("Release published", "Version v0.2 is now live.")
@@ -194,13 +187,7 @@ state open = false
 
                     <PromptDialog
                         open={promptOpen}
-                        title="Rename workspace"
-                        description="Choose a short display name visible to your team."
-                        label="Workspace name"
-                        placeholder="e.g. Acme Platform"
-                        initialValue={workspaceName}
-                        hint="Press Enter to save immediately."
-                        confirmLabel="Save name"
+                        options={vxtheme.PromptOptions{Title: "Rename workspace", Description: "Choose a short display name visible to your team.", Label: "Workspace name", Placeholder: "e.g. Acme Platform", InitialValue: workspaceName, Hint: "Press Enter to save immediately.", ConfirmLabel: "Save name"}}
                         onSubmit={onRename}
                         onCancel={() => promptOpen = false}
                     />
@@ -227,15 +214,12 @@ state open = false
 
                     <DrawerModal
                         open={drawerRight}
-                        side="right"
-                        size="md"
-                        title="Workspace settings"
-                        description="Edit metadata without leaving the current page."
+                        options={vxtheme.DrawerOptions{Side: "right", Size: "md", Title: "Workspace settings", Description: "Edit metadata without leaving the current page.", Blur: true, CloseOnBackdrop: true, Closable: true}}
                         onClose={() => drawerRight = false}
                     >
                         <div style={styles.Col("14px")}>
-                            <Input label="Display name" value={workspaceName} />
-                            <Input label="Custom domain" placeholder="ui.example.com" />
+                            <Input value={workspaceName} options={formstyles.InputOptions{Label: "Display name"}} />
+                            <Input options={formstyles.InputOptions{Label: "Custom domain", Placeholder: "ui.example.com"}} />
                         </div>
                         <DrawerFooter>
                             <Button variant="ghost" onClick={() => drawerRight = false}>Cancel</Button>
@@ -248,10 +232,7 @@ state open = false
 
                     <DrawerModal
                         open={drawerLeft}
-                        side="left"
-                        size="sm"
-                        title="Filter views"
-                        description="Narrow results by status or region."
+                        options={vxtheme.DrawerOptions{Side: "left", Size: "sm", Title: "Filter views", Description: "Narrow results by status or region.", Blur: true, CloseOnBackdrop: true, Closable: true}}
                         onClose={() => drawerLeft = false}
                     >
                         <p>Place checkboxes, tags, or navigation links here for compact filter panels.</p>
@@ -259,9 +240,7 @@ state open = false
 
                     <DrawerModal
                         open={drawerBottom}
-                        side="bottom"
-                        title="Quick actions"
-                        description="Slide-up bottom sheet ideal for mobile-friendly confirmations."
+                        options={vxtheme.DrawerOptions{Side: "bottom", Title: "Quick actions", Description: "Slide-up bottom sheet ideal for mobile-friendly confirmations.", Blur: true, CloseOnBackdrop: true, Closable: true}}
                         onClose={() => drawerBottom = false}
                     >
                         <p>Bottom sheets include a pill handle, overscroll containment, and Escape dismissal.</p>

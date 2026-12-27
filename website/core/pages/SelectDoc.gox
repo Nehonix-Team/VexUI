@@ -127,7 +127,7 @@ onPlan := func(v string) { plan = v }
     onChange={onPlan}
 />`}
                 >
-                    <Select label="Plan" placeholder="Choose a plan" options={plans} value={plan} onChange={onPlan} hint="Pick one to see the value below." />
+                    <Select items={plans} value={plan} onChange={onPlan} options={formstyles.SelectOptions{Label: "Plan", Placeholder: "Choose a plan", Hint: "Pick one to see the value below."}} />
                     <span style={theme.Site.HeroMeta}>Current value: {planText}</span>
                 </ComponentExample>
 
@@ -140,11 +140,11 @@ onPlan := func(v string) { plan = v }
 <Select label="Plan" errorText="Please choose a plan" placeholder="Choose a plan" options={plans} />
 <Select label="Plan" disabled={true} options={plans} value="starter" />`}
                 >
-                    <Select variant="filled" label="Country" options={countries} value={country} onChange={onCountry} />
-                    <Select variant="ghost" size="sm" ariaLabel="Size" options={formstyles.Opts("sm", "md", "lg")} value={size} onChange={onSize} />
-                    <Select label="Plan" status="success" options={plans} value="pro" />
-                    <Select label="Plan" errorText="Please choose a plan" placeholder="Choose a plan" options={plans} />
-                    <Select label="Plan" disabled={true} options={plans} value="starter" />
+                    <Select items={countries} value={country} onChange={onCountry} options={formstyles.SelectOptions{Variant: "filled", Label: "Country"}} />
+                    <Select items={formstyles.Opts("sm", "md", "lg")} value={size} onChange={onSize} options={formstyles.SelectOptions{Variant: "ghost", Size: "sm", AriaLabel: "Size"}} />
+                    <Select items={plans} value={"pro"} options={formstyles.SelectOptions{Label: "Plan", Status: "success"}} />
+                    <Select items={plans} options={formstyles.SelectOptions{Label: "Plan", ErrorText: "Please choose a plan", Placeholder: "Choose a plan"}} />
+                    <Select items={plans} value={"starter"} options={formstyles.SelectOptions{Label: "Plan", Disabled: true}} />
                 </ComponentExample>
 
                 <ComponentExample
@@ -162,13 +162,7 @@ state region = "eu-west-1"
     hint="Type a city, region, or badge (e.g. APAC, Paris)."
 />`}
                 >
-                    <SearchableSelect
-                        label="Deployment region"
-                        options={regions}
-                        value={region}
-                        onChange={onRegion}
-                        hint="Type a city, region, or badge (e.g. APAC, Paris)."
-                    />
+                    <SearchableSelect items={regions} value={region} onChange={onRegion} options={formstyles.SelectOptions{Label: "Deployment region", Hint: "Type a city, region, or badge (e.g. APAC, Paris)."}} />
                     <span style={theme.Site.HeroMeta}>Selected region: {regionText}</span>
                 </ComponentExample>
 
@@ -187,13 +181,7 @@ state stack = []string{"go", "govex"}
     hint="Remove chips inline or open the menu to search and toggle items."
 />`}
                 >
-                    <MultiSelect
-                        label="Project stack"
-                        options={technologies}
-                        values={stack}
-                        onChange={onStack}
-                        hint="Remove chips inline or open the menu to search and toggle items."
-                    />
+                    <MultiSelect items={technologies} values={stack} onChange={onStack} options={formstyles.SelectOptions{Label: "Project stack", Hint: "Remove chips inline or open the menu to search and toggle items."}} />
                     <span style={theme.Site.HeroMeta}>Selected stack: {stackText}</span>
                 </ComponentExample>
 

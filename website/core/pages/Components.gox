@@ -68,7 +68,7 @@ export component Components(nav *router.Nav) {
 
                     <router.Link to="/components/input" style={theme.Site.CardLink}>
                         <div style={theme.Site.PreviewBox}>
-                            <Input label="Email" placeholder="you@example.com" size="sm" />
+                            <Input options={formstyles.InputOptions{Label: "Email", Placeholder: "you@example.com", Size: "sm"}} />
                         </div>
                         <h2 style={theme.Site.CardLinkTitle}>Input</h2>
                         <p style={theme.Site.CardLinkDesc}>
@@ -78,8 +78,8 @@ export component Components(nav *router.Nav) {
 
                     <router.Link to="/components/checkbox" style={theme.Site.CardLink}>
                         <div style={theme.Site.PreviewBox}>
-                            <Checkbox label="Primary" variant="primary" checked={true} />
-                            <Checkbox label="Accent" variant="accent" checked={true} />
+                            <Checkbox checked={true} options={formstyles.CheckboxOptions{Label: "Primary", Variant: "primary"}} />
+                            <Checkbox checked={true} options={formstyles.CheckboxOptions{Label: "Accent", Variant: "accent"}} />
                         </div>
                         <h2 style={theme.Site.CardLinkTitle}>Checkbox</h2>
                         <p style={theme.Site.CardLinkDesc}>
@@ -88,7 +88,7 @@ export component Components(nav *router.Nav) {
                     </router.Link>
                     <router.Link to="/components/select" style={theme.Site.CardLink}>
                         <div style={theme.Site.PreviewBox}>
-                            <Select ariaLabel="Plan" options={formstyles.Opts("starter", "pro")} value="pro" />
+                            <Select value="pro" items={formstyles.Opts("starter", "pro")} options={formstyles.SelectOptions{AriaLabel: "Plan"}} />
                         </div>
                         <h2 style={theme.Site.CardLinkTitle}>Select & Combobox</h2>
                         <p style={theme.Site.CardLinkDesc}>
@@ -118,7 +118,7 @@ export component Components(nav *router.Nav) {
 
                     <router.Link to="/components/calendar" style={theme.Site.CardLink}>
                         <div style={theme.Site.PreviewBox}>
-                            <DatePicker ariaLabel="Date preview" placeholder="Pick a date" />
+                            <DatePicker options={formstyles.CalendarOptions{AriaLabel: "Date preview", Placeholder: "Pick a date", QuickJump: true, MondayFirst: true, Clearable: true}} />
                         </div>
                         <h2 style={theme.Site.CardLinkTitle}>Calendar</h2>
                         <p style={theme.Site.CardLinkDesc}>

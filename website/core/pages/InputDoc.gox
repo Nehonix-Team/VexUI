@@ -80,14 +80,7 @@ onEmail := func(v string) { email = v }
     onInput={onEmail}
 />`}
                 >
-                    <Input
-                        label="Email address"
-                        inputType="email"
-                        value={email}
-                        placeholder="you@example.com"
-                        hint="We will never share your email."
-                        onInput={onEmailInput}
-                    />
+                    <Input value={email} onInput={onEmailInput} options={formstyles.InputOptions{Label: "Email address", InputType: "email", Placeholder: "you@example.com", Hint: "We will never share your email."}} />
                     <span style={theme.Site.HeroMeta}>Current value: {email}</span>
                 </ComponentExample>
 
@@ -103,11 +96,11 @@ onEmail := func(v string) { email = v }
 <Input label="Ghost" variant="ghost" placeholder="Blends in until focused" />
 <Input label="Pill" variant="pill" placeholder="Search components..." inputType="search" />`}
                 >
-                    <Input label="Bordered (default)" variant="bordered" placeholder="Classic crisp border" />
-                    <Input label="Filled" variant="filled" placeholder="Soft surface that brightens on focus" />
-                    <Input label="Underlined" variant="underlined" placeholder="Minimal bottom bar" />
-                    <Input label="Ghost" variant="ghost" placeholder="Blends in until focused" />
-                    <Input label="Pill" variant="pill" placeholder="Search components..." inputType="search" />
+                    <Input options={formstyles.InputOptions{Label: "Bordered (default)", Variant: "bordered", Placeholder: "Classic crisp border"}} />
+                    <Input options={formstyles.InputOptions{Label: "Filled", Variant: "filled", Placeholder: "Soft surface that brightens on focus"}} />
+                    <Input options={formstyles.InputOptions{Label: "Underlined", Variant: "underlined", Placeholder: "Minimal bottom bar"}} />
+                    <Input options={formstyles.InputOptions{Label: "Ghost", Variant: "ghost", Placeholder: "Blends in until focused"}} />
+                    <Input options={formstyles.InputOptions{Label: "Pill", Variant: "pill", Placeholder: "Search components...", InputType: "search"}} />
                 </ComponentExample>
 
                 <ComponentExample
@@ -120,9 +113,9 @@ onEmail := func(v string) { email = v }
 <Input label="Work email" variant="floating" inputType="email" />
 <Input label="Password" variant="floating" inputType="password" size="lg" />`}
                 >
-                    <Input label="Full name" variant="floating" />
-                    <Input label="Work email" variant="floating" inputType="email" />
-                    <Input label="Password" variant="floating" inputType="password" size="lg" />
+                    <Input options={formstyles.InputOptions{Label: "Full name", Variant: "floating"}} />
+                    <Input options={formstyles.InputOptions{Label: "Work email", Variant: "floating", InputType: "email"}} />
+                    <Input options={formstyles.InputOptions{Label: "Password", Variant: "floating", InputType: "password", Size: "lg"}} />
                 </ComponentExample>
 
                 <ComponentExample
@@ -135,9 +128,9 @@ onEmail := func(v string) { email = v }
 <Input label="Username" prefix="@" suffix=".govex" placeholder="idevo" />
 <Input label="Budget" prefix="$" suffix="USD" inputType="number" placeholder="250" />`}
                 >
-                    <Input label="Website" prefix="https://" placeholder="vexui.dev" />
-                    <Input label="Username" prefix="@" suffix=".govex" placeholder="idevo" />
-                    <Input label="Budget" prefix="$" suffix="USD" inputType="number" placeholder="250" />
+                    <Input options={formstyles.InputOptions{Label: "Website", Prefix: "https://", Placeholder: "vexui.dev"}} />
+                    <Input options={formstyles.InputOptions{Label: "Username", Prefix: "@", Suffix: ".govex", Placeholder: "idevo"}} />
+                    <Input options={formstyles.InputOptions{Label: "Budget", Prefix: "$", Suffix: "USD", InputType: "number", Placeholder: "250"}} />
                 </ComponentExample>
 
                 <ComponentExample
@@ -150,9 +143,9 @@ onEmail := func(v string) { email = v }
 <Input label="API endpoint" value="http://legacy.local" status="warning" hint="Consider switching to HTTPS." />
 <Input label="Email" value="bad-email" errorText="Please enter a valid email address." />`}
                 >
-                    <Input label="Username" value="idevo" successText="This handle is available." />
-                    <Input label="API endpoint" value="http://legacy.local" status="warning" hint="Consider switching to HTTPS." />
-                    <Input label="Email" value="bad-email" errorText="Please enter a valid email address." />
+                    <Input value={"idevo"} options={formstyles.InputOptions{Label: "Username", SuccessText: "This handle is available."}} />
+                    <Input value={"http://legacy.local"} options={formstyles.InputOptions{Label: "API endpoint", Status: "warning", Hint: "Consider switching to HTTPS."}} />
+                    <Input value={"bad-email"} options={formstyles.InputOptions{Label: "Email", ErrorText: "Please enter a valid email address."}} />
                 </ComponentExample>
 
                 <ComponentExample
@@ -165,10 +158,10 @@ onEmail := func(v string) { email = v }
 <Input label="Large" size="lg" placeholder="Large input" />
 <Input label="Disabled" value="Read only value" disabled={true} />`}
                 >
-                    <Input label="Small" size="sm" placeholder="Small input" />
-                    <Input label="Medium" size="md" placeholder="Medium input (default)" />
-                    <Input label="Large" size="lg" placeholder="Large input" />
-                    <Input label="Disabled" value="Read only value" disabled={true} />
+                    <Input options={formstyles.InputOptions{Label: "Small", Size: "sm", Placeholder: "Small input"}} />
+                    <Input options={formstyles.InputOptions{Label: "Medium", Size: "md", Placeholder: "Medium input (default)"}} />
+                    <Input options={formstyles.InputOptions{Label: "Large", Size: "lg", Placeholder: "Large input"}} />
+                    <Input value={"Read only value"} options={formstyles.InputOptions{Label: "Disabled", Disabled: true}} />
                 </ComponentExample>
 
                 <ComponentExample
@@ -240,8 +233,8 @@ onEmail := func(v string) { email = v }
 <SearchableSelect label="Assignee" options={members} value={assignee} onChange={onAssignee} />
 <MultiSelect label="Labels" options={issueLabels} values={labels} onChange={onLabels} />`}
                 >
-                    <SearchableSelect label="Assignee" options={members} value={assignee} onChange={onAssignee} />
-                    <MultiSelect label="Labels" options={issueLabels} values={labels} onChange={onLabels} />
+                    <SearchableSelect items={members} value={assignee} onChange={onAssignee} options={formstyles.SelectOptions{Label: "Assignee"}} />
+                    <MultiSelect items={issueLabels} values={labels} onChange={onLabels} options={formstyles.SelectOptions{Label: "Labels"}} />
                 </ComponentExample>
             </div>
         </div>

@@ -81,7 +81,7 @@ export component SearchableSelect(
 		return placeholder
 	}()
 
-	derived selectedOpt, hasSelected = formstyles.FindSelectOption(options, currentVal)
+	derived selectedOpt, hasSelected = formstyles.FindSelectOption(items, currentVal)
 	derived displayText = func() string {
 		if hasSelected && selectedOpt.Label != "" {
 			return selectedOpt.Label
@@ -92,7 +92,7 @@ export component SearchableSelect(
 		return placeholder
 	}()
 	derived isPlaceholder = currentVal == ""
-	derived filtered = formstyles.FilterSelectOptions(options, query)
+	derived filtered = formstyles.FilterSelectOptions(items, query)
 
 	closeMenu := func() {
 		open = false
@@ -110,7 +110,7 @@ export component SearchableSelect(
 		}
 		open = true
 		query = ""
-		activeIdx = formstyles.NextEnabledIndex(options, -1, 1)
+		activeIdx = formstyles.NextEnabledIndex(items, -1, 1)
 	}
 
 	pickValue := func(next string) {
@@ -135,11 +135,11 @@ export component SearchableSelect(
 
 	onSearchInput := func(v string) {
 		query = v
-		activeIdx = formstyles.NextEnabledIndex(formstyles.FilterSelectOptions(options, v), -1, 1)
+		activeIdx = formstyles.NextEnabledIndex(formstyles.FilterSelectOptions(items, v), -1, 1)
 	}
 
 	onSearchKeyDown := func(key string) {
-		list := formstyles.FilterSelectOptions(options, query)
+		list := formstyles.FilterSelectOptions(items, query)
 		switch key {
 		case "ArrowDown":
 			activeIdx = formstyles.NextEnabledIndex(list, activeIdx, 1)
@@ -247,7 +247,7 @@ export component SearchableSelect(
                                             style={formstyles.ComboClearBtnStyle()}
                                             onClick={() => {
 										query = ""
-										activeIdx = formstyles.NextEnabledIndex(options, -1, 1)
+										activeIdx = formstyles.NextEnabledIndex(items, -1, 1)
 									}}
                                         >
                                             <X size={13} />

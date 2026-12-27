@@ -119,12 +119,17 @@ export component CalendarsBand() {
                 <div style={theme.Site.PlaygroundBox}>
                     <div style={theme.Site.CalendarShowcaseGrid}>
                         <div style={theme.Site.CalendarLeftCol}>
-                            <Calendar value={today} quickJump={true} markers={markers} />
+                            <Calendar value={today} options={formstyles.CalendarOptions{QuickJump: true, Markers: markers, ShowToday: true, MondayFirst: true}} />
                             <DatePicker
-                                label="Date of birth (1900+)"
-                                maxDate={today}
-                                placeholder="Pick a birth date"
-                                hint="Jump directly to any year since 1900"
+                                options={formstyles.CalendarOptions{
+                                    Label:       "Date of birth (1900+)",
+                                    MaxDate:     today,
+                                    Placeholder: "Pick a birth date",
+                                    Hint:        "Jump directly to any year since 1900",
+                                    QuickJump:   true,
+                                    MondayFirst: true,
+                                    Clearable:   true,
+                                }}
                             />
                         </div>
                         <div style={theme.Site.CalendarRightCol}>
