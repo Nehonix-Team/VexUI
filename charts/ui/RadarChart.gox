@@ -1,0 +1,103 @@
+mod charts
+
+import (
+	"fmt"
+	"govex/styles"
+	"github.com/Nehonix-Team/VexUI/charts"
+)
+
+// RadarChart renders a multi-series polygonal SVG radar/spider chart.
+export component RadarChart(
+	series []charts.Series = nil,
+	labels []string = nil,
+	title string = "",
+	size int = 280,
+) {
+	cx := 150.0
+	cy := 140.0
+	maxR := 96.0
+	axes := len(labels)
+	maxV := charts.MaxSeriesValue(series)
+
+	return (
+		<figure style={styles.Style{
+			Margin:        "0",
+			Padding:       "18px",
+			Radius:        "16px",
+			Border:        "1px solid " + styles.Var("border", "#e2e8f0"),
+			Bg:            styles.Var("surface", "#ffffff"),
+			Display:       "flex",
+			FlexDirection: "column",
+			AlignItems:    "center",
+			Gap:           "12px",
+			Dark: &styles.Style{
+				Border: "1px solid rgba(148, 163, 184, 0.18)",
+				Bg:     "rgba(15, 23, 42, 0.72)",
+			},
+		}}>
+			@go(if title != "" {
+				<figcaption style={styles.Style{
+					FontSize:   "0.95rem",
+					FontWeight: "700",
+					AlignSelf:  "flex-start",
+					Color:      styles.Var("text", "#0f172a"),
+					Dark:       &styles.Style{Color: "#f8fafc"},
+				}}>{title}</figcaption>
+			})
+
+			<svg viewBox="0 0 300 280" style={styles.Style{Width: fmt.Sprintf("%dpx", size), MaxWidth: "100%", Height: "auto", Display: "block"}} role="img" aria-label={func() string {
+				if title != "" {
+					return title
+				}
+				return "Radar chart"
+			}()}>
+				@go(for r := 1; r <= 4; r++ {
+					<polygon
+						points={charts.RadarRingPoints(axes, cx, cy, maxR*float64(r)/4.0)}
+						fill="none"
+						stroke="rgba(148, 163, 184, 0.25)"
+						stroke-width="1"
+					/>
+				})
+
+				@go(for i, lbl := range labels {
+					ax, ay := charts.RadarAxisPoint(i, axes, cx, cy, maxR)
+					lx, ly := charts.RadarAxisPoint(i, axes, cx, cy, maxR+18)
+					<line x1={fmt.Sprintf("%.1f", cx)} y1={fmt.Sprintf("%.1f", cy)} x2={fmt.Sprintf("%.1f", ax)} y2={fmt.Sprintf("%.1f", ay)} stroke="rgba(148, 163, 184, 0.25)" />
+					<text x={fmt.Sprintf("%.1f", lx)} y={fmt.Sprintf("%.1f", ly+4)} text-anchor="middle" font-size="10" fill="rgba(100, 116, 139, 0.95)">{lbl}</text>
+				})
+
+				@go(for i, s := range series {
+					col := s.Color
+					if col == "" {
+						col = charts.ColorAt(i)
+					}
+					<polygon
+						points={charts.RadarPolygonPoints(s.Values, cx, cy, maxR, maxV)}
+						fill={col}
+						fill-opacity="0.18"
+						stroke={col}
+						stroke-width="2"
+						stroke-linejoin="round"
+					/>
+				})
+			</svg>
+
+			@go(if len(series) > 0 {
+				<div style={styles.Style{Display: "flex", FlexWrap: "wrap", Gap: "14px"}}>
+					@go(for i, s := range series {
+						<span style={styles.Style{Display: "inline-flex", AlignItems: "center", Gap: "6px", FontSize: "0.8rem", Color: styles.Var("text-muted", "#64748b")}}>
+							<span style={styles.Style{Width: "9px", Height: "9px", Radius: "999px", Bg: func() string {
+								if s.Color != "" {
+									return s.Color
+								}
+								return charts.ColorAt(i)
+							}()}}></span>
+							<span>{s.Name}</span>
+						</span>
+					})
+				</div>
+			})
+		</figure>
+	)
+}
