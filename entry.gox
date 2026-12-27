@@ -11,3 +11,4 @@ from "upload" export { FileUpload, FilePicker }
 from "wizard" export { FormWizard }
 from "overlay" export { Modal, ModalFooter, ConfirmDialog, PromptDialog, DrawerModal, DrawerFooter }
 from "feedback" export { Toast, Toaster }
+from "charts" export { LineChart, BarChart, DonutChart, Sparkline, RadarChart, ScatterChart, GaugeChart, StackedBarChart, ChartTooltip }

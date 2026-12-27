@@ -15,5 +15,6 @@ map {
     wizard   -> "./components/forms/wizard/"
     overlay  -> "./components/overlay/"
     feedback -> "./components/feedback/"
+    charts   -> "./charts/ui/"
     icons -> "./.gox/pkg/govex-icons-42418f3c@v0.1.1/"
 }
