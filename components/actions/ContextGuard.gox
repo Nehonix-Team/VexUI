@@ -1,0 +1,93 @@
+mod actions
+
+import (
+	"govex/runtime"
+	"govex/styles"
+)
+
+/**
+ * ContextGuard wraps any child element to control right-click (desktop) and
+ * long-press / text-selection (mobile) behavior on that specific subtree only.
+ *
+ * Props:
+ *   - id: unique identifier scoping the client listener (required when multiple instances coexist)
+ *   - allowDefault: when false (default), suppresses the browser's default context menu
+ *   - disableSelect: when true, disables text selection (`user-select: none`)
+ *   - onContextMenu: optional Go callback triggered on right-click or mobile long-press
+ *   - children: wrapped markup
+ */
+export component ContextGuard(
+	id string = "vx-ctx-guard",
+	allowDefault bool = false,
+	disableSelect bool = false,
+	onContextMenu func() = nil,
+	children runtime.Children = nil,
+) {
+	derived wrapStyle = func() styles.Style {
+		s := styles.Style{Display: "inline-block"}
+		if disableSelect || !allowDefault {
+			s.UserSelect = "none"
+			s.Extra = map[string]string{
+				"-webkit-touch-callout": "none",
+			}
+		}
+		return s
+	}()
+
+	// Minimal scoped ClientEffect: HTML has no declarative prop to prevent or intercept contextmenu + mobile long-press.
+	derived guardFx = func() bool {
+		if !allowDefault || onContextMenu != nil {
+			allow := "false"
+			if allowDefault {
+				allow = "true"
+			}
+			ctx.ClientEffectKey("vx-ctx-"+id, `
+				var root = document.querySelector('[data-vx-ctx-guard="`+id+`"]');
+				var trig = document.querySelector('[data-vx-ctx-trigger="`+id+`"]');
+				if (!root) return;
+				var allow = `+allow+`;
+				var fire = function() { if (trig) trig.click(); };
+				var onCtx = function(e) {
+					if (!allow) { e.preventDefault(); }
+					fire();
+				};
+				var timer = null;
+				var onTouchStart = function() {
+					if (allow) return;
+					timer = setTimeout(function() { fire(); }, 500);
+				};
+				var cancelTouch = function() {
+					if (timer) { clearTimeout(timer); timer = null; }
+				};
+				root.addEventListener('contextmenu', onCtx);
+				root.addEventListener('touchstart', onTouchStart, { passive: true });
+				root.addEventListener('touchend', cancelTouch);
+				root.addEventListener('touchmove', cancelTouch);
+				return function() {
+					cancelTouch();
+					root.removeEventListener('contextmenu', onCtx);
+					root.removeEventListener('touchstart', onTouchStart);
+					root.removeEventListener('touchend', cancelTouch);
+					root.removeEventListener('touchmove', cancelTouch);
+				};
+			`)
+		}
+		return true
+	}()
+
+	return (
+		<div style={wrapStyle} data-vx-ctx-guard={id}>
+			{children}
+			@go(if onContextMenu != nil {
+				<button
+					type="button"
+					data-vx-ctx-trigger={id}
+					aria-hidden="true"
+					tabindex="-1"
+					onClick={onContextMenu}
+					style={styles.Style{Display: "none"}}
+				></button>
+			})
+		</div>
+	)
+}
