@@ -68,7 +68,9 @@ export component Input(
 				})
 				<input
 					type={inputType}
+					id={options.ID}
 					name={options.Name}
+					autocomplete={options.AutoComplete}
 					value={value}
 					placeholder={effectivePlaceholder}
 					disabled={options.Disabled}

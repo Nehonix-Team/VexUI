@@ -90,6 +90,7 @@ type UploadItem struct {
 	Name     string
 	Size     int64
 	MIME     string
+	Data     []byte // Raw bytes of any accepted file (images, CSV, PDF, etc.)
 	DataURL  string
 	IsImage  bool
 	Cropped  bool
