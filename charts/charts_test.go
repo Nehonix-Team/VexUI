@@ -37,3 +37,31 @@ func TestComputeDonutSegments(t *testing.T) {
 		t.Fatalf("unexpected percents: %v, %v", segs[0].Percent, segs[1].Percent)
 	}
 }
+
+func TestFormatNumber(t *testing.T) {
+	cases := map[float64]string{
+		0:       "0",
+		95:      "95",
+		1000:    "1 000",
+		417300:  "417 300",
+		480000:  "480 000",
+		-12500:  "-12 500",
+		1234567: "1 234 567",
+	}
+	for in, want := range cases {
+		if got := charts.FormatNumber(in); got != want {
+			t.Fatalf("FormatNumber(%v) = %q, want %q", in, got, want)
+		}
+	}
+}
+
+func TestYAxisPad(t *testing.T) {
+	small := charts.YAxisPad(50, nil)
+	if small < 40 {
+		t.Fatalf("expected min pad >= 40, got %v", small)
+	}
+	large := charts.YAxisPad(480000, nil)
+	if large <= small {
+		t.Fatalf("expected larger pad for 480000 (%v) > 50 (%v)", large, small)
+	}
+}

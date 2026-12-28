@@ -12,21 +12,27 @@ export component BarChart(
 	title string = "",
 	color string = "#2563eb",
 	height int = 220,
+	formatValue func(float64) string = nil,
 ) {
+	vals := make([]float64, len(data))
+	for i, d := range data {
+		vals[i] = d.Value
+	}
+	maxV := charts.MaxValue(vals)
+	fmtVal := formatValue
+	if fmtVal == nil {
+		fmtVal = charts.FormatNumber
+	}
+
 	svgW := 560.0
 	h := float64(height)
-	padL := 36.0
+	padL := charts.YAxisPad(maxV, fmtVal)
 	padR := 16.0
 	padT := 18.0
 	padB := 30.0
 	innerW := svgW - padL - padR
 	innerH := h - padT - padB
 
-	vals := make([]float64, len(data))
-	for i, d := range data {
-		vals[i] = d.Value
-	}
-	maxV := charts.MaxValue(vals)
 	slotW := innerW
 	if len(data) > 0 {
 		slotW = innerW / float64(len(data))
@@ -81,7 +87,7 @@ export component BarChart(
 						text-anchor="end"
 						font-size="10"
 						fill="rgba(100, 116, 139, 0.9)"
-					>{fmt.Sprintf("%.0f", maxV*float64(3-g)/3.0)}</text>
+					>{fmtVal(maxV * float64(3-g) / 3.0)}</text>
 				})
 
 				@go(for i, d := range data {
@@ -92,7 +98,7 @@ export component BarChart(
 						height={fmt.Sprintf("%.1f", (d.Value/maxV)*innerH)}
 						rx="6"
 						fill={color}
-						data-vx-tip={fmt.Sprintf("%s: %.0f", d.Label, d.Value)}
+						data-vx-tip={fmt.Sprintf("%s: %s", d.Label, fmtVal(d.Value))}
 					/>
 					<text
 						x={fmt.Sprintf("%.1f", padL+float64(i)*slotW+slotW/2.0)}
