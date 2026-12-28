@@ -166,3 +166,51 @@ func ComputeDonutSegments(slices []DonutSlice, radius float64) ([]DonutSegment, 
 	}
 	return segs, total
 }
+
+// FormatNumber formats a numeric value with space thousands separators
+// (e.g. 417300 -> "417 300", -12500 -> "-12 500").
+func FormatNumber(v float64) string {
+	rounded := math.Round(v)
+	neg := rounded < 0
+	if neg {
+		rounded = -rounded
+	}
+	digits := fmt.Sprintf("%.0f", rounded)
+	n := len(digits)
+	if n <= 3 {
+		if neg {
+			return "-" + digits
+		}
+		return digits
+	}
+	var b strings.Builder
+	if neg {
+		b.WriteByte('-')
+	}
+	rem := n % 3
+	if rem > 0 {
+		b.WriteString(digits[:rem])
+		b.WriteByte(' ')
+	}
+	for i := rem; i < n; i += 3 {
+		if i > rem {
+			b.WriteByte(' ')
+		}
+		b.WriteString(digits[i : i+3])
+	}
+	return b.String()
+}
+
+// YAxisPad computes a safe left SVG padding based on the formatted width of maxV
+// so large tick labels (e.g. 480 000) are never clipped on the left.
+func YAxisPad(maxV float64, formatValue func(float64) string) float64 {
+	if formatValue == nil {
+		formatValue = FormatNumber
+	}
+	s := formatValue(maxV)
+	pad := float64(len(s))*6.5 + 16.0
+	if pad < 40.0 {
+		return 40.0
+	}
+	return pad
+}

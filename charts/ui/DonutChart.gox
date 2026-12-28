@@ -11,9 +11,14 @@ export component DonutChart(
 	slices []charts.DonutSlice = nil,
 	title string = "",
 	centerLabel string = "Total",
+	formatValue func(float64) string = nil,
 ) {
 	radius := 42.0
 	segs, total := charts.ComputeDonutSegments(slices, radius)
+	fmtVal := formatValue
+	if fmtVal == nil {
+		fmtVal = charts.FormatNumber
+	}
 
 	return (
 		<figure style={styles.Style{
@@ -58,7 +63,7 @@ export component DonutChart(
 								stroke-width="14"
 								stroke-dasharray={seg.DashArray}
 								stroke-dashoffset={seg.Offset}
-								data-vx-tip={fmt.Sprintf("%s: %.0f (%.0f%%)", seg.Label, seg.Value, seg.Percent)}
+								data-vx-tip={fmt.Sprintf("%s: %s (%.0f%%)", seg.Label, fmtVal(seg.Value), seg.Percent)}
 							/>
 						})
 					</svg>
@@ -71,7 +76,7 @@ export component DonutChart(
 						JustifyContent: "center",
 						TextAlign:      "center",
 					}}>
-						<span style={styles.Style{FontSize: "1.1rem", FontWeight: "800", Color: styles.Var("text", "#0f172a"), Dark: &styles.Style{Color: "#f8fafc"}}}>{fmt.Sprintf("%.0f", total)}</span>
+						<span style={styles.Style{FontSize: "1.1rem", FontWeight: "800", Color: styles.Var("text", "#0f172a"), Dark: &styles.Style{Color: "#f8fafc"}}}>{fmtVal(total)}</span>
 						<span style={styles.Style{FontSize: "0.7rem", Color: styles.Var("text-muted", "#64748b")}}>{centerLabel}</span>
 					</div>
 				</div>
