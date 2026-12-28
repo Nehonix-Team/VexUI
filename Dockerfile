@@ -5,8 +5,8 @@ FROM golang:1.24-alpine AS builder
 
 RUN apk add --no-cache git ca-certificates
 
-# Install GoVex CLI (pinned to latest master commit with native upload support)
-ARG GOVEX_VERSION=50f09e72a54301dfeb92a5b02bcc34c6e2b86bf6
+# Install GoVex CLI (pinned to latest master commit)
+ARG GOVEX_VERSION=8ac0dbedc4c1987bac7c4a31df8223c2d64103a2
 RUN GOPROXY=direct go install github.com/govex-go/govex/cmd/govex@${GOVEX_VERSION}
 
 WORKDIR /src
