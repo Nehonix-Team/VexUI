@@ -13,8 +13,11 @@ import formstyles "vexui/theme/forms"
  *   - onInput: optional callback invoked when typing or clearing
  */
 export component ClearableSearch(
+	id string = "",
+	name string = "",
 	placeholder string = "Search...",
 	ariaLabel string = "Search",
+	clearLabel string = "Clear search",
 	onInput func(string) = nil,
 ) {
 	state query = ""
@@ -40,6 +43,8 @@ export component ClearableSearch(
 			</span>
 			<input
 				type="text"
+				id={id}
+				name={name}
 				value={query}
 				style={formstyles.FxBare}
 				onInput={(v) => handleInput(v)}
@@ -47,7 +52,7 @@ export component ClearableSearch(
 				aria-label={ariaLabel}
 			/>
 			@go(if query != "" {
-				<button type="button" style={formstyles.FxButton()} onClick={clearQuery} aria-label="Clear search">
+				<button type="button" style={formstyles.FxButton()} onClick={clearQuery} aria-label={clearLabel}>
 					<X size={15} />
 				</button>
 			})

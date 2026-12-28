@@ -24,21 +24,23 @@ func DefaultCheckboxOptions() CheckboxOptions {
 
 // InputOptions groups visual, validation, and accessibility options for <Input />.
 type InputOptions struct {
-	Label       string
-	Placeholder string
-	InputType   string // "text", "email", "password", "search", "url", "number"
-	Name        string
-	Variant     string // "bordered", "filled", "underlined", "ghost", "pill", "floating"
-	Size        string // "sm", "md", "lg"
-	Status      string // "", "success", "warning", "error"
-	Prefix      string
-	Suffix      string
-	Hint        string
-	SuccessText string
-	ErrorText   string
-	Disabled    bool
-	Required    bool
-	AriaLabel   string
+	Label        string
+	Placeholder  string
+	InputType    string // "text", "email", "password", "search", "url", "number"
+	ID           string
+	Name         string
+	AutoComplete string // e.g. "email", "current-password", "new-password", "off"
+	Variant      string // "bordered", "filled", "underlined", "ghost", "pill", "floating"
+	Size         string // "sm", "md", "lg"
+	Status       string // "", "success", "warning", "error"
+	Prefix       string
+	Suffix       string
+	Hint         string
+	SuccessText  string
+	ErrorText    string
+	Disabled     bool
+	Required     bool
+	AriaLabel    string
 }
 
 // DefaultInputOptions returns sensible defaults for <Input />.
@@ -47,6 +49,32 @@ func DefaultInputOptions() InputOptions {
 		InputType: "text",
 		Variant:   "bordered",
 		Size:      "md",
+	}
+}
+
+// PasswordOptions groups accessibility, i18n, and display options for <PasswordInput />.
+type PasswordOptions struct {
+	Label         string
+	Placeholder   string
+	ID            string
+	Name          string
+	AutoComplete  string // e.g. "current-password", "new-password"
+	AriaLabel     string
+	ShowLabel     string // Toggle label when password is hidden (default "Show")
+	HideLabel     string // Toggle label when password is visible (default "Hide")
+	StrengthLabel string // Optional printf template with %d for aria-label (default "Strength: %d of 4")
+	ShowStrength  bool
+}
+
+// DefaultPasswordOptions returns sensible defaults for <PasswordInput />.
+func DefaultPasswordOptions() PasswordOptions {
+	return PasswordOptions{
+		Placeholder:   "Password",
+		AutoComplete:  "current-password",
+		ShowLabel:     "Show",
+		HideLabel:     "Hide",
+		StrengthLabel: "Strength: %d of 4",
+		ShowStrength:  true,
 	}
 }
 
